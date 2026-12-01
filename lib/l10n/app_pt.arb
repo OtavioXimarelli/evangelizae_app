@@ -1,0 +1,519 @@
+{
+  "@@locale": "pt",
+  "commonLoading": "Carregando…",
+  "commonRetry": "Tentar novamente",
+  "commonBack": "Voltar",
+  "commonContinue": "Continuar",
+  "commonSave": "Salvar alterações",
+  "commonCancel": "Cancelar",
+  "commonClose": "Fechar",
+  "commonBeta": "Beta público",
+  "commonBetaChip": "beta",
+  "betaEyebrow": "Beta público",
+  "betaTitle": "Um caminho em construção.",
+  "betaBody": "O Evangelizae está em beta: o núcleo de oração funciona por completo, mas recursos seguem chegando e detalhes podem mudar com o tempo.",
+  "betaComingTitle": "O que vem aí",
+  "betaItemAccounts": "Contas com sincronização entre dispositivos",
+  "betaItemCommunion": "Intenções comunitárias, com moderação",
+  "betaItemFormation": "Formação catequética com fontes verificáveis",
+  "betaDismiss": "Entendi",
+  "betaFeedback": "Enviar feedback",
+  "brandAriaLabel": "Evangelizae — início",
+  "brandTagline": "oração para a vida cotidiana",
+  "dayContextGreetingsDawn": "Boa madrugada",
+  "dayContextGreetingsMorning": "Bom dia",
+  "dayContextGreetingsAfternoon": "Boa tarde",
+  "dayContextGreetingsNight": "Boa noite",
+  "dayContextSeasonsAdvent": "Advento",
+  "dayContextSeasonsChristmas": "Natal",
+  "dayContextSeasonsLent": "Quaresma",
+  "dayContextSeasonsEaster": "Páscoa",
+  "dayContextSeasonsOrdinary": "Tempo Comum",
+  "dayContextMysteryOfTheDay": "Mistério de hoje",
+  "navigationPrimaryLabel": "Navegação principal",
+  "navigationMobileLabel": "Navegação do aplicativo",
+  "navigationDrawerLabel": "Menu de navegação",
+  "navigationMenu": "Abrir menu",
+  "navigationCloseMenu": "Fechar menu",
+  "navigationTheme": "Tema",
+  "navigationThemeToLight": "Mudar para o tema claro",
+  "navigationThemeToDark": "Mudar para o tema escuro",
+  "navigationHome": "Início",
+  "navigationToday": "Hoje",
+  "navigationRosary": "Rosário",
+  "navigationLiturgy": "Liturgia",
+  "navigationSettings": "Ajustes",
+  "navigationAbout": "A missão",
+  "navigationBegin": "Começar",
+  "navigationLeavePrayer": "Sair da oração",
+  "navigationBackToSanctuary": "Voltar ao santuário",
+  "navigationPrivacy": "Privacidade",
+  "navigationSource": "Código aberto",
+  "navigationFeedback": "Enviar feedback",
+  "navigationFooterMission": "Uma companhia gratuita para a oração diária, feita para conduzir de volta à vida concreta da Igreja.",
+  "navigationInstallTitle": "Leve o Rosário com você e abra-o sem conexão.",
+  "navigationInstallAction": "Instalar aplicativo",
+  "navigationInstallLater": "Depois",
+  "homeEyebrow": "Oração católica, sem ruído",
+  "homeTitle": "Um lugar simples para voltar a Deus todos os dias.",
+  "homeSubtitle": "Reze o Rosário com calma, acompanhe a Palavra do dia e construa uma rotina interior — sem anúncios, rankings ou distrações.",
+  "homePrimaryAction": "Preparar meu espaço",
+  "homeSanctuaryAction": "Ir para o meu santuário",
+  "homeSecondaryAction": "Conhecer a missão",
+  "homeQuote": "A oração é a elevação da alma a Deus ou o pedido a Deus dos bens convenientes.",
+  "homeQuoteSource": "São João Damasceno, citado no Catecismo da Igreja Católica, §2559",
+  "homeSectionEyebrow": "O essencial primeiro",
+  "homeSectionTitle": "O aplicativo desaparece para que a oração aconteça.",
+  "homeSectionBody": "Evangelizae não quer prender sua atenção. Cada escolha conduz a uma ação clara, respeita o silêncio e recorda que a vida cristã floresce nos sacramentos, na família e na comunidade.",
+  "homeRosaryTitle": "Rosário guiado completo",
+  "homeRosaryBody": "Setenta e três passos, mistérios do dia, meditações bíblicas, retomada automática e acesso offline.",
+  "homeLiturgyTitle": "Liturgia diária legível",
+  "homeLiturgyBody": "As leituras chegam por uma fonte identificada, sem conteúdo fictício quando o serviço está indisponível.",
+  "homePersonalTitle": "Um ritmo que é só seu",
+  "homePersonalBody": "Nome opcional, horário de oração, tamanho de leitura e histórico privado guardados apenas neste dispositivo.",
+  "homeFreeTitle": "Gratuito e aberto, para sempre",
+  "homeFreeBody": "Sem publicidade, assinaturas premium ou comércio da fé. O código permanece público e o progresso espiritual nunca vira competição.",
+  "homeTodayMysteryLabel": "Mistério de hoje",
+  "homeTodaySeasonLabel": "Tempo litúrgico",
+  "homeTodayLiturgyLabel": "Liturgia de hoje",
+  "homeTodayLiturgyLink": "Ler a Palavra",
+  "homeHowEyebrow": "O caminho",
+  "homeHowTitle": "Três gestos, um hábito.",
+  "homeStep1Title": "Prepare o espaço",
+  "homeStep1Body": "Um minuto basta: seu nome, seu horário e o tamanho de leitura. Sem conta e sem cadastro.",
+  "homeStep2Title": "Reze com calma",
+  "homeStep2Body": "Setenta e três contas no ritmo do seu silêncio — dê pausa, retome e volte quando a vida apertar.",
+  "homeStep3Title": "Volte à vida",
+  "homeStep3Body": "A oração amadurece fora da tela: na mesa, no trabalho, na paróquia. Aqui dentro, o aplicativo fica quieto.",
+  "homeCommitmentsEyebrow": "Compromissos inegociáveis",
+  "homeCommitFree": "Gratuito e open source para sempre",
+  "homeCommitAds": "Sem anúncios, paywalls ou versão premium",
+  "homeCommitData": "Histórico de oração guardado apenas no seu dispositivo",
+  "homeCommitRank": "Sem rankings nem competição espiritual",
+  "homeFinalTitle": "Comece com alguns minutos de silêncio.",
+  "homeFinalBody": "Configure seu ritmo agora ou entre diretamente no Rosário. Você pode mudar tudo depois.",
+  "homeDirectRosary": "Rezar agora",
+  "onboardingEyebrow": "Seu espaço de oração",
+  "onboardingTitle": "Prepare uma rotina leve.",
+  "onboardingSubtitle": "Tudo é opcional e fica neste dispositivo. Não é preciso criar uma conta.",
+  "onboardingStepOf": "Etapa {current} de {total}",
+  "@onboardingStepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingAlreadyEyebrow": "Tudo pronto",
+  "onboardingAlreadyTitle": "{name}, seu espaço já está preparado.",
+  "@onboardingAlreadyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingAlreadyTitleNoName": "Seu espaço já está preparado.",
+  "onboardingAlreadyBody": "Você pode ir direto ao santuário ou refazer esta preparação.",
+  "onboardingSanctuaryAction": "Ir para o meu santuário",
+  "onboardingRedoAction": "Refazer preparação",
+  "onboardingBack": "Voltar",
+  "onboardingNext": "Continuar",
+  "onboardingStep1Title": "Quem vai rezar aqui?",
+  "onboardingStep2Title": "Qual é o seu momento de oração?",
+  "onboardingStep3Title": "Ajuste a leitura ao seu conforto.",
+  "onboardingNameLabel": "Como podemos chamar você?",
+  "onboardingNamePlaceholder": "Primeiro nome (opcional)",
+  "onboardingWindowLabel": "Em que parte do dia você costuma rezar?",
+  "onboardingMorning": "Manhã",
+  "onboardingAfternoon": "Tarde",
+  "onboardingEvening": "Noite",
+  "onboardingTimeLabel": "Horário do seu aviso interno",
+  "onboardingReminderEnabled": "Ativar o aviso interno de oração",
+  "onboardingTimeHint": "É só um aviso dentro do aplicativo, não uma notificação do celular.",
+  "onboardingReaderLabel": "Tamanho do texto",
+  "onboardingReaderNormal": "Normal",
+  "onboardingReaderLarge": "Grande",
+  "onboardingReaderXl": "Muito grande",
+  "onboardingThemeLabel": "Aparência",
+  "onboardingThemeSystem": "Do sistema",
+  "onboardingThemeLight": "Clara",
+  "onboardingThemeDark": "Escura",
+  "onboardingSubmit": "Entrar no meu santuário",
+  "onboardingSkip": "Pular por enquanto",
+  "onboardingPrivacy": "O nome, o horário, as intenções, as reflexões e o histórico não saem deste navegador.",
+  "sanctuaryEyebrow": "Seu dia de oração",
+  "sanctuarySubtitle": "Hoje há um próximo passo simples. O restante pode esperar.",
+  "sanctuaryResumeEyebrow": "Retomar",
+  "sanctuaryBeginEyebrow": "Mistérios de hoje",
+  "sanctuaryResumeTitle": "Continue de onde parou",
+  "sanctuaryBeginTitle": "Rezar os {mystery}",
+  "@sanctuaryBeginTitle": {
+    "placeholders": {
+      "mystery": {
+        "type": "String"
+      }
+    }
+  },
+  "sanctuaryStepProgress": "Passo {current} de {total}",
+  "@sanctuaryStepProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sanctuaryRosaryDescription": "Uma oração completa, guiada conta por conta, com meditações sobre as Escrituras.",
+  "sanctuaryResumeAction": "Continuar oração",
+  "sanctuaryBeginAction": "Iniciar o Rosário",
+  "sanctuaryLiturgyEyebrow": "Palavra do dia",
+  "sanctuaryLiturgyTitle": "Liturgia diária",
+  "sanctuaryLiturgyBody": "Leia as leituras da celebração de hoje em um formato feito para atenção e silêncio.",
+  "sanctuaryLiturgyAction": "Abrir as leituras",
+  "sanctuaryReminderTitle": "Este é o horário que você reservou para rezar.",
+  "sanctuaryReminderBody": "Se agora não for um bom momento, tudo bem. O lembrete ficará em silêncio pelo restante do dia.",
+  "sanctuaryDismissReminder": "Agora não",
+  "sanctuaryStatsTitle": "Seu caminho, em particular",
+  "sanctuaryWeekDotsLabel": "Últimos sete dias",
+  "sanctuaryDotPrayed": "rezado",
+  "sanctuaryDotMissed": "sem registro",
+  "sanctuaryOfferTodayMystery": "Começar o mistério de hoje",
+  "sanctuaryReplaceSessionConfirm": "Você já tem uma oração em andamento. Começar o mistério de hoje substituirá o caminho atual. Deseja continuar?",
+  "sanctuaryTotalSummary": "{count, plural, =0 {Nenhum terço registrado ainda} one {# terço concluído} other {# terços concluídos}}",
+  "@sanctuaryTotalSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sanctuaryStreakSummary": "{count, plural, one {sequência de # dia} other {sequência de # dias}}",
+  "@sanctuaryStreakSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sanctuaryLastLabel": "Última oração",
+  "sanctuaryNever": "Ainda não registrada",
+  "sanctuaryCompletedToday": "O Rosário de hoje foi concluído.",
+  "sanctuarySettingsHint": "Você pode ajustar horário, leitura e aparência a qualquer momento.",
+  "sanctuaryEmptyTitle": "Seu santuário está pronto.",
+  "sanctuaryEmptyBody": "Comece rezando o Rosário de hoje. O histórico aparecerá aqui, em particular.",
+  "sanctuaryEmptyAction": "Rezar o primeiro Rosário",
+  "sanctuaryLoading": "Preparando seu santuário…",
+  "rosaryProgress": "Passo {current} de {total}",
+  "@rosaryProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rosaryShowLatin": "Mostrar latim",
+  "rosaryHideLatin": "Ocultar latim",
+  "rosaryPrevious": "Voltar",
+  "rosaryNext": "Próxima oração",
+  "rosaryFinish": "Concluir o Rosário",
+  "rosaryCompletedEyebrow": "Oração concluída",
+  "rosaryCompletedTitle": "Permaneça um instante em silêncio.",
+  "rosaryCompletedBody": "Seu Rosário foi guardado neste dispositivo. Que esta oração acompanhe o restante do seu dia.",
+  "rosaryReflectionPrompt": "Como esta oração ressoou em você?",
+  "rosaryReflectionPlaceholder": "Um pensamento, uma graça recebida, uma intenção especial… (opcional)",
+  "rosaryReturnSanctuary": "Voltar ao santuário",
+  "rosaryPrayAgain": "Iniciar outro Rosário",
+  "rosaryChooseMystery": "Escolher os mistérios",
+  "rosaryExitTitle": "Encerrar esta oração?",
+  "rosaryExitBody": "Você pode guardar o caminho percorrido para retomar depois, ou descartar esta sessão por completo.",
+  "rosaryExitSave": "Salvar e sair",
+  "rosaryExitDiscard": "Descartar esta sessão",
+  "rosaryExitKeep": "Continuar rezando",
+  "rosaryGateEyebrow": "Preparar a oração",
+  "rosaryGateSubtitle": "Os mistérios de hoje já vêm destacados. Você pode rezá-los ou escolher outro conjunto.",
+  "rosaryPrayTodayAction": "Rezar os mistérios de hoje",
+  "rosaryGateOtherTitle": "Escolher outro mistério",
+  "rosaryTodayBadge": "Mistérios de hoje",
+  "rosaryIntentionsTitle": "Intenções desta oração",
+  "rosaryIntentionsHint": "Estas palavras ficam somente neste dispositivo.",
+  "rosaryIntentionPlaceholder": "Escreva uma intenção",
+  "rosaryIntentionLimit": "Você pode registrar até cinco intenções nesta oração.",
+  "rosaryAddIntention": "Adicionar",
+  "rosaryRemoveIntention": "Remover intenção {index}",
+  "@rosaryRemoveIntention": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "rosaryFruit": "Fruto",
+  "rosaryPhaseOpening": "Abertura",
+  "rosaryPhaseClosing": "Encerramento",
+  "rosaryDecadeLabel": "{number}º mistério",
+  "@rosaryDecadeLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "rosaryHailMaryOf": "Ave Maria {current} de {total}",
+  "@rosaryHailMaryOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rosaryOpeningHailMaryOf": "Ave Maria {current} de 3",
+  "@rosaryOpeningHailMaryOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "rosaryRingLabel": "Mapa do Rosário",
+  "rosaryRingCrossLabel": "Voltar ao início da oração",
+  "rosaryRingDecadeLabel": "{number}º mistério — {name}",
+  "@rosaryRingDecadeLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rosaryBeadsLabel": "Contas desta dezena",
+  "rosaryOptionsTitle": "Opções da oração",
+  "rosaryMapEyebrow": "O caminho inteiro",
+  "rosaryMapTitle": "Mapa do Rosário",
+  "rosaryMapCurrent": "Agora",
+  "rosaryMapComplete": "Rezada",
+  "rosaryStartDecade": "Iniciar a década",
+  "rosaryPauseAction": "Pausar",
+  "rosaryAutosaveHint": "O progresso fica salvo neste dispositivo.",
+  "rosaryKeyboardHint": "Você também pode avançar com as setas ← → do teclado.",
+  "rosaryFinishConfirmTitle": "Concluir o Rosário?",
+  "rosaryFinishConfirmBody": "Você chegou à última oração. Ao concluir, este Rosário fica registrado no seu histórico, neste dispositivo.",
+  "rosaryFinishConfirmAction": "Concluir o Rosário",
+  "rosaryFinishCancelAction": "Ainda não",
+  "rosaryJoyful": "Mistérios Gozosos",
+  "rosaryLuminous": "Mistérios Luminosos",
+  "rosarySorrowful": "Mistérios Dolorosos",
+  "rosaryGlorious": "Mistérios Gloriosos",
+  "rosaryGuideTrigger": "O que é o Rosário?",
+  "rosaryGuidePromptEyebrow": "Primeiros passos",
+  "rosaryGuidePromptTitle": "Primeira vez rezando o Rosário?",
+  "rosaryGuidePromptBody": "Você pode abrir uma breve introdução sobre o sentido e a importância desta oração, ou seguir diretamente para o silêncio.",
+  "rosaryGuidePromptAccept": "Conhecer o Rosário",
+  "rosaryGuidePromptDismiss": "Agora não",
+  "rosaryGuideEyebrow": "Tradição e contemplação",
+  "rosaryGuideTitle": "O que é o Santo Rosário e por que rezá-lo?",
+  "rosaryGuideSubtitle": "Uma oração bíblica e contemplativa que nos conduz a Jesus Cristo pelo coração de Maria.",
+  "rosaryGuideWhatTitle": "Um compêndio do Evangelho",
+  "rosaryGuideWhatBody": "O Santo Rosário é uma das mais belas orações da tradição católica. Enquanto os dedos percorrem as contas na repetição serena do Pai-Nosso e da Ave-Maria, o coração medita os principais mistérios da vida, paixão, morte e glória de Jesus Cristo.",
+  "rosaryGuideQuote": "O Rosário, embora caracterizado pela sua fisionomia mariana, é uma oração de coração cristológico. Na sobriedade dos seus elementos, concentra a profundidade de toda a mensagem evangélica, da qual é quase um compêndio.",
+  "rosaryGuideQuoteSource": "São João Paulo II, Carta Apostólica Rosarium Virginis Mariae, §1",
+  "rosaryGuideWhyTitle": "A importância para a vida interior",
+  "rosaryGuideWhyBody": "A Igreja recorda que a meditação empenha o pensamento, a imaginação, a emoção e o desejo para aprofundar a fé e converter o coração (Catecismo da Igreja Católica, §2708). O ritmo cadenciado das Ave-Marias aquieta o ruído interior, guarda a memória de Cristo no cotidiano e devolve a pessoa à vida concreta da família, da caridade e dos sacramentos.",
+  "rosaryGuideHowTitle": "Como rezar neste aplicativo",
+  "rosaryGuideStep1Title": "Abertura (Passos 1 a 7)",
+  "rosaryGuideStep1Body": "Sinal da Cruz e Oferecimento de Montfort; Credo dos Apóstolos; um Pai-Nosso; três Ave-Marias pelas virtudes da fé, esperança e caridade; e Glória ao Pai com a Oração de Fátima.",
+  "rosaryGuideStep2Title": "Cinco dezenas (Passos 8 a 72)",
+  "rosaryGuideStep2Body": "Em cada um dos cinco mistérios do dia: contempla-se o episódio bíblico e seu fruto espiritual, reza-se um Pai-Nosso, dez Ave-Marias, o Glória e a Oração de Fátima.",
+  "rosaryGuideStep3Title": "Conclusão (Passo 73)",
+  "rosaryGuideStep3Body": "Agradecimento final com a oração da Salve-Rainha e um momento de silêncio pessoal.",
+  "rosaryGuideWelcomeTitle": "Para quem está começando ou visitando",
+  "rosaryGuideWelcomeBody": "Se você é novo na fé católica ou ainda está conhecendo a Igreja, não é preciso saber nenhuma oração de cor. Todos os textos são exibidos integralmente na tela, passo a passo, sem pressa.",
+  "rosaryGuideCloseAction": "Entendi, voltar à oração",
+  "rosaryChooseDevotion": "Escolher a devoção",
+  "rosaryDevotionRosario": "Rosário",
+  "rosaryDevotionSaoJose": "Terço de São José",
+  "rosaryDevotionLagrimas": "Coroa de Nossa Senhora das Lágrimas",
+  "rosaryComingSoon": "Em breve",
+  "rosaryComingSoonBody": "Esta devoção ainda não está disponível. Estamos preparando o texto com fontes autorizadas antes de liberá-la.",
+  "rosaryGroupLabel": "Grupo {number}",
+  "@rosaryGroupLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "rosaryDevotionSubtitle": "Uma devoção para rezar com calma e constância.",
+  "rosaryPrayDevotionAction": "Rezar esta devoção",
+  "rosaryDevotionSaoJoseDescription": "Um terço em honra de São José, com cinco dezenas meditando os momentos da Sagrada Família: a anunciação a José, o nascimento de Jesus, a fuga para o Egito, o retorno e a morada em Nazaré. Cada conta pequena repete \"São José, valei-me!\" e cada conta grande traz a contemplação e o pedido \"Meu glorioso São José, ... valei-me, São José!\".",
+  "rosaryDevotionLagrimasDescription": "A Coroa de Nossa Senhora das Lágrimas, entregue à Irmã Amália em Campinas (1930), aprovada pela Igreja com imprimatur. Sete grupos de sete contas meditam as lágrimas de Maria ao pé da Cruz, seguidos de três contas finais e duas jaculatórias na medalha.",
+  "liturgyEyebrow": "Liturgia diária",
+  "liturgyTitle": "A Palavra de hoje",
+  "liturgySubtitle": "Textos apresentados para leitura orante, com a fonte e a atualização sempre identificadas.",
+  "liturgyLoading": "Preparando as leituras de hoje…",
+  "liturgyUnavailableTitle": "A liturgia não está disponível agora.",
+  "liturgyUnavailableBody": "Não exibiremos uma leitura antiga como se fosse a de hoje. Tente novamente ou consulte a Liturgia Diária da CNBB.",
+  "liturgyOfficialLink": "Consultar a CNBB",
+  "liturgyRetry": "Tentar novamente",
+  "liturgyCachedNotice": "Exibindo a cópia de hoje guardada neste dispositivo.",
+  "liturgyEmbeddedNotice": "Edição provisória local para 25 de agosto a 1º de setembro de 2026. As referências seguem o calendário da Igreja no Brasil; os textos usam a tradução católica da Vulgata do Pe. António Pereira de Figueiredo, identificada abaixo.",
+  "liturgySource": "Fonte: {provider}. Liturgia de {date}. Atualizada em {time} ({timeZone}). Estado: {freshness}.",
+  "@liturgySource": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "timeZone": {
+        "type": "String"
+      },
+      "freshness": {
+        "type": "String"
+      }
+    }
+  },
+  "liturgyFreshnessLive": "conteúdo atualizado agora",
+  "liturgyFreshnessCached": "cópia local de hoje",
+  "liturgyFreshnessEmbedded": "edição local provisória",
+  "liturgyContents": "Nesta página",
+  "liturgyFIRSTREADING": "Primeira leitura",
+  "liturgyPSALM": "Salmo responsorial",
+  "liturgySECONDREADING": "Segunda leitura",
+  "liturgyGOSPEL": "Evangelho",
+  "liturgyEXTRA": "Outros textos",
+  "liturgyCollect": "Oração da coleta",
+  "liturgyOfferings": "Sobre as oferendas",
+  "liturgyCommunion": "Depois da comunhão",
+  "liturgyPrayersEyebrow": "Orações presidenciais",
+  "liturgyRefrainLabel": "Refrão",
+  "liturgyWordOfTheLord": "Palavra do Senhor.",
+  "liturgyThanksBeToGod": "Graças a Deus.",
+  "liturgyWordOfSalvation": "Palavra da Salvação.",
+  "liturgyGloryToYouLord": "Glória a vós, Senhor.",
+  "liturgyReflection": "Reflexão",
+  "liturgyReflectionLink": "Ler a reflexão do dia",
+  "adminReflectionsEyebrow": "Área editorial",
+  "adminReflectionsTitle": "Reflexões da liturgia",
+  "adminReflectionsSubtitle": "Escreva e revise as reflexões publicadas junto à liturgia diária.",
+  "adminReflectionsTokenLabel": "Chave de importação",
+  "adminReflectionsTokenBody": "Área restrita à equipe editorial. A chave fica apenas nesta sessão do navegador.",
+  "adminReflectionsTokenSubmit": "Entrar",
+  "adminReflectionsTokenForget": "Sair e esquecer a chave",
+  "adminReflectionsTokenInvalid": "A chave não foi aceita. Confira e tente novamente.",
+  "adminReflectionsTokenNetworkError": "Não foi possível alcançar o servidor. Verifique sua conexão.",
+  "adminReflectionsLoadError": "Não foi possível carregar as reflexões. Tente novamente.",
+  "adminReflectionsPreviousDay": "Dia anterior",
+  "adminReflectionsNextDay": "Próximo dia",
+  "adminReflectionsDateLabel": "Data",
+  "adminReflectionsHasReflection": "com reflexão",
+  "adminReflectionsGospelOfTheDay": "Evangelho de hoje: {reference}",
+  "@adminReflectionsGospelOfTheDay": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "adminReflectionsTextLabel": "Texto da reflexão",
+  "adminReflectionsAttributionLabel": "Atribuição (autor e fonte)",
+  "adminReflectionsReferenceLabel": "Referência (opcional)",
+  "adminReflectionsRequiredHint": "Texto e atribuição são obrigatórios.",
+  "adminReflectionsPreview": "Pré-visualização",
+  "adminReflectionsPreviewEmpty": "A pré-visualização aparece aqui enquanto você escreve.",
+  "adminReflectionsSave": "Salvar reflexão",
+  "adminReflectionsDelete": "Excluir",
+  "adminReflectionsDeleteConfirm": "Excluir a reflexão de {date}?",
+  "@adminReflectionsDeleteConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminReflectionsSaved": "Reflexão salva.",
+  "adminReflectionsDeleted": "Reflexão excluída.",
+  "adminReflectionsSaveError": "Não foi possível salvar. Tente novamente.",
+  "adminReflectionsDeleteError": "Não foi possível excluir. Tente novamente.",
+  "adminReflectionsValidationError": "O servidor recusou o conteúdo. Verifique texto e atribuição.",
+  "adminReflectionsLoading": "Carregando…",
+  "settingsEyebrow": "Ajustes locais",
+  "settingsTitle": "Seu espaço, do seu jeito.",
+  "settingsSubtitle": "Preferências e histórico permanecem neste dispositivo enquanto você quiser.",
+  "settingsProfileTitle": "Rotina e leitura",
+  "settingsDataTitle": "Seus dados",
+  "settingsSaveSuccess": "Alterações salvas.",
+  "settingsExportSuccess": "A cópia JSON foi preparada para download.",
+  "settingsExportError": "Não foi possível preparar a cópia JSON.",
+  "settingsClearError": "Não foi possível apagar todos os dados. Tente novamente.",
+  "settingsExport": "Exportar uma cópia em JSON",
+  "settingsClear": "Apagar todos os dados locais",
+  "settingsClearConfirm": "Apagar preferências, intenções, reflexões e histórico deste dispositivo?",
+  "settingsClearDone": "Os dados locais foram apagados.",
+  "settingsPublicHome": "Ver a página inicial pública",
+  "settingsPrivacyLink": "Entender a privacidade",
+  "settingsFeedback": "Enviar feedback do beta",
+  "settingsNameLabel": "Nome opcional",
+  "settingsTimeLabel": "Horário do seu aviso interno",
+  "settingsReminderEnabled": "Ativar o aviso interno de oração",
+  "settingsTimeHint": "É só um aviso dentro do aplicativo, não uma notificação do celular.",
+  "settingsReaderLabel": "Tamanho do texto",
+  "settingsThemeLabel": "Aparência",
+  "settingsReaderNormal": "Normal",
+  "settingsReaderLarge": "Grande",
+  "settingsReaderXl": "Muito grande",
+  "settingsThemeSystem": "Do sistema",
+  "settingsThemeLight": "Clara",
+  "settingsThemeDark": "Escura",
+  "aboutEyebrow": "A missão",
+  "aboutTitle": "Tecnologia a serviço da fé — e não o contrário.",
+  "aboutIntro": "Evangelizae existe para ajudar católicos a rezar com constância, escutar a Palavra e retornar à vida sacramental e comunitária.",
+  "aboutMottoTruth": "Veritas",
+  "aboutMottoCommunion": "Communio",
+  "aboutMottoMission": "Missio",
+  "aboutTruthTitle": "Verdade",
+  "aboutTruthBody": "Orações e formação devem permanecer fiéis às Escrituras, à Tradição e ao Magistério, sem especulação apresentada como doutrina.",
+  "aboutSilenceTitle": "Silêncio",
+  "aboutSilenceBody": "Sem feed infinito, recompensas artificiais ou notificações invasivas. A melhor sessão termina quando a pessoa deixa a tela e vive a fé.",
+  "aboutCommunionTitle": "Comunhão",
+  "aboutCommunionBody": "O produto não substitui sacerdote, direção espiritual, paróquia, família ou sacramentos.",
+  "aboutGiftTitle": "Dom",
+  "aboutGiftBody": "A plataforma é gratuita, sem publicidade ou paywalls, e seu código é aberto.",
+  "aboutRoadmapTitle": "Depois do núcleo de oração",
+  "aboutRoadmapBody": "Contas, sincronização, intenções comunitárias, planos espirituais e formação assistida só entrarão no produto quando contarem com dados reais, moderação e limites claros.",
+  "aboutAction": "Preparar meu espaço",
+  "privacyEyebrow": "Privacidade",
+  "privacyTitle": "Sua oração não é matéria-prima.",
+  "privacyIntro": "O beta funciona sem conta. Nome, horário, intenções, reflexões, andamento e histórico ficam guardados no armazenamento local deste dispositivo.",
+  "privacyLocalTitle": "Dados locais",
+  "privacyLocalBody": "Você pode exportar ou apagar tudo em Ajustes. Limpar os dados do navegador também remove essas informações.",
+  "privacyLiturgyTitle": "Liturgia",
+  "privacyLiturgyBody": "A liturgia é solicitada ao serviço de leituras do Evangelizae para a data de hoje em São Paulo. Se a conexão falhar, usamos apenas uma cópia do mesmo dia já guardada neste dispositivo; nunca apresentamos uma leitura antiga como a de hoje.",
+  "privacyTelemetryTitle": "Erros e desempenho",
+  "privacyTelemetryBody": "Quando configurado pelo operador, o monitoramento recebe somente erros técnicos e desempenho amostrado. Não enviamos nome, intenções, textos de oração ou histórico.",
+  "privacyEssentialTitle": "Cookie essencial",
+  "privacyEssentialBody": "Um único cookie registra que a configuração inicial foi concluída para abrir o santuário nas próximas visitas.",
+  "privacySettingsAction": "Abrir ajustes",
+  "offlineEyebrow": "Sem conexão",
+  "offlineTitle": "O silêncio continua disponível.",
+  "offlineBody": "Se você já abriu o Rosário neste dispositivo, pode continuar a oração normalmente. A liturgia depende de uma conexão ou de uma cópia do mesmo dia já carregada neste dispositivo.",
+  "offlineRosaryAction": "Abrir o Rosário",
+  "offlineSanctuaryAction": "Voltar ao santuário"
+}

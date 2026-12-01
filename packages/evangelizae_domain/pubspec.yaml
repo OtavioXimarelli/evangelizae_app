@@ -1,0 +1,19 @@
+name: evangelizae_domain
+description: >-
+  Pure-Dart domain logic for Evangelizae: the 73-step Rosary engine, day and
+  liturgical-season calculation (America/Sao_Paulo), daily-liturgy formatting
+  and API client, prayer state, and the persisted storage contract shared
+  with the web app. Contains no Flutter imports.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  http: ^1.2.0
+  timezone: ^0.10.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0

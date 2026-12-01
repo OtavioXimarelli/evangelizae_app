@@ -1,0 +1,980 @@
+{
+  "paragraphSamples": [
+    {
+      "kind": "FIRST_READING",
+      "text": "Primeiro parágrafo da leitura.\n\nSegundo parágrafo da leitura.",
+      "paragraphs": [
+        "Primeiro parágrafo da leitura.",
+        "Segundo parágrafo da leitura."
+      ]
+    },
+    {
+      "kind": "PSALM",
+      "text": "Dizei entre as gentes que o Senhor reinou. Porque firmou a redudeza da terra, que não será comovida. Alegrem-se os céus e regozije-se a terra. Então se regozijarão todas as árvores das selvas.",
+      "paragraphs": [
+        "Dizei entre as gentes que o Senhor reinou. Porque firmou a redudeza da terra, que não será comovida.",
+        "Alegrem-se os céus e regozije-se a terra. Então se regozijarão todas as árvores das selvas."
+      ]
+    },
+    {
+      "kind": "PSALM",
+      "text": "Dizei entre as gentes que o Senhor reinou. Porque firmou a redondeza da terra, que não será comovida. Alegrem-se os céus e regozije-se a terra. Então se regozijarão todas as árvores das selvas.",
+      "paragraphs": [
+        "Dizei entre as gentes que o Senhor reinou. Porque firmou a redondeza da terra, que não será comovida.",
+        "Alegrem-se os céus e regozije-se a terra. Então se regozijarão todas as árvores das selvas."
+      ]
+    },
+    {
+      "kind": "GOSPEL",
+      "text": "Então será semelhante o reino dos céus a dez virgens que, tomando as suas lâmpadas, saíram a receber o esposo e a esposa. Mas cinco delas eram loucas, e cinco prudentes. As cinco, porém, que eram loucas, tomando as suas lâmpadas, não levaram azeite consigo; mas as prudentes levaram azeite nas suas vasilhas juntamente com as lâmpadas. E, tardando o esposo, começaram todas a cochilar e adormeceram. À meia-noite, porém, ouviu-se um clamor: “Eis aí vem o esposo, saí a recebê-lo”. Então se levantaram todas aquelas virgens e prepararam as suas lâmpadas.",
+      "paragraphs": [
+        "Então será semelhante o reino dos céus a dez virgens que, tomando as suas lâmpadas, saíram a receber o esposo e a esposa. Mas cinco delas eram loucas, e cinco prudentes.",
+        "As cinco, porém, que eram loucas, tomando as suas lâmpadas, não levaram azeite consigo; mas as prudentes levaram azeite nas suas vasilhas juntamente com as lâmpadas. E, tardando o esposo, começaram todas a cochilar e adormeceram.",
+        "À meia-noite, porém, ouviu-se um clamor: “Eis aí vem o esposo, saí a recebê-lo”. Então se levantaram todas aquelas virgens e prepararam as suas lâmpadas."
+      ]
+    },
+    {
+      "kind": "PRAYER",
+      "text": "Oração curta de coleta que permanece íntegra.",
+      "paragraphs": [
+        "Oração curta de coleta que permanece íntegra."
+      ]
+    },
+    {
+      "kind": "FIRST_READING",
+      "text": "Ora nós vos rogamos, irmãos, pela vinda de nosso Senhor Jesus Cristo e pela nossa reunião com ele. Que não vos movais facilmente da vossa inteligência, nem vos perturbeis, nem por qualquer espírito, nem por discurso, nem por carta como enviada de nós, como se o dia do Senhor estivesse já perto. Ninguém de modo algum vos engane. Na qual vos chamou também pelo nosso Evangelho, para alcançar a glória de nosso Senhor Jesus Cristo. E assim, irmãos, estai firmes e conservai as tradições que aprendestes, ou de palavra, ou por carta nossa. E o mesmo nosso Senhor Jesus Cristo, e Deus e Pai nosso, o qual nos amou e nos deu uma consolação eterna e uma boa esperança em sua graça, console os vossos corações e os confirme em toda a boa obra e palavra.",
+      "paragraphs": [
+        "Ora nós vos rogamos, irmãos, pela vinda de nosso Senhor Jesus Cristo e pela nossa reunião com ele. Que não vos movais facilmente da vossa inteligência, nem vos perturbeis, nem por qualquer espírito, nem por discurso, nem por carta como enviada de nós, como se o dia do Senhor estivesse já perto.",
+        "Ninguém de modo algum vos engane. Na qual vos chamou também pelo nosso Evangelho, para alcançar a glória de nosso Senhor Jesus Cristo. E assim, irmãos, estai firmes e conservai as tradições que aprendestes, ou de palavra, ou por carta nossa.",
+        "E o mesmo nosso Senhor Jesus Cristo, e Deus e Pai nosso, o qual nos amou e nos deu uma consolação eterna e uma boa esperança em sua graça, console os vossos corações e os confirme em toda a boa obra e palavra."
+      ]
+    },
+    {
+      "kind": "PSALM",
+      "text": "Dizei entre as gentes que o Senhor reinou. Porque firmou a redondeza da terra, que não será comovida; julgará os povos com equidade. Alegrem-se os céus e regozije-se a terra; comova-se o mar e o que ele contém. Alegrem-se os campos e todas as coisas que neles há. Então se regozijarão todas as árvores das selvas ante a face do Senhor, porque veio, porque veio a julgar a terra. Julgará a redondeza da terra com equidade e os povos segundo a sua verdade.",
+      "paragraphs": [
+        "Dizei entre as gentes que o Senhor reinou. Porque firmou a redondeza da terra, que não será comovida; julgará os povos com equidade.",
+        "Alegrem-se os céus e regozije-se a terra; comova-se o mar e o que ele contém. Alegrem-se os campos e todas as coisas que neles há.",
+        "Então se regozijarão todas as árvores das selvas ante a face do Senhor, porque veio, porque veio a julgar a terra. Julgará a redondeza da terra com equidade e os povos segundo a sua verdade."
+      ]
+    },
+    {
+      "kind": "GOSPEL",
+      "text": "Ai de vós, escribas e fariseus hipócritas, que pagais o dízimo da hortelã, do endro e do cominho, e haveis deixado as coisas que são mais importantes da Lei: a justiça, a misericórdia e a fé; estas coisas eram as que vós devíeis praticar, sem que entretanto omitísseis aquelas outras. Condutores cegos, que coais um mosquito e engolis um camelo. Ai de vós, escribas e fariseus hipócritas, porque limpais o que está por fora do copo e do prato, e por dentro estais cheios de rapinas e imundícies. Fariseu cego, purifica primeiro o interior do copo e do prato, para que também o exterior fique limpo.",
+      "paragraphs": [
+        "Ai de vós, escribas e fariseus hipócritas, que pagais o dízimo da hortelã, do endro e do cominho, e haveis deixado as coisas que são mais importantes da Lei: a justiça, a misericórdia e a fé; estas coisas eram as que vós devíeis praticar, sem que entretanto omitísseis aquelas outras. Condutores cegos, que coais um mosquito e engolis um camelo.",
+        "Ai de vós, escribas e fariseus hipócritas, porque limpais o que está por fora do copo e do prato, e por dentro estais cheios de rapinas e imundícies. Fariseu cego, purifica primeiro o interior do copo e do prato, para que também o exterior fique limpo."
+      ]
+    },
+    {
+      "kind": "FIRST_READING",
+      "text": "Mas nós vos intimamos, em nome de nosso Senhor Jesus Cristo, que vos aparteis de todo o irmão que andar desordenadamente e não segundo a tradição que ele e os mais receberam de nós outros. Porque vós mesmos sabeis como deveis imitar-nos, pois que não vivemos desregrados entre vós, nem comemos de graça o pão de algum; antes, com trabalho e fadiga, trabalhando de dia e de noite, por não sermos pesados a nenhum de vós. Não porque não tivéssemos poder para isso, mas para vos oferecer em nós mesmos um modelo que imitásseis. Porque ainda quando estávamos convosco, vos denunciávamos isto: que, se algum não quer trabalhar, não coma. E o mesmo Senhor da paz vos dê a paz sem fim em todo o lugar. O Senhor seja com todos vós. Eu, Paulo, vos saúdo aqui de minha própria mão, que é o sinal em todas as cartas; assim é que escrevo. A graça de Nosso Senhor Jesus Cristo seja com todos vós. Amém.",
+      "paragraphs": [
+        "Mas nós vos intimamos, em nome de nosso Senhor Jesus Cristo, que vos aparteis de todo o irmão que andar desordenadamente e não segundo a tradição que ele e os mais receberam de nós outros. Porque vós mesmos sabeis como deveis imitar-nos, pois que não vivemos desregrados entre vós, nem comemos de graça o pão de algum; antes, com trabalho e fadiga, trabalhando de dia e de noite, por não sermos pesados a nenhum de vós.",
+        "Não porque não tivéssemos poder para isso, mas para vos oferecer em nós mesmos um modelo que imitásseis. Porque ainda quando estávamos convosco, vos denunciávamos isto: que, se algum não quer trabalhar, não coma. E o mesmo Senhor da paz vos dê a paz sem fim em todo o lugar.",
+        "O Senhor seja com todos vós. Eu, Paulo, vos saúdo aqui de minha própria mão, que é o sinal em todas as cartas; assim é que escrevo. A graça de Nosso Senhor Jesus Cristo seja com todos vós. Amém."
+      ]
+    },
+    {
+      "kind": "PSALM",
+      "text": "Bem-aventurados todos os que temem ao Senhor, os que andam nos seus caminhos. Porque comerás dos trabalhos das tuas mãos; bem-aventurado és, e te irá bem. Eis aqui como será abençoado o homem que teme ao Senhor. Abençoe-te o Senhor desde Sião, e vejas os bens de Jerusalém todos os dias da tua vida.",
+      "paragraphs": [
+        "Bem-aventurados todos os que temem ao Senhor, os que andam nos seus caminhos. Porque comerás dos trabalhos das tuas mãos; bem-aventurado és, e te irá bem.",
+        "Eis aqui como será abençoado o homem que teme ao Senhor. Abençoe-te o Senhor desde Sião, e vejas os bens de Jerusalém todos os dias da tua vida."
+      ]
+    },
+    {
+      "kind": "GOSPEL",
+      "text": "Ai de vós, escribas e fariseus hipócritas, porque sois semelhantes aos sepulcros branqueados, que parecem por fora formosos aos homens, e por dentro estão cheios de ossos de mortos e de toda a imundície! Assim também vós, por fora, vos mostrais na verdade justos aos homens; mas por dentro estais cheios de hipocrisia e iniquidade. Ai de vós, escribas e fariseus hipócritas, que edificais os sepulcros dos profetas e adornais os monumentos dos justos, e dizeis: “Se nós houvéramos vivido nos dias de nossos pais, não teríamos sido seus companheiros no sangue dos profetas”. E assim dais testemunho contra vós mesmos de que sois filhos daqueles que mataram os profetas. Acabai vós, pois, de encher a medida de vossos pais.",
+      "paragraphs": [
+        "Ai de vós, escribas e fariseus hipócritas, porque sois semelhantes aos sepulcros branqueados, que parecem por fora formosos aos homens, e por dentro estão cheios de ossos de mortos e de toda a imundície! Assim também vós, por fora, vos mostrais na verdade justos aos homens; mas por dentro estais cheios de hipocrisia e iniquidade.",
+        "Ai de vós, escribas e fariseus hipócritas, que edificais os sepulcros dos profetas e adornais os monumentos dos justos, e dizeis: “Se nós houvéramos vivido nos dias de nossos pais, não teríamos sido seus companheiros no sangue dos profetas”. E assim dais testemunho contra vós mesmos de que sois filhos daqueles que mataram os profetas. Acabai vós, pois, de encher a medida de vossos pais."
+      ]
+    },
+    {
+      "kind": "FIRST_READING",
+      "text": "Paulo, chamado Apóstolo de Jesus Cristo por vontade de Deus, e Sóstenes, nosso irmão, à igreja de Deus, que está em Corinto, aos santificados em Jesus Cristo, chamados santos, com todos os que invocam o nome de nosso Senhor Jesus Cristo, em qualquer lugar deles e nosso. Graça vos seja aumentada, e paz da parte de Deus, nosso Pai, e da do Senhor Jesus Cristo. Graças dou incessantemente ao meu Deus por vós, por causa da graça de Deus que vos foi dada em Jesus Cristo, porque em todas as coisas sois enriquecidos nele, em toda a palavra e em toda a ciência, assim como tem sido confirmado em vós o testemunho de Cristo; de maneira que nada vos falta em graça alguma, esperando vós a manifestação de nosso Senhor Jesus Cristo, o qual também vos confirmará até ao fim sem crime, no dia da vinda de nosso Senhor Jesus Cristo. Fiel é Deus, pelo qual fostes chamados à companhia de seu Filho Jesus Cristo nosso Senhor.",
+      "paragraphs": [
+        "Paulo, chamado Apóstolo de Jesus Cristo por vontade de Deus, e Sóstenes, nosso irmão, à igreja de Deus, que está em Corinto, aos santificados em Jesus Cristo, chamados santos, com todos os que invocam o nome de nosso Senhor Jesus Cristo, em qualquer lugar deles e nosso. Graça vos seja aumentada, e paz da parte de Deus, nosso Pai, e da do Senhor Jesus Cristo.",
+        "Graças dou incessantemente ao meu Deus por vós, por causa da graça de Deus que vos foi dada em Jesus Cristo, porque em todas as coisas sois enriquecidos nele, em toda a palavra e em toda a ciência, assim como tem sido confirmado em vós o testemunho de Cristo; de maneira que nada vos falta em graça alguma, esperando vós a manifestação de nosso Senhor Jesus Cristo, o qual também vos confirmará até ao fim sem crime, no dia da vinda de nosso Senhor Jesus Cristo. Fiel é Deus, pelo qual fostes chamados à companhia de seu Filho Jesus Cristo nosso Senhor."
+      ]
+    },
+    {
+      "kind": "PSALM",
+      "text": "Cada dia te bendirei e louvarei o teu nome pelo século e pelo século do século. Grande é o Senhor e muito digno de louvor, e a sua grandeza não tem limites. A geração e geração louvarão as tuas obras e publicarão o teu poder. Falarão da magnificência da glória da tua santidade e contarão as tuas maravilhas. E dirão as virtudes das tuas coisas terríveis e contarão a tua grandeza. Farão larguíssima memória da abundância da tua suavidade e exultarão com a tua justiça.",
+      "paragraphs": [
+        "Cada dia te bendirei e louvarei o teu nome pelo século e pelo século do século. Grande é o Senhor e muito digno de louvor, e a sua grandeza não tem limites.",
+        "A geração e geração louvarão as tuas obras e publicarão o teu poder. Falarão da magnificência da glória da tua santidade e contarão as tuas maravilhas.",
+        "E dirão as virtudes das tuas coisas terríveis e contarão a tua grandeza. Farão larguíssima memória da abundância da tua suavidade e exultarão com a tua justiça."
+      ]
+    },
+    {
+      "kind": "GOSPEL",
+      "text": "Vigiai, pois, porque não sabeis a que hora há de vir o vosso Senhor. Mas sabei que, se o pai de família soubesse a que hora havia de vir o ladrão, vigiaria sem dúvida e não deixaria arrombar a sua casa. Por isso, estai vós também preparados, porque em hora que não sabeis virá o Filho do homem. Quem crês tu que é o servo fiel e prudente, a quem seu senhor pôs sobre a sua família, para que lhes dê de comer a tempo? Bem-aventurado aquele servo a quem seu senhor, quando vier, achar assim ocupado. Em verdade vos digo, ele o constituirá sobre todos os seus bens. Mas se aquele servo, sendo mau, disser no seu coração: “Meu senhor tarda em vir”, e começar a maltratar os seus companheiros e a comer e beber com os que se embriagam, virá o senhor daquele servo no dia em que ele o não espera e na hora em que ele não sabe; e separá-lo-á e porá a sua parte com os hipócritas; ali haverá choro e ranger de dentes.",
+      "paragraphs": [
+        "Vigiai, pois, porque não sabeis a que hora há de vir o vosso Senhor. Mas sabei que, se o pai de família soubesse a que hora havia de vir o ladrão, vigiaria sem dúvida e não deixaria arrombar a sua casa.",
+        "Por isso, estai vós também preparados, porque em hora que não sabeis virá o Filho do homem. Quem crês tu que é o servo fiel e prudente, a quem seu senhor pôs sobre a sua família, para que lhes dê de comer a tempo?",
+        "Bem-aventurado aquele servo a quem seu senhor, quando vier, achar assim ocupado. Em verdade vos digo, ele o constituirá sobre todos os seus bens.",
+        "Mas se aquele servo, sendo mau, disser no seu coração: “Meu senhor tarda em vir”, e começar a maltratar os seus companheiros e a comer e beber com os que se embriagam, virá o senhor daquele servo no dia em que ele o não espera e na hora em que ele não sabe; e separá-lo-á e porá a sua parte com os hipócritas; ali haverá choro e ranger de dentes."
+      ]
+    },
+    {
+      "kind": "FIRST_READING",
+      "text": "Porque não me enviou Cristo a batizar, mas a pregar o Evangelho; não em sabedoria de palavras, para que não seja feita vã a cruz de Cristo. Porque a palavra da cruz é na verdade uma estultícia para os que se perdem; mas para os que se salvam, que somos nós, é ela a virtude de Deus. Porque escrito está: “Destruirei a sabedoria dos sábios e reprovarei a prudência dos prudentes”. Onde está o sábio? Onde o doutor da lei? Onde o esquadrinhador deste século? Porventura não tem Deus convencido de estultícia a sabedoria deste mundo? Porque, como na sabedoria de Deus não conheceu o mundo a Deus pela sabedoria, quis Deus fazer salvos aos que cressem nele pela estultícia da pregação. Porquanto os judeus pedem milagres, como os gregos buscam sabedoria; mas nós pregamos a Cristo crucificado, que é um escândalo de fato para os judeus e uma estultícia para os gentios. Mas para os que têm sido chamados, assim judeus como gregos, pregamos a Cristo, virtude de Deus e sabedoria de Deus. Pois o que parece em Deus uma estultícia é mais sábio que os homens, e o que parece em Deus uma fraqueza é mais forte que os homens.",
+      "paragraphs": [
+        "Porque não me enviou Cristo a batizar, mas a pregar o Evangelho; não em sabedoria de palavras, para que não seja feita vã a cruz de Cristo. Porque a palavra da cruz é na verdade uma estultícia para os que se perdem; mas para os que se salvam, que somos nós, é ela a virtude de Deus.",
+        "Porque escrito está: “Destruirei a sabedoria dos sábios e reprovarei a prudência dos prudentes”. Onde está o sábio? Onde o doutor da lei?",
+        "Onde o esquadrinhador deste século? Porventura não tem Deus convencido de estultícia a sabedoria deste mundo? Porque, como na sabedoria de Deus não conheceu o mundo a Deus pela sabedoria, quis Deus fazer salvos aos que cressem nele pela estultícia da pregação.",
+        "Porquanto os judeus pedem milagres, como os gregos buscam sabedoria; mas nós pregamos a Cristo crucificado, que é um escândalo de fato para os judeus e uma estultícia para os gentios. Mas para os que têm sido chamados, assim judeus como gregos, pregamos a Cristo, virtude de Deus e sabedoria de Deus.",
+        "Pois o que parece em Deus uma estultícia é mais sábio que os homens, e o que parece em Deus uma fraqueza é mais forte que os homens."
+      ]
+    },
+    {
+      "kind": "PSALM",
+      "text": "Exultai, ó justos, no Senhor; aos retos convém que o louvem. Louvai ao Senhor com a cítara; cantai-lhe hinos com o saltério de dez cordas. Porque a palavra do Senhor é reta, e a sua fidelidade resplandece em todas as suas obras. Ele ama a misericórdia e a justiça; da misericórdia do Senhor está cheia toda a terra. O Senhor dissipa os projetos das nações, reprova os intentos dos povos e arruína os conselhos dos príncipes. Mas o conselho do Senhor permanece eternamente; os pensamentos do seu coração, de geração em geração.",
+      "paragraphs": [
+        "Exultai, ó justos, no Senhor; aos retos convém que o louvem. Louvai ao Senhor com a cítara; cantai-lhe hinos com o saltério de dez cordas.",
+        "Porque a palavra do Senhor é reta, e a sua fidelidade resplandece em todas as suas obras. Ele ama a misericórdia e a justiça; da misericórdia do Senhor está cheia toda a terra.",
+        "O Senhor dissipa os projetos das nações, reprova os intentos dos povos e arruína os conselhos dos príncipes. Mas o conselho do Senhor permanece eternamente; os pensamentos do seu coração, de geração em geração."
+      ]
+    },
+    {
+      "kind": "GOSPEL",
+      "text": "Então será semelhante o reino dos céus a dez virgens que, tomando as suas lâmpadas, saíram a receber o esposo e a esposa. Mas cinco delas eram loucas, e cinco prudentes. As cinco, porém, que eram loucas, tomando as suas lâmpadas, não levaram azeite consigo; mas as prudentes levaram azeite nas suas vasilhas juntamente com as lâmpadas. E, tardando o esposo, começaram todas a cochilar e adormeceram. À meia-noite, porém, ouviu-se um clamor: “Eis aí vem o esposo, saí a recebê-lo”. Então se levantaram todas aquelas virgens e prepararam as suas lâmpadas. E disseram as loucas às prudentes: “Dai-nos do vosso azeite, porque as nossas lâmpadas se apagam”. Responderam as prudentes, dizendo: “Para que não suceda talvez faltar-nos a nós e a vós, ide antes aos que o vendem e comprai o que precisais”. E enquanto elas foram comprá-lo, veio o esposo, e as que estavam preparadas entraram com ele a celebrar as bodas, e fechou-se a porta. E por fim vieram também as outras virgens, dizendo: “Senhor, Senhor, abre-nos!” Mas ele, respondendo, lhes disse: “Em verdade vos digo, não vos conheço”. Vigiai, pois, porque não sabeis o dia nem a hora.",
+      "paragraphs": [
+        "Então será semelhante o reino dos céus a dez virgens que, tomando as suas lâmpadas, saíram a receber o esposo e a esposa. Mas cinco delas eram loucas, e cinco prudentes.",
+        "As cinco, porém, que eram loucas, tomando as suas lâmpadas, não levaram azeite consigo; mas as prudentes levaram azeite nas suas vasilhas juntamente com as lâmpadas. E, tardando o esposo, começaram todas a cochilar e adormeceram.",
+        "À meia-noite, porém, ouviu-se um clamor: “Eis aí vem o esposo, saí a recebê-lo”. Então se levantaram todas aquelas virgens e prepararam as suas lâmpadas.",
+        "E disseram as loucas às prudentes: “Dai-nos do vosso azeite, porque as nossas lâmpadas se apagam”. Responderam as prudentes, dizendo: “Para que não suceda talvez faltar-nos a nós e a vós, ide antes aos que o vendem e comprai o que precisais”.",
+        "E enquanto elas foram comprá-lo, veio o esposo, e as que estavam preparadas entraram com ele a celebrar as bodas, e fechou-se a porta. E por fim vieram também as outras virgens, dizendo: “Senhor, Senhor, abre-nos!”",
+        "Mas ele, respondendo, lhes disse: “Em verdade vos digo, não vos conheço”. Vigiai, pois, porque não sabeis o dia nem a hora."
+      ]
+    },
+    {
+      "kind": "FIRST_READING",
+      "text": "Tu, pois, cinge os teus rins, levanta-te e dize-lhes tudo o que eu te mando. Não temas diante deles, porque eu farei que tu não temas a sua presença. Porquanto eu te pus hoje como uma cidade fortificada, como uma coluna de ferro e como um muro de bronze sobre toda a terra, a respeito dos reis de Judá, dos seus príncipes e sacerdotes, e do seu povo. E pelejarão contra ti, mas não prevalecerão, porque eu sou contigo para te livrar, diz o Senhor.",
+      "paragraphs": [
+        "Tu, pois, cinge os teus rins, levanta-te e dize-lhes tudo o que eu te mando. Não temas diante deles, porque eu farei que tu não temas a sua presença.",
+        "Porquanto eu te pus hoje como uma cidade fortificada, como uma coluna de ferro e como um muro de bronze sobre toda a terra, a respeito dos reis de Judá, dos seus príncipes e sacerdotes, e do seu povo. E pelejarão contra ti, mas não prevalecerão, porque eu sou contigo para te livrar, diz o Senhor."
+      ]
+    },
+    {
+      "kind": "PSALM",
+      "text": "Em ti, Senhor, tenho esperado; não seja eu jamais confundido. Na tua justiça livra-me e põe-me a salvo. Inclina para mim o teu ouvido e salva-me. Sê para mim um Deus protetor e um asilo seguro para me fazer salvo. Deus meu, livra-me da mão do pecador e da mão do que procede contra a lei e do iníquo. Porque tu, Senhor, és a minha paciência; Senhor, tu és a minha esperança desde a minha mocidade. Em ti tenho sido confirmado desde antes de nascer; desde o ventre de minha mãe tu és o meu protetor. Tu foste sempre o assunto dos meus cânticos. A minha boca anunciará a tua salvação, porque não conheci a ciência vã. Ensinaste-me, ó Deus, desde a minha mocidade, e eu publicarei as tuas maravilhas que tenho experimentado até agora.",
+      "paragraphs": [
+        "Em ti, Senhor, tenho esperado; não seja eu jamais confundido. Na tua justiça livra-me e põe-me a salvo.",
+        "Inclina para mim o teu ouvido e salva-me. Sê para mim um Deus protetor e um asilo seguro para me fazer salvo.",
+        "Deus meu, livra-me da mão do pecador e da mão do que procede contra a lei e do iníquo. Porque tu, Senhor, és a minha paciência; Senhor, tu és a minha esperança desde a minha mocidade.",
+        "Em ti tenho sido confirmado desde antes de nascer; desde o ventre de minha mãe tu és o meu protetor. Tu foste sempre o assunto dos meus cânticos.",
+        "A minha boca anunciará a tua salvação, porque não conheci a ciência vã. Ensinaste-me, ó Deus, desde a minha mocidade, e eu publicarei as tuas maravilhas que tenho experimentado até agora."
+      ]
+    },
+    {
+      "kind": "GOSPEL",
+      "text": "Porque é de saber que o mesmo Herodes, como tinha casado com Herodíades, sendo esta mulher de seu irmão Filipe, mandou prender e meter em ferros a João por causa desta mulher. Porque dizia João a Herodes: “Não te é lícito ter a mulher de teu irmão”. E Herodíades lhe andava espreitando alguma ocasião e o queria fazer morrer, porém não podia. Porque Herodes temia a João, sabendo que ele era varão justo e santo, e o protegia, e pelo seu conselho fazia muitas coisas e o ouvia de boa vontade. Até que ultimamente chegou um dia favorável, em que Herodes celebrava o dia do seu nascimento, dando um banquete aos grandes da sua corte, aos tribunos e aos principais da Galileia. E, havendo entrado no festim a filha da mesma Herodíades, e dançado, e dado gosto a Herodes e aos que com ele estavam à mesa, disse o rei à moça: “Pede-me o que quiseres, que eu te darei”. E lhe jurou: “Tudo o que me pedires te darei, ainda que seja metade do meu reino”. Tendo ela saído, disse a sua mãe: “Que hei de eu pedir?” E ela respondeu: “A cabeça de João Batista”. E, tornando logo a entrar apressadamente onde estava o rei, pediu, dizendo: “Quero que sem mais demora me dês num prato a cabeça de João Batista”. E o rei se entristeceu, mas, por causa do juramento e pelos que com ele estavam ali à mesa, não quis desgostá-la. Mas, enviando um dos da sua guarda, lhe mandou trazer a cabeça de João num prato; e ele, indo, o degolou no cárcere. E trouxe a sua cabeça num prato e a deu à moça, e a moça a deu a sua mãe. O que ouvindo seus discípulos, vieram e levaram o seu corpo e o puseram no sepulcro.",
+      "paragraphs": [
+        "Porque é de saber que o mesmo Herodes, como tinha casado com Herodíades, sendo esta mulher de seu irmão Filipe, mandou prender e meter em ferros a João por causa desta mulher. Porque dizia João a Herodes: “Não te é lícito ter a mulher de teu irmão”.",
+        "E Herodíades lhe andava espreitando alguma ocasião e o queria fazer morrer, porém não podia. Porque Herodes temia a João, sabendo que ele era varão justo e santo, e o protegia, e pelo seu conselho fazia muitas coisas e o ouvia de boa vontade.",
+        "Até que ultimamente chegou um dia favorável, em que Herodes celebrava o dia do seu nascimento, dando um banquete aos grandes da sua corte, aos tribunos e aos principais da Galileia. E, havendo entrado no festim a filha da mesma Herodíades, e dançado, e dado gosto a Herodes e aos que com ele estavam à mesa, disse o rei à moça: “Pede-me o que quiseres, que eu te darei”.",
+        "E lhe jurou: “Tudo o que me pedires te darei, ainda que seja metade do meu reino”. Tendo ela saído, disse a sua mãe: “Que hei de eu pedir?” E ela respondeu: “A cabeça de João Batista”.",
+        "E, tornando logo a entrar apressadamente onde estava o rei, pediu, dizendo: “Quero que sem mais demora me dês num prato a cabeça de João Batista”. E o rei se entristeceu, mas, por causa do juramento e pelos que com ele estavam ali à mesa, não quis desgostá-la.",
+        "Mas, enviando um dos da sua guarda, lhe mandou trazer a cabeça de João num prato; e ele, indo, o degolou no cárcere. E trouxe a sua cabeça num prato e a deu à moça, e a moça a deu a sua mãe. O que ouvindo seus discípulos, vieram e levaram o seu corpo e o puseram no sepulcro."
+      ]
+    },
+    {
+      "kind": "FIRST_READING",
+      "text": "Tu me seduziste, Senhor, e eu fui seduzido. Foste mais forte do que eu e pudeste mais. Fiquei sendo um objeto de escárnio todo o dia; todos me insultam. Porque há já muito tempo que falo, gritando contra a iniquidade e anunciando com repetidos clamores a ruína; e tornou-se-me a palavra do Senhor em opróbrio e em ludíbrio todo o dia. E disse eu: “Não me lembrarei dele, nem falarei mais em seu nome”. E se ateou no meu coração um como fogo abrasador e reconcentrado nos meus ossos; e desfaleci, não o podendo suportar.",
+      "paragraphs": [
+        "Tu me seduziste, Senhor, e eu fui seduzido. Foste mais forte do que eu e pudeste mais. Fiquei sendo um objeto de escárnio todo o dia; todos me insultam.",
+        "Porque há já muito tempo que falo, gritando contra a iniquidade e anunciando com repetidos clamores a ruína; e tornou-se-me a palavra do Senhor em opróbrio e em ludíbrio todo o dia.",
+        "E disse eu: “Não me lembrarei dele, nem falarei mais em seu nome”. E se ateou no meu coração um como fogo abrasador e reconcentrado nos meus ossos; e desfaleci, não o podendo suportar."
+      ]
+    },
+    {
+      "kind": "PSALM",
+      "text": "Ó Deus, ó meu Deus, em ti estou vigilante desde o raiar da luz. De ti tem sede a minha alma; a minha carne por ti suspira nesta terra deserta, sem caminho e sem água. Porque em teu santuário te contemplei, vi o teu poder e a tua glória. Porque a tua misericórdia é melhor que a mesma vida; os meus lábios te louvarão. Assim te bendirei em minha vida e, invocando o teu nome, levantarei as minhas mãos. Como de banha e de gordura será farta a minha alma, e com lábios de júbilo te louvará a minha boca. Porque foste meu defensor, e à sombra das tuas asas exultei. A minha alma vai unida após de ti; a tua destra me fortalece.",
+      "paragraphs": [
+        "Ó Deus, ó meu Deus, em ti estou vigilante desde o raiar da luz. De ti tem sede a minha alma; a minha carne por ti suspira nesta terra deserta, sem caminho e sem água.",
+        "Porque em teu santuário te contemplei, vi o teu poder e a tua glória. Porque a tua misericórdia é melhor que a mesma vida; os meus lábios te louvarão.",
+        "Assim te bendirei em minha vida e, invocando o teu nome, levantarei as minhas mãos. Como de banha e de gordura será farta a minha alma, e com lábios de júbilo te louvará a minha boca.",
+        "Porque foste meu defensor, e à sombra das tuas asas exultei. A minha alma vai unida após de ti; a tua destra me fortalece."
+      ]
+    },
+    {
+      "kind": "SECOND_READING",
+      "text": "Assim que, pela misericórdia de Deus, vos rogo, irmãos, que ofereçais os vossos corpos como uma hóstia viva, santa, agradável a Deus, que é o culto racional que lhe deveis. E não vos conformeis com este século, mas reformai-vos pela regeneração de vosso espírito, para que experimenteis como a vontade de Deus é boa, agradável e perfeita.",
+      "paragraphs": [
+        "Assim que, pela misericórdia de Deus, vos rogo, irmãos, que ofereçais os vossos corpos como uma hóstia viva, santa, agradável a Deus, que é o culto racional que lhe deveis. E não vos conformeis com este século, mas reformai-vos pela regeneração de vosso espírito, para que experimenteis como a vontade de Deus é boa, agradável e perfeita."
+      ]
+    },
+    {
+      "kind": "GOSPEL",
+      "text": "Desde então começou Jesus a declarar a seus discípulos que convinha ir ele a Jerusalém e padecer muitas coisas dos anciãos, dos escribas e dos príncipes dos sacerdotes, e ser morto e ressuscitar ao terceiro dia. E, tomando-o Pedro à parte, começou a increpá-lo, dizendo: “Deus tal não permita, Senhor; não sucederá isto contigo”. Ele, voltando-se para Pedro, lhe disse: “Tira-te de diante de mim, Satanás, que me serves de escândalo, porque não tens gosto das coisas que são de Deus, mas das que são dos homens”. Então disse Jesus aos seus discípulos: “Se algum quer vir após de mim, negue-se a si mesmo, tome a sua cruz e siga-me. Porque o que quiser salvar a sua alma perdê-la-á, e o que perder a sua alma por amor de mim achá-la-á. Porque de que aproveita ao homem ganhar todo o mundo, se vier a perder a sua alma? Ou que troca fará o homem para recobrar a sua alma? Porque o Filho do homem há de vir na glória de seu Pai com os seus anjos, e então dará a cada um a recompensa segundo as suas obras”.",
+      "paragraphs": [
+        "Desde então começou Jesus a declarar a seus discípulos que convinha ir ele a Jerusalém e padecer muitas coisas dos anciãos, dos escribas e dos príncipes dos sacerdotes, e ser morto e ressuscitar ao terceiro dia. E, tomando-o Pedro à parte, começou a increpá-lo, dizendo: “Deus tal não permita, Senhor; não sucederá isto contigo”.",
+        "Ele, voltando-se para Pedro, lhe disse: “Tira-te de diante de mim, Satanás, que me serves de escândalo, porque não tens gosto das coisas que são de Deus, mas das que são dos homens”.",
+        "Então disse Jesus aos seus discípulos: “Se algum quer vir após de mim, negue-se a si mesmo, tome a sua cruz e siga-me. Porque o que quiser salvar a sua alma perdê-la-á, e o que perder a sua alma por amor de mim achá-la-á.",
+        "Porque de que aproveita ao homem ganhar todo o mundo, se vier a perder a sua alma? Ou que troca fará o homem para recobrar a sua alma? Porque o Filho do homem há de vir na glória de seu Pai com os seus anjos, e então dará a cada um a recompensa segundo as suas obras”."
+      ]
+    },
+    {
+      "kind": "FIRST_READING",
+      "text": "E eu, quando fui ter convosco, irmãos, fui não com sublimidade de estilo ou de sabedoria a anunciar-vos o testemunho de Cristo. Porque julguei não saber coisa alguma entre vós, senão a Jesus Cristo, e este crucificado. E eu estive entre vós em fraqueza, temor e grande tremor. Tanto a minha conversação como a minha pregação não consistiu em palavras persuasivas de humana sabedoria, mas em demonstração de espírito e de virtude, para que a vossa fé não se funde em sabedoria de homens, mas na virtude de Deus.",
+      "paragraphs": [
+        "E eu, quando fui ter convosco, irmãos, fui não com sublimidade de estilo ou de sabedoria a anunciar-vos o testemunho de Cristo. Porque julguei não saber coisa alguma entre vós, senão a Jesus Cristo, e este crucificado. E eu estive entre vós em fraqueza, temor e grande tremor.",
+        "Tanto a minha conversação como a minha pregação não consistiu em palavras persuasivas de humana sabedoria, mas em demonstração de espírito e de virtude, para que a vossa fé não se funde em sabedoria de homens, mas na virtude de Deus."
+      ]
+    },
+    {
+      "kind": "PSALM",
+      "text": "De que modo tenho eu, Senhor, amado a tua lei? Ela é a minha meditação todo o dia. Mais que os meus inimigos me fizeste prudente no teu mandamento, porque o tenho perpetuamente diante de meus olhos. Mais que todos os que me ensinavam tenho entendido, porque os teus testemunhos são a minha meditação. Mais que os anciãos entendi, porque busquei os teus mandamentos. De todo o mau caminho retirei os meus pés, para guardar as tuas palavras. De teus juízos não me tenho apartado, porque tu me prescreveste uma lei.",
+      "paragraphs": [
+        "De que modo tenho eu, Senhor, amado a tua lei? Ela é a minha meditação todo o dia.",
+        "Mais que os meus inimigos me fizeste prudente no teu mandamento, porque o tenho perpetuamente diante de meus olhos. Mais que todos os que me ensinavam tenho entendido, porque os teus testemunhos são a minha meditação.",
+        "Mais que os anciãos entendi, porque busquei os teus mandamentos. De todo o mau caminho retirei os meus pés, para guardar as tuas palavras.",
+        "De teus juízos não me tenho apartado, porque tu me prescreveste uma lei."
+      ]
+    },
+    {
+      "kind": "GOSPEL",
+      "text": "E veio a Nazaré, onde se havia criado, e entrou na sinagoga, segundo o seu costume, em dia de sábado, e levantou-se para ler. E foi-lhe dado o livro do profeta Isaías. E, ao desenrolar o livro, achou o lugar onde estava escrito: “O Espírito do Senhor está sobre mim, pelo que me ungiu e me enviou a anunciar a boa-nova aos pobres, a sarar os contritos de coração, a anunciar aos cativos a remissão e aos cegos a vista, a pôr em liberdade os oprimidos, a proclamar o ano favorável do Senhor”. E, enrolando o livro, o devolveu ao ministro e assentou-se. E todos quantos havia na sinagoga tinham os olhos fixos nele. E começou ele a dizer-lhes: “Hoje se cumpriu esta Escritura nos vossos ouvidos”. E todos lhe davam testemunho e se admiravam das palavras de graça que saíam da sua boca, e diziam: “Não é este o filho de José?” Então lhes disse: “Sem dúvida me aplicareis este provérbio: ‘Médico, cura-te a ti mesmo; todas aquelas grandes coisas que ouvimos terem sido feitas em Cafarnaum, faze-as também aqui, na tua pátria’”. E prosseguiu: “Em verdade vos digo que nenhum profeta é bem aceito na sua pátria. Em verdade vos digo que muitas viúvas havia em Israel nos dias de Elias, quando foi fechado o Céu por três anos e seis meses, e houve grande fome por toda a terra; e a nenhuma delas foi enviado Elias, senão a uma mulher viúva de Sarepta de Sidônia. E muitos leprosos havia em Israel no tempo do profeta Eliseu, mas nenhum deles foi limpo senão Naamã, o sírio”. E todos os que estavam na sinagoga, ouvindo isto, se encheram de ira. E levantaram-se, lançaram-no fora da cidade e o conduziram até o cume do monte sobre o qual estava edificada a sua cidade, para o precipitarem. Mas ele, passando pelo meio deles, seguiu seu caminho.",
+      "paragraphs": [
+        "E veio a Nazaré, onde se havia criado, e entrou na sinagoga, segundo o seu costume, em dia de sábado, e levantou-se para ler. E foi-lhe dado o livro do profeta Isaías.",
+        "E, ao desenrolar o livro, achou o lugar onde estava escrito: “O Espírito do Senhor está sobre mim, pelo que me ungiu e me enviou a anunciar a boa-nova aos pobres, a sarar os contritos de coração, a anunciar aos cativos a remissão e aos cegos a vista, a pôr em liberdade os oprimidos, a proclamar o ano favorável do Senhor”. E, enrolando o livro, o devolveu ao ministro e assentou-se.",
+        "E todos quantos havia na sinagoga tinham os olhos fixos nele. E começou ele a dizer-lhes: “Hoje se cumpriu esta Escritura nos vossos ouvidos”. E todos lhe davam testemunho e se admiravam das palavras de graça que saíam da sua boca, e diziam: “Não é este o filho de José?”",
+        "Então lhes disse: “Sem dúvida me aplicareis este provérbio: ‘Médico, cura-te a ti mesmo; todas aquelas grandes coisas que ouvimos terem sido feitas em Cafarnaum, faze-as também aqui, na tua pátria’”. E prosseguiu: “Em verdade vos digo que nenhum profeta é bem aceito na sua pátria.",
+        "Em verdade vos digo que muitas viúvas havia em Israel nos dias de Elias, quando foi fechado o Céu por três anos e seis meses, e houve grande fome por toda a terra; e a nenhuma delas foi enviado Elias, senão a uma mulher viúva de Sarepta de Sidônia. E muitos leprosos havia em Israel no tempo do profeta Eliseu, mas nenhum deles foi limpo senão Naamã, o sírio”.",
+        "E todos os que estavam na sinagoga, ouvindo isto, se encheram de ira. E levantaram-se, lançaram-no fora da cidade e o conduziram até o cume do monte sobre o qual estava edificada a sua cidade, para o precipitarem. Mas ele, passando pelo meio deles, seguiu seu caminho."
+      ]
+    },
+    {
+      "kind": "FIRST_READING",
+      "text": "Porque o Espírito tudo penetra, ainda o que há de mais oculto na profundidade de Deus. Porque qual dos homens conhece as coisas que são do homem, senão o espírito do homem, que nele mesmo reside? Assim também as que são de Deus ninguém as conhece, senão o Espírito de Deus. Ora, nós não recebemos o espírito deste mundo, mas sim o Espírito que vem de Deus, para sabermos as coisas que por Deus nos foram dadas; o que também anunciamos, não com doutas palavras de humana sabedoria, mas com a doutrina do Espírito, acomodando o espiritual ao espiritual. Mas o homem animal não percebe aquelas coisas que são do Espírito de Deus, porque lhe parecem uma estultícia e não as pode entender, porque elas se ponderam espiritualmente. Mas o espiritual julga todas as coisas, e ele não é julgado de ninguém. Porquanto quem conheceu o conselho do Senhor, para que o possa instruir? Porém nós sabemos a mente de Cristo.",
+      "paragraphs": [
+        "Porque o Espírito tudo penetra, ainda o que há de mais oculto na profundidade de Deus. Porque qual dos homens conhece as coisas que são do homem, senão o espírito do homem, que nele mesmo reside? Assim também as que são de Deus ninguém as conhece, senão o Espírito de Deus.",
+        "Ora, nós não recebemos o espírito deste mundo, mas sim o Espírito que vem de Deus, para sabermos as coisas que por Deus nos foram dadas; o que também anunciamos, não com doutas palavras de humana sabedoria, mas com a doutrina do Espírito, acomodando o espiritual ao espiritual. Mas o homem animal não percebe aquelas coisas que são do Espírito de Deus, porque lhe parecem uma estultícia e não as pode entender, porque elas se ponderam espiritualmente.",
+        "Mas o espiritual julga todas as coisas, e ele não é julgado de ninguém. Porquanto quem conheceu o conselho do Senhor, para que o possa instruir? Porém nós sabemos a mente de Cristo."
+      ]
+    },
+    {
+      "kind": "PSALM",
+      "text": "Clemente e misericordioso é o Senhor, sofrido e muito misericordioso. Suave é o Senhor para com todos, e as suas misericórdias são sobre todas as suas obras. Deem-te glória a ti, Senhor, todas as tuas obras, e os teus santos te bendigam. A glória do teu reino publicarão e o teu poder celebrarão, para fazerem conhecer aos filhos dos homens o teu poder e a glória da magnificência do teu reino. O teu reino se estende a todos os séculos, e o teu império a toda geração e geração. Fiel é o Senhor em todas as suas palavras e santo em todas as suas obras. O Senhor sustém a todos os que estão para cair e levanta a todos os oprimidos.",
+      "paragraphs": [
+        "Clemente e misericordioso é o Senhor, sofrido e muito misericordioso. Suave é o Senhor para com todos, e as suas misericórdias são sobre todas as suas obras.",
+        "Deem-te glória a ti, Senhor, todas as tuas obras, e os teus santos te bendigam. A glória do teu reino publicarão e o teu poder celebrarão, para fazerem conhecer aos filhos dos homens o teu poder e a glória da magnificência do teu reino.",
+        "O teu reino se estende a todos os séculos, e o teu império a toda geração e geração. Fiel é o Senhor em todas as suas palavras e santo em todas as suas obras.",
+        "O Senhor sustém a todos os que estão para cair e levanta a todos os oprimidos."
+      ]
+    },
+    {
+      "kind": "GOSPEL",
+      "text": "E desceu a Cafarnaum, cidade da Galileia, e ali os ensinava nos sábados. E eles se espantavam da sua doutrina, porque a sua palavra era com autoridade. E estava na sinagoga um homem possesso de um espírito imundo, e exclamou em alta voz, dizendo: “Deixa-nos! Que temos nós contigo, Jesus Nazareno? Vieste para nos perder? Sei quem és: o Santo de Deus”. Mas Jesus o repreendeu, dizendo: “Cala-te e sai dele”. E o demônio, depois de o ter lançado por terra no meio de todos, saiu dele sem lhe fazer mal algum. E todos ficaram cheios de pavor e falavam uns com os outros, dizendo: “Que palavra é esta, que com poder e autoridade manda aos espíritos imundos, e eles saem?” E a fama dele corria por todos os lugares daquela região.",
+      "paragraphs": [
+        "E desceu a Cafarnaum, cidade da Galileia, e ali os ensinava nos sábados. E eles se espantavam da sua doutrina, porque a sua palavra era com autoridade. E estava na sinagoga um homem possesso de um espírito imundo, e exclamou em alta voz, dizendo: “Deixa-nos!",
+        "Que temos nós contigo, Jesus Nazareno? Vieste para nos perder? Sei quem és: o Santo de Deus”.",
+        "Mas Jesus o repreendeu, dizendo: “Cala-te e sai dele”. E o demônio, depois de o ter lançado por terra no meio de todos, saiu dele sem lhe fazer mal algum.",
+        "E todos ficaram cheios de pavor e falavam uns com os outros, dizendo: “Que palavra é esta, que com poder e autoridade manda aos espíritos imundos, e eles saem?” E a fama dele corria por todos os lugares daquela região."
+      ]
+    }
+  ],
+  "psalmSamples": [
+    {
+      "reference": "Sl 17(18),2-3a.3bc-4 (R. 2)",
+      "text": "R. Eu vos amo, ó Senhor, sois minha força e salvação. 2 Eu vos amo, ó Senhor! Sois minha força, * 3a minha rocha, meu refúgio e salvador! R. 3bc Ó meu Deus, sois o rochedo que me abriga * sois meu escudo e proteção: em vós espero! R.",
+      "result": {
+        "refrain": "Eu vos amo, ó Senhor, sois minha força e salvação.",
+        "stanzas": [
+          "Eu vos amo, ó Senhor! Sois minha força, / minha rocha, meu refúgio e salvador! – R.",
+          "Ó meu Deus, sois o rochedo que me abriga / sois meu escudo e proteção: em vós espero! – R."
+        ]
+      }
+    },
+    {
+      "reference": "Sl 95(96),10.11-12a.12b-13",
+      "text": "Dizei entre as gentes que o Senhor reinou. Porque firmou a redondeza da terra, que não será comovida; julgará os povos com equidade. Alegrem-se os céus e regozije-se a terra; comova-se o mar e o que ele contém. Alegrem-se os campos e todas as coisas que neles há. Então se regozijarão todas as árvores das selvas ante a face do Senhor, porque veio, porque veio a julgar a terra. Julgará a redondeza da terra com equidade e os povos segundo a sua verdade.",
+      "result": {
+        "refrain": null,
+        "stanzas": [
+          "Dizei entre as gentes que o Senhor reinou. Porque firmou a redondeza da terra, que não será comovida; julgará os povos com equidade. – R.",
+          "Alegrem-se os céus e regozije-se a terra; comova-se o mar e o que ele contém. Alegrem-se os campos e todas as coisas que neles há. – R.",
+          "Então se regozijarão todas as árvores das selvas ante a face do Senhor, porque veio, porque veio a julgar a terra. Julgará a redondeza da terra com equidade e os povos segundo a sua verdade. – R."
+        ]
+      }
+    },
+    {
+      "reference": "Sl 127(128),1-2.4-5",
+      "text": "Bem-aventurados todos os que temem ao Senhor, os que andam nos seus caminhos. Porque comerás dos trabalhos das tuas mãos; bem-aventurado és, e te irá bem. Eis aqui como será abençoado o homem que teme ao Senhor. Abençoe-te o Senhor desde Sião, e vejas os bens de Jerusalém todos os dias da tua vida.",
+      "result": {
+        "refrain": null,
+        "stanzas": [
+          "Bem-aventurados todos os que temem ao Senhor, os que andam nos seus caminhos. Porque comerás dos trabalhos das tuas mãos; bem-aventurado és, e te irá bem. – R.",
+          "Eis aqui como será abençoado o homem que teme ao Senhor. Abençoe-te o Senhor desde Sião, e vejas os bens de Jerusalém todos os dias da tua vida. – R."
+        ]
+      }
+    },
+    {
+      "reference": "Sl 144(145),2-7",
+      "text": "Cada dia te bendirei e louvarei o teu nome pelo século e pelo século do século. Grande é o Senhor e muito digno de louvor, e a sua grandeza não tem limites. A geração e geração louvarão as tuas obras e publicarão o teu poder. Falarão da magnificência da glória da tua santidade e contarão as tuas maravilhas. E dirão as virtudes das tuas coisas terríveis e contarão a tua grandeza. Farão larguíssima memória da abundância da tua suavidade e exultarão com a tua justiça.",
+      "result": {
+        "refrain": null,
+        "stanzas": [
+          "Cada dia te bendirei e louvarei o teu nome pelo século e pelo século do século. Grande é o Senhor e muito digno de louvor, e a sua grandeza não tem limites. – R.",
+          "A geração e geração louvarão as tuas obras e publicarão o teu poder. Falarão da magnificência da glória da tua santidade e contarão as tuas maravilhas. – R.",
+          "E dirão as virtudes das tuas coisas terríveis e contarão a tua grandeza. Farão larguíssima memória da abundância da tua suavidade e exultarão com a tua justiça. – R."
+        ]
+      }
+    },
+    {
+      "reference": "Sl 32(33),1-2.4-5.10-11",
+      "text": "Exultai, ó justos, no Senhor; aos retos convém que o louvem. Louvai ao Senhor com a cítara; cantai-lhe hinos com o saltério de dez cordas. Porque a palavra do Senhor é reta, e a sua fidelidade resplandece em todas as suas obras. Ele ama a misericórdia e a justiça; da misericórdia do Senhor está cheia toda a terra. O Senhor dissipa os projetos das nações, reprova os intentos dos povos e arruína os conselhos dos príncipes. Mas o conselho do Senhor permanece eternamente; os pensamentos do seu coração, de geração em geração.",
+      "result": {
+        "refrain": null,
+        "stanzas": [
+          "Exultai, ó justos, no Senhor; aos retos convém que o louvem. Louvai ao Senhor com a cítara; cantai-lhe hinos com o saltério de dez cordas. – R.",
+          "Porque a palavra do Senhor é reta, e a sua fidelidade resplandece em todas as suas obras. Ele ama a misericórdia e a justiça; da misericórdia do Senhor está cheia toda a terra. – R.",
+          "O Senhor dissipa os projetos das nações, reprova os intentos dos povos e arruína os conselhos dos príncipes. Mas o conselho do Senhor permanece eternamente; os pensamentos do seu coração, de geração em geração. – R."
+        ]
+      }
+    },
+    {
+      "reference": "Sl 70(71),1-6.15.17",
+      "text": "Em ti, Senhor, tenho esperado; não seja eu jamais confundido. Na tua justiça livra-me e põe-me a salvo. Inclina para mim o teu ouvido e salva-me. Sê para mim um Deus protetor e um asilo seguro para me fazer salvo. Deus meu, livra-me da mão do pecador e da mão do que procede contra a lei e do iníquo. Porque tu, Senhor, és a minha paciência; Senhor, tu és a minha esperança desde a minha mocidade. Em ti tenho sido confirmado desde antes de nascer; desde o ventre de minha mãe tu és o meu protetor. Tu foste sempre o assunto dos meus cânticos. A minha boca anunciará a tua salvação, porque não conheci a ciência vã. Ensinaste-me, ó Deus, desde a minha mocidade, e eu publicarei as tuas maravilhas que tenho experimentado até agora.",
+      "result": {
+        "refrain": null,
+        "stanzas": [
+          "Em ti, Senhor, tenho esperado; não seja eu jamais confundido. Na tua justiça livra-me e põe-me a salvo. – R.",
+          "Inclina para mim o teu ouvido e salva-me. Sê para mim um Deus protetor e um asilo seguro para me fazer salvo. – R.",
+          "Deus meu, livra-me da mão do pecador e da mão do que procede contra a lei e do iníquo. Porque tu, Senhor, és a minha paciência; Senhor, tu és a minha esperança desde a minha mocidade. – R.",
+          "Em ti tenho sido confirmado desde antes de nascer; desde o ventre de minha mãe tu és o meu protetor. Tu foste sempre o assunto dos meus cânticos. – R.",
+          "A minha boca anunciará a tua salvação, porque não conheci a ciência vã. Ensinaste-me, ó Deus, desde a minha mocidade, e eu publicarei as tuas maravilhas que tenho experimentado até agora. – R."
+        ]
+      }
+    },
+    {
+      "reference": "Sl 62(63),2-6.8-9",
+      "text": "Ó Deus, ó meu Deus, em ti estou vigilante desde o raiar da luz. De ti tem sede a minha alma; a minha carne por ti suspira nesta terra deserta, sem caminho e sem água. Porque em teu santuário te contemplei, vi o teu poder e a tua glória. Porque a tua misericórdia é melhor que a mesma vida; os meus lábios te louvarão. Assim te bendirei em minha vida e, invocando o teu nome, levantarei as minhas mãos. Como de banha e de gordura será farta a minha alma, e com lábios de júbilo te louvará a minha boca. Porque foste meu defensor, e à sombra das tuas asas exultei. A minha alma vai unida após de ti; a tua destra me fortalece.",
+      "result": {
+        "refrain": null,
+        "stanzas": [
+          "Ó Deus, ó meu Deus, em ti estou vigilante desde o raiar da luz. De ti tem sede a minha alma; a minha carne por ti suspira nesta terra deserta, sem caminho e sem água. – R.",
+          "Porque em teu santuário te contemplei, vi o teu poder e a tua glória. Porque a tua misericórdia é melhor que a mesma vida; os meus lábios te louvarão. – R.",
+          "Assim te bendirei em minha vida e, invocando o teu nome, levantarei as minhas mãos. Como de banha e de gordura será farta a minha alma, e com lábios de júbilo te louvará a minha boca. – R.",
+          "Porque foste meu defensor, e à sombra das tuas asas exultei. A minha alma vai unida após de ti; a tua destra me fortalece. – R."
+        ]
+      }
+    },
+    {
+      "reference": "Sl 118(119),97-102",
+      "text": "De que modo tenho eu, Senhor, amado a tua lei? Ela é a minha meditação todo o dia. Mais que os meus inimigos me fizeste prudente no teu mandamento, porque o tenho perpetuamente diante de meus olhos. Mais que todos os que me ensinavam tenho entendido, porque os teus testemunhos são a minha meditação. Mais que os anciãos entendi, porque busquei os teus mandamentos. De todo o mau caminho retirei os meus pés, para guardar as tuas palavras. De teus juízos não me tenho apartado, porque tu me prescreveste uma lei.",
+      "result": {
+        "refrain": null,
+        "stanzas": [
+          "De que modo tenho eu, Senhor, amado a tua lei? Ela é a minha meditação todo o dia. – R.",
+          "Mais que os meus inimigos me fizeste prudente no teu mandamento, porque o tenho perpetuamente diante de meus olhos. Mais que todos os que me ensinavam tenho entendido, porque os teus testemunhos são a minha meditação. – R.",
+          "Mais que os anciãos entendi, porque busquei os teus mandamentos. De todo o mau caminho retirei os meus pés, para guardar as tuas palavras. – R.",
+          "De teus juízos não me tenho apartado, porque tu me prescreveste uma lei. – R."
+        ]
+      }
+    },
+    {
+      "reference": "Sl 144(145),8-14",
+      "text": "Clemente e misericordioso é o Senhor, sofrido e muito misericordioso. Suave é o Senhor para com todos, e as suas misericórdias são sobre todas as suas obras. Deem-te glória a ti, Senhor, todas as tuas obras, e os teus santos te bendigam. A glória do teu reino publicarão e o teu poder celebrarão, para fazerem conhecer aos filhos dos homens o teu poder e a glória da magnificência do teu reino. O teu reino se estende a todos os séculos, e o teu império a toda geração e geração. Fiel é o Senhor em todas as suas palavras e santo em todas as suas obras. O Senhor sustém a todos os que estão para cair e levanta a todos os oprimidos.",
+      "result": {
+        "refrain": null,
+        "stanzas": [
+          "Clemente e misericordioso é o Senhor, sofrido e muito misericordioso. Suave é o Senhor para com todos, e as suas misericórdias são sobre todas as suas obras. – R.",
+          "Deem-te glória a ti, Senhor, todas as tuas obras, e os teus santos te bendigam. A glória do teu reino publicarão e o teu poder celebrarão, para fazerem conhecer aos filhos dos homens o teu poder e a glória da magnificência do teu reino. – R.",
+          "O teu reino se estende a todos os séculos, e o teu império a toda geração e geração. Fiel é o Senhor em todas as suas palavras e santo em todas as suas obras. – R.",
+          "O Senhor sustém a todos os que estão para cair e levanta a todos os oprimidos. – R."
+        ]
+      }
+    }
+  ],
+  "verseSamples": [
+    {
+      "text": "Assim diz o Senhor: 20 Não oprimas o estrangeiro. 21 Não façais mal à viúva.",
+      "reference": "Ex 22,20-21",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Assim diz o Senhor: "
+        },
+        {
+          "type": "verse",
+          "value": "20"
+        },
+        {
+          "type": "plain",
+          "value": " Não oprimas o estrangeiro. "
+        },
+        {
+          "type": "verse",
+          "value": "21"
+        },
+        {
+          "type": "plain",
+          "value": " Não façais mal à viúva."
+        }
+      ]
+    },
+    {
+      "text": "Texto sem referência permanece como um bloco único.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Texto sem referência permanece como um bloco único."
+        }
+      ]
+    },
+    {
+      "text": "Ora nós vos rogamos, irmãos, pela vinda de nosso Senhor Jesus Cristo e pela nossa reunião com ele. Que não vos movais facilmente da vossa inteligência, nem vos perturbeis, nem por qualquer espírito, nem por discurso, nem por carta como enviada de nós, como se o dia do Senhor estivesse já perto. Ninguém de modo algum vos engane. Na qual vos chamou também pelo nosso Evangelho, para alcançar a glória de nosso Senhor Jesus Cristo. E assim, irmãos, estai firmes e conservai as tradições que aprendestes, ou de palavra, ou por carta nossa. E o mesmo nosso Senhor Jesus Cristo, e Deus e Pai nosso, o qual nos amou e nos deu uma consolação eterna e uma boa esperança em sua graça, console os vossos corações e os confirme em toda a boa obra e palavra.",
+      "reference": "2Ts 2,1-3a.14-17",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Ora nós vos rogamos, irmãos, pela vinda de nosso Senhor Jesus Cristo e pela nossa reunião com ele. Que não vos movais facilmente da vossa inteligência, nem vos perturbeis, nem por qualquer espírito, nem por discurso, nem por carta como enviada de nós, como se o dia do Senhor estivesse já perto. Ninguém de modo algum vos engane. Na qual vos chamou também pelo nosso Evangelho, para alcançar a glória de nosso Senhor Jesus Cristo. E assim, irmãos, estai firmes e conservai as tradições que aprendestes, ou de palavra, ou por carta nossa. E o mesmo nosso Senhor Jesus Cristo, e Deus e Pai nosso, o qual nos amou e nos deu uma consolação eterna e uma boa esperança em sua graça, console os vossos corações e os confirme em toda a boa obra e palavra."
+        }
+      ]
+    },
+    {
+      "text": "Ai de vós, escribas e fariseus hipócritas, que pagais o dízimo da hortelã, do endro e do cominho, e haveis deixado as coisas que são mais importantes da Lei: a justiça, a misericórdia e a fé; estas coisas eram as que vós devíeis praticar, sem que entretanto omitísseis aquelas outras. Condutores cegos, que coais um mosquito e engolis um camelo. Ai de vós, escribas e fariseus hipócritas, porque limpais o que está por fora do copo e do prato, e por dentro estais cheios de rapinas e imundícies. Fariseu cego, purifica primeiro o interior do copo e do prato, para que também o exterior fique limpo.",
+      "reference": "Mt 23,23-26",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Ai de vós, escribas e fariseus hipócritas, que pagais o dízimo da hortelã, do endro e do cominho, e haveis deixado as coisas que são mais importantes da Lei: a justiça, a misericórdia e a fé; estas coisas eram as que vós devíeis praticar, sem que entretanto omitísseis aquelas outras. Condutores cegos, que coais um mosquito e engolis um camelo. Ai de vós, escribas e fariseus hipócritas, porque limpais o que está por fora do copo e do prato, e por dentro estais cheios de rapinas e imundícies. Fariseu cego, purifica primeiro o interior do copo e do prato, para que também o exterior fique limpo."
+        }
+      ]
+    },
+    {
+      "text": "Mas nós vos intimamos, em nome de nosso Senhor Jesus Cristo, que vos aparteis de todo o irmão que andar desordenadamente e não segundo a tradição que ele e os mais receberam de nós outros. Porque vós mesmos sabeis como deveis imitar-nos, pois que não vivemos desregrados entre vós, nem comemos de graça o pão de algum; antes, com trabalho e fadiga, trabalhando de dia e de noite, por não sermos pesados a nenhum de vós. Não porque não tivéssemos poder para isso, mas para vos oferecer em nós mesmos um modelo que imitásseis. Porque ainda quando estávamos convosco, vos denunciávamos isto: que, se algum não quer trabalhar, não coma. E o mesmo Senhor da paz vos dê a paz sem fim em todo o lugar. O Senhor seja com todos vós. Eu, Paulo, vos saúdo aqui de minha própria mão, que é o sinal em todas as cartas; assim é que escrevo. A graça de Nosso Senhor Jesus Cristo seja com todos vós. Amém.",
+      "reference": "2Ts 3,6-10.16-18",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Mas nós vos intimamos, em nome de nosso Senhor Jesus Cristo, que vos aparteis de todo o irmão que andar desordenadamente e não segundo a tradição que ele e os mais receberam de nós outros. Porque vós mesmos sabeis como deveis imitar-nos, pois que não vivemos desregrados entre vós, nem comemos de graça o pão de algum; antes, com trabalho e fadiga, trabalhando de dia e de noite, por não sermos pesados a nenhum de vós. Não porque não tivéssemos poder para isso, mas para vos oferecer em nós mesmos um modelo que imitásseis. Porque ainda quando estávamos convosco, vos denunciávamos isto: que, se algum não quer trabalhar, não coma. E o mesmo Senhor da paz vos dê a paz sem fim em todo o lugar. O Senhor seja com todos vós. Eu, Paulo, vos saúdo aqui de minha própria mão, que é o sinal em todas as cartas; assim é que escrevo. A graça de Nosso Senhor Jesus Cristo seja com todos vós. Amém."
+        }
+      ]
+    },
+    {
+      "text": "Ai de vós, escribas e fariseus hipócritas, porque sois semelhantes aos sepulcros branqueados, que parecem por fora formosos aos homens, e por dentro estão cheios de ossos de mortos e de toda a imundície! Assim também vós, por fora, vos mostrais na verdade justos aos homens; mas por dentro estais cheios de hipocrisia e iniquidade. Ai de vós, escribas e fariseus hipócritas, que edificais os sepulcros dos profetas e adornais os monumentos dos justos, e dizeis: “Se nós houvéramos vivido nos dias de nossos pais, não teríamos sido seus companheiros no sangue dos profetas”. E assim dais testemunho contra vós mesmos de que sois filhos daqueles que mataram os profetas. Acabai vós, pois, de encher a medida de vossos pais.",
+      "reference": "Mt 23,27-32",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Ai de vós, escribas e fariseus hipócritas, porque sois semelhantes aos sepulcros branqueados, que parecem por fora formosos aos homens, e por dentro estão cheios de ossos de mortos e de toda a imundície! Assim também vós, por fora, vos mostrais na verdade justos aos homens; mas por dentro estais cheios de hipocrisia e iniquidade. Ai de vós, escribas e fariseus hipócritas, que edificais os sepulcros dos profetas e adornais os monumentos dos justos, e dizeis: “Se nós houvéramos vivido nos dias de nossos pais, não teríamos sido seus companheiros no sangue dos profetas”. E assim dais testemunho contra vós mesmos de que sois filhos daqueles que mataram os profetas. Acabai vós, pois, de encher a medida de vossos pais."
+        }
+      ]
+    },
+    {
+      "text": "Paulo, chamado Apóstolo de Jesus Cristo por vontade de Deus, e Sóstenes, nosso irmão, à igreja de Deus, que está em Corinto, aos santificados em Jesus Cristo, chamados santos, com todos os que invocam o nome de nosso Senhor Jesus Cristo, em qualquer lugar deles e nosso. Graça vos seja aumentada, e paz da parte de Deus, nosso Pai, e da do Senhor Jesus Cristo. Graças dou incessantemente ao meu Deus por vós, por causa da graça de Deus que vos foi dada em Jesus Cristo, porque em todas as coisas sois enriquecidos nele, em toda a palavra e em toda a ciência, assim como tem sido confirmado em vós o testemunho de Cristo; de maneira que nada vos falta em graça alguma, esperando vós a manifestação de nosso Senhor Jesus Cristo, o qual também vos confirmará até ao fim sem crime, no dia da vinda de nosso Senhor Jesus Cristo. Fiel é Deus, pelo qual fostes chamados à companhia de seu Filho Jesus Cristo nosso Senhor.",
+      "reference": "1Cor 1,1-9",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Paulo, chamado Apóstolo de Jesus Cristo por vontade de Deus, e Sóstenes, nosso irmão, à igreja de Deus, que está em Corinto, aos santificados em Jesus Cristo, chamados santos, com todos os que invocam o nome de nosso Senhor Jesus Cristo, em qualquer lugar deles e nosso. Graça vos seja aumentada, e paz da parte de Deus, nosso Pai, e da do Senhor Jesus Cristo. Graças dou incessantemente ao meu Deus por vós, por causa da graça de Deus que vos foi dada em Jesus Cristo, porque em todas as coisas sois enriquecidos nele, em toda a palavra e em toda a ciência, assim como tem sido confirmado em vós o testemunho de Cristo; de maneira que nada vos falta em graça alguma, esperando vós a manifestação de nosso Senhor Jesus Cristo, o qual também vos confirmará até ao fim sem crime, no dia da vinda de nosso Senhor Jesus Cristo. Fiel é Deus, pelo qual fostes chamados à companhia de seu Filho Jesus Cristo nosso Senhor."
+        }
+      ]
+    },
+    {
+      "text": "Vigiai, pois, porque não sabeis a que hora há de vir o vosso Senhor. Mas sabei que, se o pai de família soubesse a que hora havia de vir o ladrão, vigiaria sem dúvida e não deixaria arrombar a sua casa. Por isso, estai vós também preparados, porque em hora que não sabeis virá o Filho do homem. Quem crês tu que é o servo fiel e prudente, a quem seu senhor pôs sobre a sua família, para que lhes dê de comer a tempo? Bem-aventurado aquele servo a quem seu senhor, quando vier, achar assim ocupado. Em verdade vos digo, ele o constituirá sobre todos os seus bens. Mas se aquele servo, sendo mau, disser no seu coração: “Meu senhor tarda em vir”, e começar a maltratar os seus companheiros e a comer e beber com os que se embriagam, virá o senhor daquele servo no dia em que ele o não espera e na hora em que ele não sabe; e separá-lo-á e porá a sua parte com os hipócritas; ali haverá choro e ranger de dentes.",
+      "reference": "Mt 24,42-51",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Vigiai, pois, porque não sabeis a que hora há de vir o vosso Senhor. Mas sabei que, se o pai de família soubesse a que hora havia de vir o ladrão, vigiaria sem dúvida e não deixaria arrombar a sua casa. Por isso, estai vós também preparados, porque em hora que não sabeis virá o Filho do homem. Quem crês tu que é o servo fiel e prudente, a quem seu senhor pôs sobre a sua família, para que lhes dê de comer a tempo? Bem-aventurado aquele servo a quem seu senhor, quando vier, achar assim ocupado. Em verdade vos digo, ele o constituirá sobre todos os seus bens. Mas se aquele servo, sendo mau, disser no seu coração: “Meu senhor tarda em vir”, e começar a maltratar os seus companheiros e a comer e beber com os que se embriagam, virá o senhor daquele servo no dia em que ele o não espera e na hora em que ele não sabe; e separá-lo-á e porá a sua parte com os hipócritas; ali haverá choro e ranger de dentes."
+        }
+      ]
+    },
+    {
+      "text": "Porque não me enviou Cristo a batizar, mas a pregar o Evangelho; não em sabedoria de palavras, para que não seja feita vã a cruz de Cristo. Porque a palavra da cruz é na verdade uma estultícia para os que se perdem; mas para os que se salvam, que somos nós, é ela a virtude de Deus. Porque escrito está: “Destruirei a sabedoria dos sábios e reprovarei a prudência dos prudentes”. Onde está o sábio? Onde o doutor da lei? Onde o esquadrinhador deste século? Porventura não tem Deus convencido de estultícia a sabedoria deste mundo? Porque, como na sabedoria de Deus não conheceu o mundo a Deus pela sabedoria, quis Deus fazer salvos aos que cressem nele pela estultícia da pregação. Porquanto os judeus pedem milagres, como os gregos buscam sabedoria; mas nós pregamos a Cristo crucificado, que é um escândalo de fato para os judeus e uma estultícia para os gentios. Mas para os que têm sido chamados, assim judeus como gregos, pregamos a Cristo, virtude de Deus e sabedoria de Deus. Pois o que parece em Deus uma estultícia é mais sábio que os homens, e o que parece em Deus uma fraqueza é mais forte que os homens.",
+      "reference": "1Cor 1,17-25",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Porque não me enviou Cristo a batizar, mas a pregar o Evangelho; não em sabedoria de palavras, para que não seja feita vã a cruz de Cristo. Porque a palavra da cruz é na verdade uma estultícia para os que se perdem; mas para os que se salvam, que somos nós, é ela a virtude de Deus. Porque escrito está: “Destruirei a sabedoria dos sábios e reprovarei a prudência dos prudentes”. Onde está o sábio? Onde o doutor da lei? Onde o esquadrinhador deste século? Porventura não tem Deus convencido de estultícia a sabedoria deste mundo? Porque, como na sabedoria de Deus não conheceu o mundo a Deus pela sabedoria, quis Deus fazer salvos aos que cressem nele pela estultícia da pregação. Porquanto os judeus pedem milagres, como os gregos buscam sabedoria; mas nós pregamos a Cristo crucificado, que é um escândalo de fato para os judeus e uma estultícia para os gentios. Mas para os que têm sido chamados, assim judeus como gregos, pregamos a Cristo, virtude de Deus e sabedoria de Deus. Pois o que parece em Deus uma estultícia é mais sábio que os homens, e o que parece em Deus uma fraqueza é mais forte que os homens."
+        }
+      ]
+    },
+    {
+      "text": "Então será semelhante o reino dos céus a dez virgens que, tomando as suas lâmpadas, saíram a receber o esposo e a esposa. Mas cinco delas eram loucas, e cinco prudentes. As cinco, porém, que eram loucas, tomando as suas lâmpadas, não levaram azeite consigo; mas as prudentes levaram azeite nas suas vasilhas juntamente com as lâmpadas. E, tardando o esposo, começaram todas a cochilar e adormeceram. À meia-noite, porém, ouviu-se um clamor: “Eis aí vem o esposo, saí a recebê-lo”. Então se levantaram todas aquelas virgens e prepararam as suas lâmpadas. E disseram as loucas às prudentes: “Dai-nos do vosso azeite, porque as nossas lâmpadas se apagam”. Responderam as prudentes, dizendo: “Para que não suceda talvez faltar-nos a nós e a vós, ide antes aos que o vendem e comprai o que precisais”. E enquanto elas foram comprá-lo, veio o esposo, e as que estavam preparadas entraram com ele a celebrar as bodas, e fechou-se a porta. E por fim vieram também as outras virgens, dizendo: “Senhor, Senhor, abre-nos!” Mas ele, respondendo, lhes disse: “Em verdade vos digo, não vos conheço”. Vigiai, pois, porque não sabeis o dia nem a hora.",
+      "reference": "Mt 25,1-13",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Então será semelhante o reino dos céus a dez virgens que, tomando as suas lâmpadas, saíram a receber o esposo e a esposa. Mas cinco delas eram loucas, e cinco prudentes. As cinco, porém, que eram loucas, tomando as suas lâmpadas, não levaram azeite consigo; mas as prudentes levaram azeite nas suas vasilhas juntamente com as lâmpadas. E, tardando o esposo, começaram todas a cochilar e adormeceram. À meia-noite, porém, ouviu-se um clamor: “Eis aí vem o esposo, saí a recebê-lo”. Então se levantaram todas aquelas virgens e prepararam as suas lâmpadas. E disseram as loucas às prudentes: “Dai-nos do vosso azeite, porque as nossas lâmpadas se apagam”. Responderam as prudentes, dizendo: “Para que não suceda talvez faltar-nos a nós e a vós, ide antes aos que o vendem e comprai o que precisais”. E enquanto elas foram comprá-lo, veio o esposo, e as que estavam preparadas entraram com ele a celebrar as bodas, e fechou-se a porta. E por fim vieram também as outras virgens, dizendo: “Senhor, Senhor, abre-nos!” Mas ele, respondendo, lhes disse: “Em verdade vos digo, não vos conheço”. Vigiai, pois, porque não sabeis o dia nem a hora."
+        }
+      ]
+    },
+    {
+      "text": "Tu, pois, cinge os teus rins, levanta-te e dize-lhes tudo o que eu te mando. Não temas diante deles, porque eu farei que tu não temas a sua presença. Porquanto eu te pus hoje como uma cidade fortificada, como uma coluna de ferro e como um muro de bronze sobre toda a terra, a respeito dos reis de Judá, dos seus príncipes e sacerdotes, e do seu povo. E pelejarão contra ti, mas não prevalecerão, porque eu sou contigo para te livrar, diz o Senhor.",
+      "reference": "Jr 1,17-19",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Tu, pois, cinge os teus rins, levanta-te e dize-lhes tudo o que eu te mando. Não temas diante deles, porque eu farei que tu não temas a sua presença. Porquanto eu te pus hoje como uma cidade fortificada, como uma coluna de ferro e como um muro de bronze sobre toda a terra, a respeito dos reis de Judá, dos seus príncipes e sacerdotes, e do seu povo. E pelejarão contra ti, mas não prevalecerão, porque eu sou contigo para te livrar, diz o Senhor."
+        }
+      ]
+    },
+    {
+      "text": "Porque é de saber que o mesmo Herodes, como tinha casado com Herodíades, sendo esta mulher de seu irmão Filipe, mandou prender e meter em ferros a João por causa desta mulher. Porque dizia João a Herodes: “Não te é lícito ter a mulher de teu irmão”. E Herodíades lhe andava espreitando alguma ocasião e o queria fazer morrer, porém não podia. Porque Herodes temia a João, sabendo que ele era varão justo e santo, e o protegia, e pelo seu conselho fazia muitas coisas e o ouvia de boa vontade. Até que ultimamente chegou um dia favorável, em que Herodes celebrava o dia do seu nascimento, dando um banquete aos grandes da sua corte, aos tribunos e aos principais da Galileia. E, havendo entrado no festim a filha da mesma Herodíades, e dançado, e dado gosto a Herodes e aos que com ele estavam à mesa, disse o rei à moça: “Pede-me o que quiseres, que eu te darei”. E lhe jurou: “Tudo o que me pedires te darei, ainda que seja metade do meu reino”. Tendo ela saído, disse a sua mãe: “Que hei de eu pedir?” E ela respondeu: “A cabeça de João Batista”. E, tornando logo a entrar apressadamente onde estava o rei, pediu, dizendo: “Quero que sem mais demora me dês num prato a cabeça de João Batista”. E o rei se entristeceu, mas, por causa do juramento e pelos que com ele estavam ali à mesa, não quis desgostá-la. Mas, enviando um dos da sua guarda, lhe mandou trazer a cabeça de João num prato; e ele, indo, o degolou no cárcere. E trouxe a sua cabeça num prato e a deu à moça, e a moça a deu a sua mãe. O que ouvindo seus discípulos, vieram e levaram o seu corpo e o puseram no sepulcro.",
+      "reference": "Mc 6,17-29",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Porque é de saber que o mesmo Herodes, como tinha casado com Herodíades, sendo esta mulher de seu irmão Filipe, mandou prender e meter em ferros a João por causa desta mulher. Porque dizia João a Herodes: “Não te é lícito ter a mulher de teu irmão”. E Herodíades lhe andava espreitando alguma ocasião e o queria fazer morrer, porém não podia. Porque Herodes temia a João, sabendo que ele era varão justo e santo, e o protegia, e pelo seu conselho fazia muitas coisas e o ouvia de boa vontade. Até que ultimamente chegou um dia favorável, em que Herodes celebrava o dia do seu nascimento, dando um banquete aos grandes da sua corte, aos tribunos e aos principais da Galileia. E, havendo entrado no festim a filha da mesma Herodíades, e dançado, e dado gosto a Herodes e aos que com ele estavam à mesa, disse o rei à moça: “Pede-me o que quiseres, que eu te darei”. E lhe jurou: “Tudo o que me pedires te darei, ainda que seja metade do meu reino”. Tendo ela saído, disse a sua mãe: “Que hei de eu pedir?” E ela respondeu: “A cabeça de João Batista”. E, tornando logo a entrar apressadamente onde estava o rei, pediu, dizendo: “Quero que sem mais demora me dês num prato a cabeça de João Batista”. E o rei se entristeceu, mas, por causa do juramento e pelos que com ele estavam ali à mesa, não quis desgostá-la. Mas, enviando um dos da sua guarda, lhe mandou trazer a cabeça de João num prato; e ele, indo, o degolou no cárcere. E trouxe a sua cabeça num prato e a deu à moça, e a moça a deu a sua mãe. O que ouvindo seus discípulos, vieram e levaram o seu corpo e o puseram no sepulcro."
+        }
+      ]
+    },
+    {
+      "text": "Tu me seduziste, Senhor, e eu fui seduzido. Foste mais forte do que eu e pudeste mais. Fiquei sendo um objeto de escárnio todo o dia; todos me insultam. Porque há já muito tempo que falo, gritando contra a iniquidade e anunciando com repetidos clamores a ruína; e tornou-se-me a palavra do Senhor em opróbrio e em ludíbrio todo o dia. E disse eu: “Não me lembrarei dele, nem falarei mais em seu nome”. E se ateou no meu coração um como fogo abrasador e reconcentrado nos meus ossos; e desfaleci, não o podendo suportar.",
+      "reference": "Jr 20,7-9",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Tu me seduziste, Senhor, e eu fui seduzido. Foste mais forte do que eu e pudeste mais. Fiquei sendo um objeto de escárnio todo o dia; todos me insultam. Porque há já muito tempo que falo, gritando contra a iniquidade e anunciando com repetidos clamores a ruína; e tornou-se-me a palavra do Senhor em opróbrio e em ludíbrio todo o dia. E disse eu: “Não me lembrarei dele, nem falarei mais em seu nome”. E se ateou no meu coração um como fogo abrasador e reconcentrado nos meus ossos; e desfaleci, não o podendo suportar."
+        }
+      ]
+    },
+    {
+      "text": "Assim que, pela misericórdia de Deus, vos rogo, irmãos, que ofereçais os vossos corpos como uma hóstia viva, santa, agradável a Deus, que é o culto racional que lhe deveis. E não vos conformeis com este século, mas reformai-vos pela regeneração de vosso espírito, para que experimenteis como a vontade de Deus é boa, agradável e perfeita.",
+      "reference": "Rm 12,1-2",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Assim que, pela misericórdia de Deus, vos rogo, irmãos, que ofereçais os vossos corpos como uma hóstia viva, santa, agradável a Deus, que é o culto racional que lhe deveis. E não vos conformeis com este século, mas reformai-vos pela regeneração de vosso espírito, para que experimenteis como a vontade de Deus é boa, agradável e perfeita."
+        }
+      ]
+    },
+    {
+      "text": "Desde então começou Jesus a declarar a seus discípulos que convinha ir ele a Jerusalém e padecer muitas coisas dos anciãos, dos escribas e dos príncipes dos sacerdotes, e ser morto e ressuscitar ao terceiro dia. E, tomando-o Pedro à parte, começou a increpá-lo, dizendo: “Deus tal não permita, Senhor; não sucederá isto contigo”. Ele, voltando-se para Pedro, lhe disse: “Tira-te de diante de mim, Satanás, que me serves de escândalo, porque não tens gosto das coisas que são de Deus, mas das que são dos homens”. Então disse Jesus aos seus discípulos: “Se algum quer vir após de mim, negue-se a si mesmo, tome a sua cruz e siga-me. Porque o que quiser salvar a sua alma perdê-la-á, e o que perder a sua alma por amor de mim achá-la-á. Porque de que aproveita ao homem ganhar todo o mundo, se vier a perder a sua alma? Ou que troca fará o homem para recobrar a sua alma? Porque o Filho do homem há de vir na glória de seu Pai com os seus anjos, e então dará a cada um a recompensa segundo as suas obras”.",
+      "reference": "Mt 16,21-27",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Desde então começou Jesus a declarar a seus discípulos que convinha ir ele a Jerusalém e padecer muitas coisas dos anciãos, dos escribas e dos príncipes dos sacerdotes, e ser morto e ressuscitar ao terceiro dia. E, tomando-o Pedro à parte, começou a increpá-lo, dizendo: “Deus tal não permita, Senhor; não sucederá isto contigo”. Ele, voltando-se para Pedro, lhe disse: “Tira-te de diante de mim, Satanás, que me serves de escândalo, porque não tens gosto das coisas que são de Deus, mas das que são dos homens”. Então disse Jesus aos seus discípulos: “Se algum quer vir após de mim, negue-se a si mesmo, tome a sua cruz e siga-me. Porque o que quiser salvar a sua alma perdê-la-á, e o que perder a sua alma por amor de mim achá-la-á. Porque de que aproveita ao homem ganhar todo o mundo, se vier a perder a sua alma? Ou que troca fará o homem para recobrar a sua alma? Porque o Filho do homem há de vir na glória de seu Pai com os seus anjos, e então dará a cada um a recompensa segundo as suas obras”."
+        }
+      ]
+    },
+    {
+      "text": "E eu, quando fui ter convosco, irmãos, fui não com sublimidade de estilo ou de sabedoria a anunciar-vos o testemunho de Cristo. Porque julguei não saber coisa alguma entre vós, senão a Jesus Cristo, e este crucificado. E eu estive entre vós em fraqueza, temor e grande tremor. Tanto a minha conversação como a minha pregação não consistiu em palavras persuasivas de humana sabedoria, mas em demonstração de espírito e de virtude, para que a vossa fé não se funde em sabedoria de homens, mas na virtude de Deus.",
+      "reference": "1Cor 2,1-5",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "E eu, quando fui ter convosco, irmãos, fui não com sublimidade de estilo ou de sabedoria a anunciar-vos o testemunho de Cristo. Porque julguei não saber coisa alguma entre vós, senão a Jesus Cristo, e este crucificado. E eu estive entre vós em fraqueza, temor e grande tremor. Tanto a minha conversação como a minha pregação não consistiu em palavras persuasivas de humana sabedoria, mas em demonstração de espírito e de virtude, para que a vossa fé não se funde em sabedoria de homens, mas na virtude de Deus."
+        }
+      ]
+    },
+    {
+      "text": "E veio a Nazaré, onde se havia criado, e entrou na sinagoga, segundo o seu costume, em dia de sábado, e levantou-se para ler. E foi-lhe dado o livro do profeta Isaías. E, ao desenrolar o livro, achou o lugar onde estava escrito: “O Espírito do Senhor está sobre mim, pelo que me ungiu e me enviou a anunciar a boa-nova aos pobres, a sarar os contritos de coração, a anunciar aos cativos a remissão e aos cegos a vista, a pôr em liberdade os oprimidos, a proclamar o ano favorável do Senhor”. E, enrolando o livro, o devolveu ao ministro e assentou-se. E todos quantos havia na sinagoga tinham os olhos fixos nele. E começou ele a dizer-lhes: “Hoje se cumpriu esta Escritura nos vossos ouvidos”. E todos lhe davam testemunho e se admiravam das palavras de graça que saíam da sua boca, e diziam: “Não é este o filho de José?” Então lhes disse: “Sem dúvida me aplicareis este provérbio: ‘Médico, cura-te a ti mesmo; todas aquelas grandes coisas que ouvimos terem sido feitas em Cafarnaum, faze-as também aqui, na tua pátria’”. E prosseguiu: “Em verdade vos digo que nenhum profeta é bem aceito na sua pátria. Em verdade vos digo que muitas viúvas havia em Israel nos dias de Elias, quando foi fechado o Céu por três anos e seis meses, e houve grande fome por toda a terra; e a nenhuma delas foi enviado Elias, senão a uma mulher viúva de Sarepta de Sidônia. E muitos leprosos havia em Israel no tempo do profeta Eliseu, mas nenhum deles foi limpo senão Naamã, o sírio”. E todos os que estavam na sinagoga, ouvindo isto, se encheram de ira. E levantaram-se, lançaram-no fora da cidade e o conduziram até o cume do monte sobre o qual estava edificada a sua cidade, para o precipitarem. Mas ele, passando pelo meio deles, seguiu seu caminho.",
+      "reference": "Lc 4,16-30",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "E veio a Nazaré, onde se havia criado, e entrou na sinagoga, segundo o seu costume, em dia de sábado, e levantou-se para ler. E foi-lhe dado o livro do profeta Isaías. E, ao desenrolar o livro, achou o lugar onde estava escrito: “O Espírito do Senhor está sobre mim, pelo que me ungiu e me enviou a anunciar a boa-nova aos pobres, a sarar os contritos de coração, a anunciar aos cativos a remissão e aos cegos a vista, a pôr em liberdade os oprimidos, a proclamar o ano favorável do Senhor”. E, enrolando o livro, o devolveu ao ministro e assentou-se. E todos quantos havia na sinagoga tinham os olhos fixos nele. E começou ele a dizer-lhes: “Hoje se cumpriu esta Escritura nos vossos ouvidos”. E todos lhe davam testemunho e se admiravam das palavras de graça que saíam da sua boca, e diziam: “Não é este o filho de José?” Então lhes disse: “Sem dúvida me aplicareis este provérbio: ‘Médico, cura-te a ti mesmo; todas aquelas grandes coisas que ouvimos terem sido feitas em Cafarnaum, faze-as também aqui, na tua pátria’”. E prosseguiu: “Em verdade vos digo que nenhum profeta é bem aceito na sua pátria. Em verdade vos digo que muitas viúvas havia em Israel nos dias de Elias, quando foi fechado o Céu por três anos e seis meses, e houve grande fome por toda a terra; e a nenhuma delas foi enviado Elias, senão a uma mulher viúva de Sarepta de Sidônia. E muitos leprosos havia em Israel no tempo do profeta Eliseu, mas nenhum deles foi limpo senão Naamã, o sírio”. E todos os que estavam na sinagoga, ouvindo isto, se encheram de ira. E levantaram-se, lançaram-no fora da cidade e o conduziram até o cume do monte sobre o qual estava edificada a sua cidade, para o precipitarem. Mas ele, passando pelo meio deles, seguiu seu caminho."
+        }
+      ]
+    },
+    {
+      "text": "Porque o Espírito tudo penetra, ainda o que há de mais oculto na profundidade de Deus. Porque qual dos homens conhece as coisas que são do homem, senão o espírito do homem, que nele mesmo reside? Assim também as que são de Deus ninguém as conhece, senão o Espírito de Deus. Ora, nós não recebemos o espírito deste mundo, mas sim o Espírito que vem de Deus, para sabermos as coisas que por Deus nos foram dadas; o que também anunciamos, não com doutas palavras de humana sabedoria, mas com a doutrina do Espírito, acomodando o espiritual ao espiritual. Mas o homem animal não percebe aquelas coisas que são do Espírito de Deus, porque lhe parecem uma estultícia e não as pode entender, porque elas se ponderam espiritualmente. Mas o espiritual julga todas as coisas, e ele não é julgado de ninguém. Porquanto quem conheceu o conselho do Senhor, para que o possa instruir? Porém nós sabemos a mente de Cristo.",
+      "reference": "1Cor 2,10b-16",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Porque o Espírito tudo penetra, ainda o que há de mais oculto na profundidade de Deus. Porque qual dos homens conhece as coisas que são do homem, senão o espírito do homem, que nele mesmo reside? Assim também as que são de Deus ninguém as conhece, senão o Espírito de Deus. Ora, nós não recebemos o espírito deste mundo, mas sim o Espírito que vem de Deus, para sabermos as coisas que por Deus nos foram dadas; o que também anunciamos, não com doutas palavras de humana sabedoria, mas com a doutrina do Espírito, acomodando o espiritual ao espiritual. Mas o homem animal não percebe aquelas coisas que são do Espírito de Deus, porque lhe parecem uma estultícia e não as pode entender, porque elas se ponderam espiritualmente. Mas o espiritual julga todas as coisas, e ele não é julgado de ninguém. Porquanto quem conheceu o conselho do Senhor, para que o possa instruir? Porém nós sabemos a mente de Cristo."
+        }
+      ]
+    },
+    {
+      "text": "E desceu a Cafarnaum, cidade da Galileia, e ali os ensinava nos sábados. E eles se espantavam da sua doutrina, porque a sua palavra era com autoridade. E estava na sinagoga um homem possesso de um espírito imundo, e exclamou em alta voz, dizendo: “Deixa-nos! Que temos nós contigo, Jesus Nazareno? Vieste para nos perder? Sei quem és: o Santo de Deus”. Mas Jesus o repreendeu, dizendo: “Cala-te e sai dele”. E o demônio, depois de o ter lançado por terra no meio de todos, saiu dele sem lhe fazer mal algum. E todos ficaram cheios de pavor e falavam uns com os outros, dizendo: “Que palavra é esta, que com poder e autoridade manda aos espíritos imundos, e eles saem?” E a fama dele corria por todos os lugares daquela região.",
+      "reference": "Lc 4,31-37",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "E desceu a Cafarnaum, cidade da Galileia, e ali os ensinava nos sábados. E eles se espantavam da sua doutrina, porque a sua palavra era com autoridade. E estava na sinagoga um homem possesso de um espírito imundo, e exclamou em alta voz, dizendo: “Deixa-nos! Que temos nós contigo, Jesus Nazareno? Vieste para nos perder? Sei quem és: o Santo de Deus”. Mas Jesus o repreendeu, dizendo: “Cala-te e sai dele”. E o demônio, depois de o ter lançado por terra no meio de todos, saiu dele sem lhe fazer mal algum. E todos ficaram cheios de pavor e falavam uns com os outros, dizendo: “Que palavra é esta, que com poder e autoridade manda aos espíritos imundos, e eles saem?” E a fama dele corria por todos os lugares daquela região."
+        }
+      ]
+    }
+  ],
+  "quoteSamples": [
+    {
+      "paragraph": "À meia-noite, porém, ouviu-se um clamor: “Eis aí vem o esposo, saí a recebê-lo”.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "À meia-noite, porém, ouviu-se um clamor: "
+        },
+        {
+          "type": "quote",
+          "value": "“Eis aí vem o esposo, saí a recebê-lo”"
+        },
+        {
+          "type": "plain",
+          "value": "."
+        }
+      ]
+    },
+    {
+      "paragraph": "Ora nós vos rogamos, irmãos, pela vinda de nosso Senhor Jesus Cristo e pela nossa reunião com ele. Que não vos movais facilmente da vossa inteligência, nem vos perturbeis, nem por qualquer espírito, nem por discurso, nem por carta como enviada de nós, como se o dia do Senhor estivesse já perto. Ninguém de modo algum vos engane. Na qual vos chamou também pelo nosso Evangelho, para alcançar a glória de nosso Senhor Jesus Cristo. E assim, irmãos, estai firmes e conservai as tradições que aprendestes, ou de palavra, ou por carta nossa. E o mesmo nosso Senhor Jesus Cristo, e Deus e Pai nosso, o qual nos amou e nos deu uma consolação eterna e uma boa esperança em sua graça, console os vossos corações e os confirme em toda a boa obra e palavra.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Ora nós vos rogamos, irmãos, pela vinda de nosso Senhor Jesus Cristo e pela nossa reunião com ele. Que não vos movais facilmente da vossa inteligência, nem vos perturbeis, nem por qualquer espírito, nem por discurso, nem por carta como enviada de nós, como se o dia do Senhor estivesse já perto. Ninguém de modo algum vos engane. Na qual vos chamou também pelo nosso Evangelho, para alcançar a glória de nosso Senhor Jesus Cristo. E assim, irmãos, estai firmes e conservai as tradições que aprendestes, ou de palavra, ou por carta nossa. E o mesmo nosso Senhor Jesus Cristo, e Deus e Pai nosso, o qual nos amou e nos deu uma consolação eterna e uma boa esperança em sua graça, console os vossos corações e os confirme em toda a boa obra e palavra."
+        }
+      ]
+    },
+    {
+      "paragraph": "Ai de vós, escribas e fariseus hipócritas, que pagais o dízimo da hortelã, do endro e do cominho, e haveis deixado as coisas que são mais importantes da Lei: a justiça, a misericórdia e a fé; estas coisas eram as que vós devíeis praticar, sem que entretanto omitísseis aquelas outras. Condutores cegos, que coais um mosquito e engolis um camelo. Ai de vós, escribas e fariseus hipócritas, porque limpais o que está por fora do copo e do prato, e por dentro estais cheios de rapinas e imundícies. Fariseu cego, purifica primeiro o interior do copo e do prato, para que também o exterior fique limpo.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Ai de vós, escribas e fariseus hipócritas, que pagais o dízimo da hortelã, do endro e do cominho, e haveis deixado as coisas que são mais importantes da Lei: a justiça, a misericórdia e a fé; estas coisas eram as que vós devíeis praticar, sem que entretanto omitísseis aquelas outras. Condutores cegos, que coais um mosquito e engolis um camelo. Ai de vós, escribas e fariseus hipócritas, porque limpais o que está por fora do copo e do prato, e por dentro estais cheios de rapinas e imundícies. Fariseu cego, purifica primeiro o interior do copo e do prato, para que também o exterior fique limpo."
+        }
+      ]
+    },
+    {
+      "paragraph": "Mas nós vos intimamos, em nome de nosso Senhor Jesus Cristo, que vos aparteis de todo o irmão que andar desordenadamente e não segundo a tradição que ele e os mais receberam de nós outros. Porque vós mesmos sabeis como deveis imitar-nos, pois que não vivemos desregrados entre vós, nem comemos de graça o pão de algum; antes, com trabalho e fadiga, trabalhando de dia e de noite, por não sermos pesados a nenhum de vós. Não porque não tivéssemos poder para isso, mas para vos oferecer em nós mesmos um modelo que imitásseis. Porque ainda quando estávamos convosco, vos denunciávamos isto: que, se algum não quer trabalhar, não coma. E o mesmo Senhor da paz vos dê a paz sem fim em todo o lugar. O Senhor seja com todos vós. Eu, Paulo, vos saúdo aqui de minha própria mão, que é o sinal em todas as cartas; assim é que escrevo. A graça de Nosso Senhor Jesus Cristo seja com todos vós. Amém.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Mas nós vos intimamos, em nome de nosso Senhor Jesus Cristo, que vos aparteis de todo o irmão que andar desordenadamente e não segundo a tradição que ele e os mais receberam de nós outros. Porque vós mesmos sabeis como deveis imitar-nos, pois que não vivemos desregrados entre vós, nem comemos de graça o pão de algum; antes, com trabalho e fadiga, trabalhando de dia e de noite, por não sermos pesados a nenhum de vós. Não porque não tivéssemos poder para isso, mas para vos oferecer em nós mesmos um modelo que imitásseis. Porque ainda quando estávamos convosco, vos denunciávamos isto: que, se algum não quer trabalhar, não coma. E o mesmo Senhor da paz vos dê a paz sem fim em todo o lugar. O Senhor seja com todos vós. Eu, Paulo, vos saúdo aqui de minha própria mão, que é o sinal em todas as cartas; assim é que escrevo. A graça de Nosso Senhor Jesus Cristo seja com todos vós. Amém."
+        }
+      ]
+    },
+    {
+      "paragraph": "Ai de vós, escribas e fariseus hipócritas, porque sois semelhantes aos sepulcros branqueados, que parecem por fora formosos aos homens, e por dentro estão cheios de ossos de mortos e de toda a imundície! Assim também vós, por fora, vos mostrais na verdade justos aos homens; mas por dentro estais cheios de hipocrisia e iniquidade. Ai de vós, escribas e fariseus hipócritas, que edificais os sepulcros dos profetas e adornais os monumentos dos justos, e dizeis: “Se nós houvéramos vivido nos dias de nossos pais, não teríamos sido seus companheiros no sangue dos profetas”. E assim dais testemunho contra vós mesmos de que sois filhos daqueles que mataram os profetas. Acabai vós, pois, de encher a medida de vossos pais.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Ai de vós, escribas e fariseus hipócritas, porque sois semelhantes aos sepulcros branqueados, que parecem por fora formosos aos homens, e por dentro estão cheios de ossos de mortos e de toda a imundície! Assim também vós, por fora, vos mostrais na verdade justos aos homens; mas por dentro estais cheios de hipocrisia e iniquidade. Ai de vós, escribas e fariseus hipócritas, que edificais os sepulcros dos profetas e adornais os monumentos dos justos, e dizeis: "
+        },
+        {
+          "type": "quote",
+          "value": "“Se nós houvéramos vivido nos dias de nossos pais, não teríamos sido seus companheiros no sangue dos profetas”"
+        },
+        {
+          "type": "plain",
+          "value": ". E assim dais testemunho contra vós mesmos de que sois filhos daqueles que mataram os profetas. Acabai vós, pois, de encher a medida de vossos pais."
+        }
+      ]
+    },
+    {
+      "paragraph": "Paulo, chamado Apóstolo de Jesus Cristo por vontade de Deus, e Sóstenes, nosso irmão, à igreja de Deus, que está em Corinto, aos santificados em Jesus Cristo, chamados santos, com todos os que invocam o nome de nosso Senhor Jesus Cristo, em qualquer lugar deles e nosso. Graça vos seja aumentada, e paz da parte de Deus, nosso Pai, e da do Senhor Jesus Cristo. Graças dou incessantemente ao meu Deus por vós, por causa da graça de Deus que vos foi dada em Jesus Cristo, porque em todas as coisas sois enriquecidos nele, em toda a palavra e em toda a ciência, assim como tem sido confirmado em vós o testemunho de Cristo; de maneira que nada vos falta em graça alguma, esperando vós a manifestação de nosso Senhor Jesus Cristo, o qual também vos confirmará até ao fim sem crime, no dia da vinda de nosso Senhor Jesus Cristo. Fiel é Deus, pelo qual fostes chamados à companhia de seu Filho Jesus Cristo nosso Senhor.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Paulo, chamado Apóstolo de Jesus Cristo por vontade de Deus, e Sóstenes, nosso irmão, à igreja de Deus, que está em Corinto, aos santificados em Jesus Cristo, chamados santos, com todos os que invocam o nome de nosso Senhor Jesus Cristo, em qualquer lugar deles e nosso. Graça vos seja aumentada, e paz da parte de Deus, nosso Pai, e da do Senhor Jesus Cristo. Graças dou incessantemente ao meu Deus por vós, por causa da graça de Deus que vos foi dada em Jesus Cristo, porque em todas as coisas sois enriquecidos nele, em toda a palavra e em toda a ciência, assim como tem sido confirmado em vós o testemunho de Cristo; de maneira que nada vos falta em graça alguma, esperando vós a manifestação de nosso Senhor Jesus Cristo, o qual também vos confirmará até ao fim sem crime, no dia da vinda de nosso Senhor Jesus Cristo. Fiel é Deus, pelo qual fostes chamados à companhia de seu Filho Jesus Cristo nosso Senhor."
+        }
+      ]
+    },
+    {
+      "paragraph": "Vigiai, pois, porque não sabeis a que hora há de vir o vosso Senhor. Mas sabei que, se o pai de família soubesse a que hora havia de vir o ladrão, vigiaria sem dúvida e não deixaria arrombar a sua casa. Por isso, estai vós também preparados, porque em hora que não sabeis virá o Filho do homem. Quem crês tu que é o servo fiel e prudente, a quem seu senhor pôs sobre a sua família, para que lhes dê de comer a tempo? Bem-aventurado aquele servo a quem seu senhor, quando vier, achar assim ocupado. Em verdade vos digo, ele o constituirá sobre todos os seus bens. Mas se aquele servo, sendo mau, disser no seu coração: “Meu senhor tarda em vir”, e começar a maltratar os seus companheiros e a comer e beber com os que se embriagam, virá o senhor daquele servo no dia em que ele o não espera e na hora em que ele não sabe; e separá-lo-á e porá a sua parte com os hipócritas; ali haverá choro e ranger de dentes.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Vigiai, pois, porque não sabeis a que hora há de vir o vosso Senhor. Mas sabei que, se o pai de família soubesse a que hora havia de vir o ladrão, vigiaria sem dúvida e não deixaria arrombar a sua casa. Por isso, estai vós também preparados, porque em hora que não sabeis virá o Filho do homem. Quem crês tu que é o servo fiel e prudente, a quem seu senhor pôs sobre a sua família, para que lhes dê de comer a tempo? Bem-aventurado aquele servo a quem seu senhor, quando vier, achar assim ocupado. Em verdade vos digo, ele o constituirá sobre todos os seus bens. Mas se aquele servo, sendo mau, disser no seu coração: "
+        },
+        {
+          "type": "quote",
+          "value": "“Meu senhor tarda em vir”"
+        },
+        {
+          "type": "plain",
+          "value": ", e começar a maltratar os seus companheiros e a comer e beber com os que se embriagam, virá o senhor daquele servo no dia em que ele o não espera e na hora em que ele não sabe; e separá-lo-á e porá a sua parte com os hipócritas; ali haverá choro e ranger de dentes."
+        }
+      ]
+    },
+    {
+      "paragraph": "Porque não me enviou Cristo a batizar, mas a pregar o Evangelho; não em sabedoria de palavras, para que não seja feita vã a cruz de Cristo. Porque a palavra da cruz é na verdade uma estultícia para os que se perdem; mas para os que se salvam, que somos nós, é ela a virtude de Deus. Porque escrito está: “Destruirei a sabedoria dos sábios e reprovarei a prudência dos prudentes”. Onde está o sábio? Onde o doutor da lei? Onde o esquadrinhador deste século? Porventura não tem Deus convencido de estultícia a sabedoria deste mundo? Porque, como na sabedoria de Deus não conheceu o mundo a Deus pela sabedoria, quis Deus fazer salvos aos que cressem nele pela estultícia da pregação. Porquanto os judeus pedem milagres, como os gregos buscam sabedoria; mas nós pregamos a Cristo crucificado, que é um escândalo de fato para os judeus e uma estultícia para os gentios. Mas para os que têm sido chamados, assim judeus como gregos, pregamos a Cristo, virtude de Deus e sabedoria de Deus. Pois o que parece em Deus uma estultícia é mais sábio que os homens, e o que parece em Deus uma fraqueza é mais forte que os homens.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Porque não me enviou Cristo a batizar, mas a pregar o Evangelho; não em sabedoria de palavras, para que não seja feita vã a cruz de Cristo. Porque a palavra da cruz é na verdade uma estultícia para os que se perdem; mas para os que se salvam, que somos nós, é ela a virtude de Deus. Porque escrito está: "
+        },
+        {
+          "type": "quote",
+          "value": "“Destruirei a sabedoria dos sábios e reprovarei a prudência dos prudentes”"
+        },
+        {
+          "type": "plain",
+          "value": ". Onde está o sábio? Onde o doutor da lei? Onde o esquadrinhador deste século? Porventura não tem Deus convencido de estultícia a sabedoria deste mundo? Porque, como na sabedoria de Deus não conheceu o mundo a Deus pela sabedoria, quis Deus fazer salvos aos que cressem nele pela estultícia da pregação. Porquanto os judeus pedem milagres, como os gregos buscam sabedoria; mas nós pregamos a Cristo crucificado, que é um escândalo de fato para os judeus e uma estultícia para os gentios. Mas para os que têm sido chamados, assim judeus como gregos, pregamos a Cristo, virtude de Deus e sabedoria de Deus. Pois o que parece em Deus uma estultícia é mais sábio que os homens, e o que parece em Deus uma fraqueza é mais forte que os homens."
+        }
+      ]
+    },
+    {
+      "paragraph": "Então será semelhante o reino dos céus a dez virgens que, tomando as suas lâmpadas, saíram a receber o esposo e a esposa. Mas cinco delas eram loucas, e cinco prudentes. As cinco, porém, que eram loucas, tomando as suas lâmpadas, não levaram azeite consigo; mas as prudentes levaram azeite nas suas vasilhas juntamente com as lâmpadas. E, tardando o esposo, começaram todas a cochilar e adormeceram. À meia-noite, porém, ouviu-se um clamor: “Eis aí vem o esposo, saí a recebê-lo”. Então se levantaram todas aquelas virgens e prepararam as suas lâmpadas. E disseram as loucas às prudentes: “Dai-nos do vosso azeite, porque as nossas lâmpadas se apagam”. Responderam as prudentes, dizendo: “Para que não suceda talvez faltar-nos a nós e a vós, ide antes aos que o vendem e comprai o que precisais”. E enquanto elas foram comprá-lo, veio o esposo, e as que estavam preparadas entraram com ele a celebrar as bodas, e fechou-se a porta. E por fim vieram também as outras virgens, dizendo: “Senhor, Senhor, abre-nos!” Mas ele, respondendo, lhes disse: “Em verdade vos digo, não vos conheço”. Vigiai, pois, porque não sabeis o dia nem a hora.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Então será semelhante o reino dos céus a dez virgens que, tomando as suas lâmpadas, saíram a receber o esposo e a esposa. Mas cinco delas eram loucas, e cinco prudentes. As cinco, porém, que eram loucas, tomando as suas lâmpadas, não levaram azeite consigo; mas as prudentes levaram azeite nas suas vasilhas juntamente com as lâmpadas. E, tardando o esposo, começaram todas a cochilar e adormeceram. À meia-noite, porém, ouviu-se um clamor: "
+        },
+        {
+          "type": "quote",
+          "value": "“Eis aí vem o esposo, saí a recebê-lo”"
+        },
+        {
+          "type": "plain",
+          "value": ". Então se levantaram todas aquelas virgens e prepararam as suas lâmpadas. E disseram as loucas às prudentes: "
+        },
+        {
+          "type": "quote",
+          "value": "“Dai-nos do vosso azeite, porque as nossas lâmpadas se apagam”"
+        },
+        {
+          "type": "plain",
+          "value": ". Responderam as prudentes, dizendo: "
+        },
+        {
+          "type": "quote",
+          "value": "“Para que não suceda talvez faltar-nos a nós e a vós, ide antes aos que o vendem e comprai o que precisais”"
+        },
+        {
+          "type": "plain",
+          "value": ". E enquanto elas foram comprá-lo, veio o esposo, e as que estavam preparadas entraram com ele a celebrar as bodas, e fechou-se a porta. E por fim vieram também as outras virgens, dizendo: "
+        },
+        {
+          "type": "quote",
+          "value": "“Senhor, Senhor, abre-nos!”"
+        },
+        {
+          "type": "plain",
+          "value": " Mas ele, respondendo, lhes disse: "
+        },
+        {
+          "type": "quote",
+          "value": "“Em verdade vos digo, não vos conheço”"
+        },
+        {
+          "type": "plain",
+          "value": ". Vigiai, pois, porque não sabeis o dia nem a hora."
+        }
+      ]
+    },
+    {
+      "paragraph": "Tu, pois, cinge os teus rins, levanta-te e dize-lhes tudo o que eu te mando. Não temas diante deles, porque eu farei que tu não temas a sua presença. Porquanto eu te pus hoje como uma cidade fortificada, como uma coluna de ferro e como um muro de bronze sobre toda a terra, a respeito dos reis de Judá, dos seus príncipes e sacerdotes, e do seu povo. E pelejarão contra ti, mas não prevalecerão, porque eu sou contigo para te livrar, diz o Senhor.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Tu, pois, cinge os teus rins, levanta-te e dize-lhes tudo o que eu te mando. Não temas diante deles, porque eu farei que tu não temas a sua presença. Porquanto eu te pus hoje como uma cidade fortificada, como uma coluna de ferro e como um muro de bronze sobre toda a terra, a respeito dos reis de Judá, dos seus príncipes e sacerdotes, e do seu povo. E pelejarão contra ti, mas não prevalecerão, porque eu sou contigo para te livrar, diz o Senhor."
+        }
+      ]
+    },
+    {
+      "paragraph": "Porque é de saber que o mesmo Herodes, como tinha casado com Herodíades, sendo esta mulher de seu irmão Filipe, mandou prender e meter em ferros a João por causa desta mulher. Porque dizia João a Herodes: “Não te é lícito ter a mulher de teu irmão”. E Herodíades lhe andava espreitando alguma ocasião e o queria fazer morrer, porém não podia. Porque Herodes temia a João, sabendo que ele era varão justo e santo, e o protegia, e pelo seu conselho fazia muitas coisas e o ouvia de boa vontade. Até que ultimamente chegou um dia favorável, em que Herodes celebrava o dia do seu nascimento, dando um banquete aos grandes da sua corte, aos tribunos e aos principais da Galileia. E, havendo entrado no festim a filha da mesma Herodíades, e dançado, e dado gosto a Herodes e aos que com ele estavam à mesa, disse o rei à moça: “Pede-me o que quiseres, que eu te darei”. E lhe jurou: “Tudo o que me pedires te darei, ainda que seja metade do meu reino”. Tendo ela saído, disse a sua mãe: “Que hei de eu pedir?” E ela respondeu: “A cabeça de João Batista”. E, tornando logo a entrar apressadamente onde estava o rei, pediu, dizendo: “Quero que sem mais demora me dês num prato a cabeça de João Batista”. E o rei se entristeceu, mas, por causa do juramento e pelos que com ele estavam ali à mesa, não quis desgostá-la. Mas, enviando um dos da sua guarda, lhe mandou trazer a cabeça de João num prato; e ele, indo, o degolou no cárcere. E trouxe a sua cabeça num prato e a deu à moça, e a moça a deu a sua mãe. O que ouvindo seus discípulos, vieram e levaram o seu corpo e o puseram no sepulcro.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Porque é de saber que o mesmo Herodes, como tinha casado com Herodíades, sendo esta mulher de seu irmão Filipe, mandou prender e meter em ferros a João por causa desta mulher. Porque dizia João a Herodes: "
+        },
+        {
+          "type": "quote",
+          "value": "“Não te é lícito ter a mulher de teu irmão”"
+        },
+        {
+          "type": "plain",
+          "value": ". E Herodíades lhe andava espreitando alguma ocasião e o queria fazer morrer, porém não podia. Porque Herodes temia a João, sabendo que ele era varão justo e santo, e o protegia, e pelo seu conselho fazia muitas coisas e o ouvia de boa vontade. Até que ultimamente chegou um dia favorável, em que Herodes celebrava o dia do seu nascimento, dando um banquete aos grandes da sua corte, aos tribunos e aos principais da Galileia. E, havendo entrado no festim a filha da mesma Herodíades, e dançado, e dado gosto a Herodes e aos que com ele estavam à mesa, disse o rei à moça: "
+        },
+        {
+          "type": "quote",
+          "value": "“Pede-me o que quiseres, que eu te darei”"
+        },
+        {
+          "type": "plain",
+          "value": ". E lhe jurou: "
+        },
+        {
+          "type": "quote",
+          "value": "“Tudo o que me pedires te darei, ainda que seja metade do meu reino”"
+        },
+        {
+          "type": "plain",
+          "value": ". Tendo ela saído, disse a sua mãe: "
+        },
+        {
+          "type": "quote",
+          "value": "“Que hei de eu pedir?”"
+        },
+        {
+          "type": "plain",
+          "value": " E ela respondeu: "
+        },
+        {
+          "type": "quote",
+          "value": "“A cabeça de João Batista”"
+        },
+        {
+          "type": "plain",
+          "value": ". E, tornando logo a entrar apressadamente onde estava o rei, pediu, dizendo: "
+        },
+        {
+          "type": "quote",
+          "value": "“Quero que sem mais demora me dês num prato a cabeça de João Batista”"
+        },
+        {
+          "type": "plain",
+          "value": ". E o rei se entristeceu, mas, por causa do juramento e pelos que com ele estavam ali à mesa, não quis desgostá-la. Mas, enviando um dos da sua guarda, lhe mandou trazer a cabeça de João num prato; e ele, indo, o degolou no cárcere. E trouxe a sua cabeça num prato e a deu à moça, e a moça a deu a sua mãe. O que ouvindo seus discípulos, vieram e levaram o seu corpo e o puseram no sepulcro."
+        }
+      ]
+    },
+    {
+      "paragraph": "Tu me seduziste, Senhor, e eu fui seduzido. Foste mais forte do que eu e pudeste mais. Fiquei sendo um objeto de escárnio todo o dia; todos me insultam. Porque há já muito tempo que falo, gritando contra a iniquidade e anunciando com repetidos clamores a ruína; e tornou-se-me a palavra do Senhor em opróbrio e em ludíbrio todo o dia. E disse eu: “Não me lembrarei dele, nem falarei mais em seu nome”. E se ateou no meu coração um como fogo abrasador e reconcentrado nos meus ossos; e desfaleci, não o podendo suportar.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Tu me seduziste, Senhor, e eu fui seduzido. Foste mais forte do que eu e pudeste mais. Fiquei sendo um objeto de escárnio todo o dia; todos me insultam. Porque há já muito tempo que falo, gritando contra a iniquidade e anunciando com repetidos clamores a ruína; e tornou-se-me a palavra do Senhor em opróbrio e em ludíbrio todo o dia. E disse eu: "
+        },
+        {
+          "type": "quote",
+          "value": "“Não me lembrarei dele, nem falarei mais em seu nome”"
+        },
+        {
+          "type": "plain",
+          "value": ". E se ateou no meu coração um como fogo abrasador e reconcentrado nos meus ossos; e desfaleci, não o podendo suportar."
+        }
+      ]
+    },
+    {
+      "paragraph": "Assim que, pela misericórdia de Deus, vos rogo, irmãos, que ofereçais os vossos corpos como uma hóstia viva, santa, agradável a Deus, que é o culto racional que lhe deveis. E não vos conformeis com este século, mas reformai-vos pela regeneração de vosso espírito, para que experimenteis como a vontade de Deus é boa, agradável e perfeita.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Assim que, pela misericórdia de Deus, vos rogo, irmãos, que ofereçais os vossos corpos como uma hóstia viva, santa, agradável a Deus, que é o culto racional que lhe deveis. E não vos conformeis com este século, mas reformai-vos pela regeneração de vosso espírito, para que experimenteis como a vontade de Deus é boa, agradável e perfeita."
+        }
+      ]
+    },
+    {
+      "paragraph": "Desde então começou Jesus a declarar a seus discípulos que convinha ir ele a Jerusalém e padecer muitas coisas dos anciãos, dos escribas e dos príncipes dos sacerdotes, e ser morto e ressuscitar ao terceiro dia. E, tomando-o Pedro à parte, começou a increpá-lo, dizendo: “Deus tal não permita, Senhor; não sucederá isto contigo”. Ele, voltando-se para Pedro, lhe disse: “Tira-te de diante de mim, Satanás, que me serves de escândalo, porque não tens gosto das coisas que são de Deus, mas das que são dos homens”. Então disse Jesus aos seus discípulos: “Se algum quer vir após de mim, negue-se a si mesmo, tome a sua cruz e siga-me. Porque o que quiser salvar a sua alma perdê-la-á, e o que perder a sua alma por amor de mim achá-la-á. Porque de que aproveita ao homem ganhar todo o mundo, se vier a perder a sua alma? Ou que troca fará o homem para recobrar a sua alma? Porque o Filho do homem há de vir na glória de seu Pai com os seus anjos, e então dará a cada um a recompensa segundo as suas obras”.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Desde então começou Jesus a declarar a seus discípulos que convinha ir ele a Jerusalém e padecer muitas coisas dos anciãos, dos escribas e dos príncipes dos sacerdotes, e ser morto e ressuscitar ao terceiro dia. E, tomando-o Pedro à parte, começou a increpá-lo, dizendo: "
+        },
+        {
+          "type": "quote",
+          "value": "“Deus tal não permita, Senhor; não sucederá isto contigo”"
+        },
+        {
+          "type": "plain",
+          "value": ". Ele, voltando-se para Pedro, lhe disse: "
+        },
+        {
+          "type": "quote",
+          "value": "“Tira-te de diante de mim, Satanás, que me serves de escândalo, porque não tens gosto das coisas que são de Deus, mas das que são dos homens”"
+        },
+        {
+          "type": "plain",
+          "value": ". Então disse Jesus aos seus discípulos: "
+        },
+        {
+          "type": "quote",
+          "value": "“Se algum quer vir após de mim, negue-se a si mesmo, tome a sua cruz e siga-me. Porque o que quiser salvar a sua alma perdê-la-á, e o que perder a sua alma por amor de mim achá-la-á. Porque de que aproveita ao homem ganhar todo o mundo, se vier a perder a sua alma? Ou que troca fará o homem para recobrar a sua alma? Porque o Filho do homem há de vir na glória de seu Pai com os seus anjos, e então dará a cada um a recompensa segundo as suas obras”"
+        },
+        {
+          "type": "plain",
+          "value": "."
+        }
+      ]
+    },
+    {
+      "paragraph": "E eu, quando fui ter convosco, irmãos, fui não com sublimidade de estilo ou de sabedoria a anunciar-vos o testemunho de Cristo. Porque julguei não saber coisa alguma entre vós, senão a Jesus Cristo, e este crucificado. E eu estive entre vós em fraqueza, temor e grande tremor. Tanto a minha conversação como a minha pregação não consistiu em palavras persuasivas de humana sabedoria, mas em demonstração de espírito e de virtude, para que a vossa fé não se funde em sabedoria de homens, mas na virtude de Deus.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "E eu, quando fui ter convosco, irmãos, fui não com sublimidade de estilo ou de sabedoria a anunciar-vos o testemunho de Cristo. Porque julguei não saber coisa alguma entre vós, senão a Jesus Cristo, e este crucificado. E eu estive entre vós em fraqueza, temor e grande tremor. Tanto a minha conversação como a minha pregação não consistiu em palavras persuasivas de humana sabedoria, mas em demonstração de espírito e de virtude, para que a vossa fé não se funde em sabedoria de homens, mas na virtude de Deus."
+        }
+      ]
+    },
+    {
+      "paragraph": "E veio a Nazaré, onde se havia criado, e entrou na sinagoga, segundo o seu costume, em dia de sábado, e levantou-se para ler. E foi-lhe dado o livro do profeta Isaías. E, ao desenrolar o livro, achou o lugar onde estava escrito: “O Espírito do Senhor está sobre mim, pelo que me ungiu e me enviou a anunciar a boa-nova aos pobres, a sarar os contritos de coração, a anunciar aos cativos a remissão e aos cegos a vista, a pôr em liberdade os oprimidos, a proclamar o ano favorável do Senhor”. E, enrolando o livro, o devolveu ao ministro e assentou-se. E todos quantos havia na sinagoga tinham os olhos fixos nele. E começou ele a dizer-lhes: “Hoje se cumpriu esta Escritura nos vossos ouvidos”. E todos lhe davam testemunho e se admiravam das palavras de graça que saíam da sua boca, e diziam: “Não é este o filho de José?” Então lhes disse: “Sem dúvida me aplicareis este provérbio: ‘Médico, cura-te a ti mesmo; todas aquelas grandes coisas que ouvimos terem sido feitas em Cafarnaum, faze-as também aqui, na tua pátria’”. E prosseguiu: “Em verdade vos digo que nenhum profeta é bem aceito na sua pátria. Em verdade vos digo que muitas viúvas havia em Israel nos dias de Elias, quando foi fechado o Céu por três anos e seis meses, e houve grande fome por toda a terra; e a nenhuma delas foi enviado Elias, senão a uma mulher viúva de Sarepta de Sidônia. E muitos leprosos havia em Israel no tempo do profeta Eliseu, mas nenhum deles foi limpo senão Naamã, o sírio”. E todos os que estavam na sinagoga, ouvindo isto, se encheram de ira. E levantaram-se, lançaram-no fora da cidade e o conduziram até o cume do monte sobre o qual estava edificada a sua cidade, para o precipitarem. Mas ele, passando pelo meio deles, seguiu seu caminho.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "E veio a Nazaré, onde se havia criado, e entrou na sinagoga, segundo o seu costume, em dia de sábado, e levantou-se para ler. E foi-lhe dado o livro do profeta Isaías. E, ao desenrolar o livro, achou o lugar onde estava escrito: "
+        },
+        {
+          "type": "quote",
+          "value": "“O Espírito do Senhor está sobre mim, pelo que me ungiu e me enviou a anunciar a boa-nova aos pobres, a sarar os contritos de coração, a anunciar aos cativos a remissão e aos cegos a vista, a pôr em liberdade os oprimidos, a proclamar o ano favorável do Senhor”"
+        },
+        {
+          "type": "plain",
+          "value": ". E, enrolando o livro, o devolveu ao ministro e assentou-se. E todos quantos havia na sinagoga tinham os olhos fixos nele. E começou ele a dizer-lhes: "
+        },
+        {
+          "type": "quote",
+          "value": "“Hoje se cumpriu esta Escritura nos vossos ouvidos”"
+        },
+        {
+          "type": "plain",
+          "value": ". E todos lhe davam testemunho e se admiravam das palavras de graça que saíam da sua boca, e diziam: "
+        },
+        {
+          "type": "quote",
+          "value": "“Não é este o filho de José?”"
+        },
+        {
+          "type": "plain",
+          "value": " Então lhes disse: "
+        },
+        {
+          "type": "quote",
+          "value": "“Sem dúvida me aplicareis este provérbio: ‘Médico, cura-te a ti mesmo; todas aquelas grandes coisas que ouvimos terem sido feitas em Cafarnaum, faze-as também aqui, na tua pátria’”"
+        },
+        {
+          "type": "plain",
+          "value": ". E prosseguiu: "
+        },
+        {
+          "type": "quote",
+          "value": "“Em verdade vos digo que nenhum profeta é bem aceito na sua pátria. Em verdade vos digo que muitas viúvas havia em Israel nos dias de Elias, quando foi fechado o Céu por três anos e seis meses, e houve grande fome por toda a terra; e a nenhuma delas foi enviado Elias, senão a uma mulher viúva de Sarepta de Sidônia. E muitos leprosos havia em Israel no tempo do profeta Eliseu, mas nenhum deles foi limpo senão Naamã, o sírio”"
+        },
+        {
+          "type": "plain",
+          "value": ". E todos os que estavam na sinagoga, ouvindo isto, se encheram de ira. E levantaram-se, lançaram-no fora da cidade e o conduziram até o cume do monte sobre o qual estava edificada a sua cidade, para o precipitarem. Mas ele, passando pelo meio deles, seguiu seu caminho."
+        }
+      ]
+    },
+    {
+      "paragraph": "Porque o Espírito tudo penetra, ainda o que há de mais oculto na profundidade de Deus. Porque qual dos homens conhece as coisas que são do homem, senão o espírito do homem, que nele mesmo reside? Assim também as que são de Deus ninguém as conhece, senão o Espírito de Deus. Ora, nós não recebemos o espírito deste mundo, mas sim o Espírito que vem de Deus, para sabermos as coisas que por Deus nos foram dadas; o que também anunciamos, não com doutas palavras de humana sabedoria, mas com a doutrina do Espírito, acomodando o espiritual ao espiritual. Mas o homem animal não percebe aquelas coisas que são do Espírito de Deus, porque lhe parecem uma estultícia e não as pode entender, porque elas se ponderam espiritualmente. Mas o espiritual julga todas as coisas, e ele não é julgado de ninguém. Porquanto quem conheceu o conselho do Senhor, para que o possa instruir? Porém nós sabemos a mente de Cristo.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "Porque o Espírito tudo penetra, ainda o que há de mais oculto na profundidade de Deus. Porque qual dos homens conhece as coisas que são do homem, senão o espírito do homem, que nele mesmo reside? Assim também as que são de Deus ninguém as conhece, senão o Espírito de Deus. Ora, nós não recebemos o espírito deste mundo, mas sim o Espírito que vem de Deus, para sabermos as coisas que por Deus nos foram dadas; o que também anunciamos, não com doutas palavras de humana sabedoria, mas com a doutrina do Espírito, acomodando o espiritual ao espiritual. Mas o homem animal não percebe aquelas coisas que são do Espírito de Deus, porque lhe parecem uma estultícia e não as pode entender, porque elas se ponderam espiritualmente. Mas o espiritual julga todas as coisas, e ele não é julgado de ninguém. Porquanto quem conheceu o conselho do Senhor, para que o possa instruir? Porém nós sabemos a mente de Cristo."
+        }
+      ]
+    },
+    {
+      "paragraph": "E desceu a Cafarnaum, cidade da Galileia, e ali os ensinava nos sábados. E eles se espantavam da sua doutrina, porque a sua palavra era com autoridade. E estava na sinagoga um homem possesso de um espírito imundo, e exclamou em alta voz, dizendo: “Deixa-nos! Que temos nós contigo, Jesus Nazareno? Vieste para nos perder? Sei quem és: o Santo de Deus”. Mas Jesus o repreendeu, dizendo: “Cala-te e sai dele”. E o demônio, depois de o ter lançado por terra no meio de todos, saiu dele sem lhe fazer mal algum. E todos ficaram cheios de pavor e falavam uns com os outros, dizendo: “Que palavra é esta, que com poder e autoridade manda aos espíritos imundos, e eles saem?” E a fama dele corria por todos os lugares daquela região.",
+      "segments": [
+        {
+          "type": "plain",
+          "value": "E desceu a Cafarnaum, cidade da Galileia, e ali os ensinava nos sábados. E eles se espantavam da sua doutrina, porque a sua palavra era com autoridade. E estava na sinagoga um homem possesso de um espírito imundo, e exclamou em alta voz, dizendo: "
+        },
+        {
+          "type": "quote",
+          "value": "“Deixa-nos! Que temos nós contigo, Jesus Nazareno? Vieste para nos perder? Sei quem és: o Santo de Deus”"
+        },
+        {
+          "type": "plain",
+          "value": ". Mas Jesus o repreendeu, dizendo: "
+        },
+        {
+          "type": "quote",
+          "value": "“Cala-te e sai dele”"
+        },
+        {
+          "type": "plain",
+          "value": ". E o demônio, depois de o ter lançado por terra no meio de todos, saiu dele sem lhe fazer mal algum. E todos ficaram cheios de pavor e falavam uns com os outros, dizendo: "
+        },
+        {
+          "type": "quote",
+          "value": "“Que palavra é esta, que com poder e autoridade manda aos espíritos imundos, e eles saem?”"
+        },
+        {
+          "type": "plain",
+          "value": " E a fama dele corria por todos os lugares daquela região."
+        }
+      ]
+    }
+  ]
+}

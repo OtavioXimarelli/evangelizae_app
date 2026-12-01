@@ -1,0 +1,38 @@
+{
+  "empty": {
+    "consecutiveDays": 0,
+    "totalRosariesPrayed": 0,
+    "lastCompletionDate": null,
+    "completedToday": false
+  },
+  "sameDayTwice": {
+    "consecutiveDays": 1,
+    "totalRosariesPrayed": 2,
+    "lastCompletionDate": "2026-08-20",
+    "completedToday": true
+  },
+  "threeDayRun": {
+    "consecutiveDays": 3,
+    "totalRosariesPrayed": 3,
+    "lastCompletionDate": "2026-08-20",
+    "completedToday": true
+  },
+  "yesterday": {
+    "consecutiveDays": 1,
+    "totalRosariesPrayed": 1,
+    "lastCompletionDate": "2026-08-19",
+    "completedToday": false
+  },
+  "olderGap": {
+    "consecutiveDays": 0,
+    "totalRosariesPrayed": 1,
+    "lastCompletionDate": "2026-08-18",
+    "completedToday": false
+  },
+  "multipleTodayPlusYesterday": {
+    "consecutiveDays": 2,
+    "totalRosariesPrayed": 4,
+    "lastCompletionDate": "2026-08-20",
+    "completedToday": true
+  }
+}
