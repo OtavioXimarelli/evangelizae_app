@@ -124,9 +124,14 @@ void main() {
   // widget tests enter through the widget, so they must do the same.
   setUpAll(initTimeZoneDatabase);
 
-  testWidgets('fresh install shows optional onboarding and enters sanctuary', (tester) async {
+  testWidgets('fresh install shows public welcome, optional onboarding, and enters sanctuary',
+      (tester) async {
     final store = MemoryStore();
     await tester.pumpWidget(appOver(store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Um lugar simples para voltar a Deus todos os dias.'), findsOneWidget);
+    await tester.tap(find.text('Preparar meu espaço'));
     await tester.pumpAndSettle();
 
     expect(find.text('Quem vai rezar aqui?'), findsOneWidget);
