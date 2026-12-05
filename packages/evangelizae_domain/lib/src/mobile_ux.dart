@@ -1,0 +1,69 @@
+/// Mobile-specific UX preferences and pure behavioral rules (MOBILE_PORT_GUIDE
+/// §6.5, §7.5, §7.6). Kept separate from [Preferences] so the web-shared
+/// `evangelizae-preferences` v4 payload never drifts silently, while still
+/// living under an `evangelizae-*` key so export and total deletion cover it.
+library;
+
+import 'rosary_engine.dart';
+
+class MobileUxPreferences {
+  const MobileUxPreferences({
+    required this.hapticsEnabled,
+    required this.osReminderEnabled,
+    required this.focusPromptDismissed,
+  });
+
+  /// Feather-light tick on mystery/completion boundaries. Off by default (§6.5).
+  final bool hapticsEnabled;
+
+  /// Single daily OS-level local reminder at `preferences.reminderTime`.
+  /// Opt-in only, plain text, no badges (§7.6).
+  final bool osReminderEnabled;
+
+  /// Whether the user dismissed the gentle Focus/DND invitation inside prayer.
+  final bool focusPromptDismissed;
+
+  static const initial = MobileUxPreferences(
+    hapticsEnabled: false,
+    osReminderEnabled: false,
+    focusPromptDismissed: false,
+  );
+
+  MobileUxPreferences copyWith({
+    bool? hapticsEnabled,
+    bool? osReminderEnabled,
+    bool? focusPromptDismissed,
+  }) {
+    return MobileUxPreferences(
+      hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
+      osReminderEnabled: osReminderEnabled ?? this.osReminderEnabled,
+      focusPromptDismissed: focusPromptDismissed ?? this.focusPromptDismissed,
+    );
+  }
+}
+
+/// Decides whether advancing *onto* [nextStep] may emit a feather-light
+/// haptic tick when haptics are enabled (`MOBILE_PORT_GUIDE.md` §6.5):
+///
+/// > "at most a feather-light tick on step completion — never on every
+/// > bead, never as feedback noise."
+///
+/// Returns `true` only on major structural transitions (entering a mystery
+/// or group contemplation, or reaching the closing prayer), and **never**
+/// on individual Hail Mary or small-bead repetitions.
+bool shouldTriggerStepHaptic(RosaryStep nextStep) {
+  switch (nextStep.type) {
+    case PrayerStepType.mysteryIntro:
+    case PrayerStepType.salveRegina:
+      return true;
+    case PrayerStepType.signOfCross:
+    case PrayerStepType.creed:
+    case PrayerStepType.ourFatherPope:
+    case PrayerStepType.threeHailMarys:
+    case PrayerStepType.gloryBeFatima:
+    case PrayerStepType.decadeOurFather:
+    case PrayerStepType.decadeHailMary:
+    case PrayerStepType.decadeGloryFatima:
+      return false;
+  }
+}

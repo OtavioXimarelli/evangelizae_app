@@ -15,9 +15,14 @@
 ///   is a browser concern (two tabs racing on one store); a mobile app
 ///   has a single writer, so it is not ported. Single-field updates
 ///    otherwise behave identically.
+/// - Mobile-only UX toggles (`hapticsEnabled`, `osReminderEnabled`,
+///   `focusPromptDismissed`) live under their own `evangelizae-mobile-ux`
+///   v1 envelope so the web's `evangelizae-preferences` v4 schema stays
+///   100% untouched while export and deletion (`evangelizae-*`) include it.
 library;
 
 import 'liturgical_date.dart';
+import 'mobile_ux.dart';
 import 'preferences.dart';
 import 'prayer_state.dart';
 import 'rosary_engine.dart';
@@ -37,6 +42,11 @@ class StorageKeys {
 
   /// Per-date validated liturgy cache: raw `DailyLiturgy` JSON.
   static const String liturgyCachePrefix = 'evangelizae-liturgy-v3-';
+
+  /// Mobile-only UX settings (`MobileUxPreferences`), envelope
+  /// `{state: {...}, version: 1}`.
+  static const String mobileUx = 'evangelizae-mobile-ux';
+  static const int mobileUxVersion = 1;
 }
 
 class PersistEnvelope {
@@ -300,5 +310,22 @@ Preferences preferencesFromEnvelope(Object? raw) {
     reminderDismissedDate: migrated['reminderDismissedDate'] as String?,
     betaNoticeDismissed: _jsBoolean(migrated['betaNoticeDismissed']),
     rosaryGuideSeen: _jsBoolean(migrated['rosaryGuideSeen']),
+  );
+}
+
+Map<String, Object?> mobileUxToJson(MobileUxPreferences ux) => <String, Object?>{
+      'hapticsEnabled': ux.hapticsEnabled,
+      'osReminderEnabled': ux.osReminderEnabled,
+      'focusPromptDismissed': ux.focusPromptDismissed,
+    };
+
+MobileUxPreferences mobileUxFromEnvelope(Object? raw) {
+  final envelope = PersistEnvelope.fromJson(raw);
+  if (envelope == null) return MobileUxPreferences.initial;
+  final state = envelope.state;
+  return MobileUxPreferences(
+    hapticsEnabled: _jsBoolean(state['hapticsEnabled']),
+    osReminderEnabled: _jsBoolean(state['osReminderEnabled']),
+    focusPromptDismissed: _jsBoolean(state['focusPromptDismissed']),
   );
 }

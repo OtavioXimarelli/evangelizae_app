@@ -15,6 +15,7 @@ export 'src/liturgical_date.dart';
 export 'src/liturgy_client.dart';
 export 'src/liturgy_dtos.dart';
 export 'src/liturgy_format.dart';
+export 'src/mobile_ux.dart';
 export 'src/persistence_service.dart';
 export 'src/preferences.dart';
 export 'src/prayer_state.dart';

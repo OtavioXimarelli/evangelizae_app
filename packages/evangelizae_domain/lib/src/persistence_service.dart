@@ -19,6 +19,7 @@ library;
 import 'dart:convert';
 
 import 'liturgy_client.dart';
+import 'mobile_ux.dart';
 import 'preferences.dart';
 import 'prayer_state.dart';
 import 'storage_contract.dart';
@@ -101,6 +102,21 @@ class PersistenceService {
         StorageKeys.preferences,
         preferencesToJson(preferences),
         StorageKeys.preferencesVersion,
+      );
+
+  // -- Mobile UX -----------------------------------------------------------
+
+  MobileUxPreferences loadMobileUx() {
+    final raw = _readJson(StorageKeys.mobileUx);
+    final ux = mobileUxFromEnvelope(raw);
+    if (_needsWriteBack(raw, StorageKeys.mobileUxVersion)) saveMobileUx(ux);
+    return ux;
+  }
+
+  void saveMobileUx(MobileUxPreferences ux) => _writeEnvelope(
+        StorageKeys.mobileUx,
+        mobileUxToJson(ux),
+        StorageKeys.mobileUxVersion,
       );
 
   // -- Data ownership ------------------------------------------------------
