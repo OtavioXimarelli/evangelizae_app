@@ -142,4 +142,67 @@ void main() {
       expect(devotionTypeNames[DevotionType.rosario], 'rosario');
     });
   });
+
+  group('envelope codecs round-trip the contract', () {
+    test('a prayer session survives encode → envelope → decode unchanged', () {
+      var state = initRosary(initialPrayerState(now),
+          devotion: DevotionType.saoJose, mysteryType: null, now: now);
+      for (var i = 0; i < 25; i++) {
+        state = advanceStep(state, 73, now: now);
+      }
+      state = addIntention(state, 'pela família');
+      state = completeRosary(state, now: now);
+
+      final envelope = PersistEnvelope(
+        state: prayerSessionToJson(state),
+        version: StorageKeys.prayerSessionVersion,
+      );
+      final decoded = prayerSessionFromEnvelope(
+        jsonDecode(jsonEncode(envelope.toJson())), now);
+
+      expect(decoded.activeDevotion, DevotionType.saoJose);
+      expect(decoded.activeMysteryType, state.activeMysteryType);
+      expect(decoded.currentStepIndex, 25);
+      expect(decoded.furthestStepIndex, 25);
+      expect(decoded.sessionStartedAt, state.sessionStartedAt);
+      expect(decoded.isCompleted, isTrue);
+      expect(decoded.intentions, ['pela família']);
+      expect(decoded.completions, hasLength(1));
+      expect(decoded.completions.single.devotion, DevotionType.saoJose);
+      expect(decoded.completions.single.mysteryType, isNull);
+      expect(decoded.completions.single.intentions, ['pela família']);
+    });
+
+    test('a fresh envelope decodes an unknown persisted shape to defaults', () {
+      final decoded = prayerSessionFromEnvelope('not-an-envelope', now);
+      expect(decoded.activeDevotion, DevotionType.rosario);
+      expect(decoded.currentStepIndex, 0);
+      expect(decoded.completions, isEmpty);
+    });
+
+    test('preferences round-trip and default on garbage', () {
+      final preferences = Preferences.initial.copyWith(
+        firstName: 'Ana',
+        theme: ThemePreference.dark,
+        readerScale: ReaderScale.xl,
+        prayerWindow: PrayerWindow.evening,
+        onboardedAt: '2026-08-20T21:00:00.000Z',
+      );
+      final envelope = PersistEnvelope(
+        state: preferencesToJson(preferences),
+        version: StorageKeys.preferencesVersion,
+      );
+      final decoded = preferencesFromEnvelope(jsonDecode(jsonEncode(envelope.toJson())));
+
+      expect(decoded.firstName, 'Ana');
+      expect(decoded.theme, ThemePreference.dark);
+      expect(decoded.readerScale, ReaderScale.xl);
+      expect(decoded.prayerWindow, PrayerWindow.evening);
+      expect(decoded.onboardedAt, '2026-08-20T21:00:00.000Z');
+      expect(decoded.reminderEnabled, isFalse);
+
+      expect(preferencesFromEnvelope(null).firstName, '');
+      expect(preferencesFromEnvelope(42).theme, ThemePreference.system);
+    });
+  });
 }

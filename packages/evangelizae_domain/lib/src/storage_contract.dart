@@ -18,6 +18,7 @@
 library;
 
 import 'liturgical_date.dart';
+import 'preferences.dart';
 import 'prayer_state.dart';
 import 'rosary_engine.dart';
 
@@ -156,5 +157,148 @@ PrayerCompletion prayerCompletionFromJson(Map<String, Object?> value) {
         ? List<String>.from(value['intentions'] as List)
         : null,
     reflection: value['reflection'] as String?,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Envelope codecs — typed state in and out of the persisted contract shape.
+// These are the single source of truth for how a session or a preferences
+// record is written to (and read back from) the store, so the app and any
+// future desktop target share them unchanged.
+// ---------------------------------------------------------------------------
+
+Map<String, Object?> prayerCompletionToJson(PrayerCompletion completion) => <String, Object?>{
+      'id': completion.id,
+      'localDate': completion.localDate,
+      'completedAt': completion.completedAt,
+      'timeZone': completion.timeZone,
+      'devotion': devotionTypeNames[completion.devotion],
+      if (completion.mysteryType != null) 'mysteryType': mysteryTypeNames[completion.mysteryType!],
+      if (completion.intentions != null) 'intentions': [...completion.intentions!],
+      if (completion.reflection != null) 'reflection': completion.reflection,
+    };
+
+/// Encodes a prayer session into the persisted `state` payload of the
+/// `evangelizae-prayer-session` envelope. Field names and shapes match the
+/// web's zustand-persisted state exactly.
+Map<String, Object?> prayerSessionToJson(PrayerSessionState state) => <String, Object?>{
+      'activeDevotion': devotionTypeNames[state.activeDevotion],
+      'activeMysteryType': mysteryTypeNames[state.activeMysteryType],
+      'currentStepIndex': state.currentStepIndex,
+      'furthestStepIndex': state.furthestStepIndex,
+      'sessionStartedAt': state.sessionStartedAt,
+      'isCompleted': state.isCompleted,
+      'intentions': [...state.intentions],
+      'reflection': state.reflection,
+      'completions': [for (final completion in state.completions) prayerCompletionToJson(completion)],
+    };
+
+/// Decodes the raw persisted envelope (or any legacy version of it) into a
+/// typed session state. Applies the contract migrations first; a missing or
+/// unparseable envelope yields a fresh session for [now] — the store never
+/// fails to open.
+PrayerSessionState prayerSessionFromEnvelope(Object? raw, DateTime now) {
+  final envelope = PersistEnvelope.fromJson(raw);
+  if (envelope == null) return initialPrayerState(now);
+  final migrated =
+      migratePrayerSession(envelope.state, envelope.version ?? 0, now);
+  final completions = migrated['completions'];
+  final mystery = migrated['activeMysteryType'];
+  return PrayerSessionState(
+    activeDevotion: devotionTypeNames.entries
+        .firstWhere(
+          (entry) => entry.value == migrated['activeDevotion'],
+          orElse: () => const MapEntry(DevotionType.rosario, 'rosario'),
+        )
+        .key,
+    activeMysteryType: mysteryTypeNames.entries
+        .firstWhere(
+          (entry) => entry.value == mystery,
+          orElse: () => const MapEntry(MysteryType.gloriosos, 'gloriosos'),
+        )
+        .key,
+    currentStepIndex: migrated['currentStepIndex'] is int ? migrated['currentStepIndex'] as int : 0,
+    furthestStepIndex:
+        migrated['furthestStepIndex'] is int ? migrated['furthestStepIndex'] as int : 0,
+    sessionStartedAt: migrated['sessionStartedAt'] as String?,
+    isCompleted: migrated['isCompleted'] == true,
+    intentions: migrated['intentions'] is List
+        ? List<String>.from(migrated['intentions'] as List)
+        : const <String>[],
+    reflection: migrated['reflection'] is String ? migrated['reflection'] as String : '',
+    completions: completions is List
+        ? [
+            for (final record in completions)
+              if (record is Map) prayerCompletionFromJson(Map<String, Object?>.from(record)),
+          ]
+        : const <PrayerCompletion>[],
+  );
+}
+
+const themePreferenceNames = {
+  ThemePreference.system: 'system',
+  ThemePreference.light: 'light',
+  ThemePreference.dark: 'dark',
+};
+
+const prayerWindowNames = {
+  PrayerWindow.morning: 'morning',
+  PrayerWindow.afternoon: 'afternoon',
+  PrayerWindow.evening: 'evening',
+};
+
+const readerScaleNames = {
+  ReaderScale.normal: 'normal',
+  ReaderScale.large: 'large',
+  ReaderScale.xl: 'xl',
+};
+
+/// Encodes preferences into the persisted `state` payload of the
+/// `evangelizae-preferences` envelope. Key names match the web exactly.
+Map<String, Object?> preferencesToJson(Preferences preferences) => <String, Object?>{
+      'firstName': preferences.firstName,
+      'prayerWindow': prayerWindowNames[preferences.prayerWindow],
+      'reminderTime': preferences.reminderTime,
+      'reminderEnabled': preferences.reminderEnabled,
+      'theme': themePreferenceNames[preferences.theme],
+      'readerScale': readerScaleNames[preferences.readerScale],
+      'onboardedAt': preferences.onboardedAt,
+      'reminderDismissedDate': preferences.reminderDismissedDate,
+      'betaNoticeDismissed': preferences.betaNoticeDismissed,
+      'rosaryGuideSeen': preferences.rosaryGuideSeen,
+    };
+
+/// Decodes the raw persisted envelope (any legacy version) into typed
+/// preferences. A missing or unparseable envelope yields the defaults.
+Preferences preferencesFromEnvelope(Object? raw) {
+  final envelope = PersistEnvelope.fromJson(raw);
+  if (envelope == null) return Preferences.initial;
+  final migrated = migratePreferences(envelope.state, envelope.version ?? 0);
+  return Preferences(
+    firstName: migrated['firstName'] is String ? migrated['firstName'] as String : '',
+    prayerWindow: prayerWindowNames.entries
+        .firstWhere(
+          (entry) => entry.value == migrated['prayerWindow'],
+          orElse: () => const MapEntry(PrayerWindow.morning, 'morning'),
+        )
+        .key,
+    reminderTime: migrated['reminderTime'] is String ? migrated['reminderTime'] as String : '07:00',
+    reminderEnabled: _jsBoolean(migrated['reminderEnabled']),
+    theme: themePreferenceNames.entries
+        .firstWhere(
+          (entry) => entry.value == migrated['theme'],
+          orElse: () => const MapEntry(ThemePreference.system, 'system'),
+        )
+        .key,
+    readerScale: readerScaleNames.entries
+        .firstWhere(
+          (entry) => entry.value == migrated['readerScale'],
+          orElse: () => const MapEntry(ReaderScale.large, 'large'),
+        )
+        .key,
+    onboardedAt: migrated['onboardedAt'] as String?,
+    reminderDismissedDate: migrated['reminderDismissedDate'] as String?,
+    betaNoticeDismissed: _jsBoolean(migrated['betaNoticeDismissed']),
+    rosaryGuideSeen: _jsBoolean(migrated['rosaryGuideSeen']),
   );
 }
