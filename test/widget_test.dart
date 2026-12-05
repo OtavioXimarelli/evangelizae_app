@@ -286,8 +286,11 @@ void main() {
     await tester.tap(find.byTooltip('Fechar'));
     await tester.pumpAndSettle();
 
-    // Advance across Our Father (step 9) and 10 Hail Marys (steps 10..19) + Glory (step 20): 0 ticks!
-    for (var i = 0; i < 12; i++) {
+    // Advance across Mystery Intro ("Iniciar a década"), Our Father (step 9),
+    // and 10 Hail Marys (steps 10..19) onto Glory (step 20): 0 ticks!
+    await tester.tap(find.text('Iniciar a década'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 11; i++) {
       await tester.tap(find.text('Próxima oração'));
       await tester.pumpAndSettle();
     }
