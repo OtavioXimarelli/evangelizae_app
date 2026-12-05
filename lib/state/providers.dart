@@ -1,6 +1,8 @@
 import 'package:evangelizae_domain/evangelizae_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../platform/mobile_ux_platform.dart';
+
 /// The single clock every stateful action reads — overridable in tests so
 /// the liturgical day and timestamps are deterministic.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -13,6 +15,12 @@ final storeProvider = Provider<EnumerableStore>(
 
 final persistenceProvider = Provider<PersistenceService>(
   (ref) => PersistenceService(store: ref.watch(storeProvider), now: ref.watch(clockProvider)),
+);
+
+/// Platform channel facade for Focus/DND, daily OS notifications, sacred
+/// prayer chrome, and feather-light haptics. Overridable in tests.
+final mobileUxPlatformProvider = Provider<MobileUxPlatform>(
+  (ref) => const MethodChannelMobileUxPlatform(),
 );
 
 /// Base URL of the `evangelizae-v1` API. Defaults to production; override
@@ -84,6 +92,80 @@ class PreferencesNotifier extends Notifier<Preferences> {
   void markRosaryGuideSeen() => change(dismissRosaryGuide);
 }
 
+/// Mobile-specific UX settings (`evangelizae-mobile-ux` v1): haptics (off by
+/// default), opt-in OS daily reminder, and Focus/DND invitation dismissal.
+final mobileUxProvider = NotifierProvider<MobileUxNotifier, MobileUxPreferences>(MobileUxNotifier.new);
+
+class MobileUxNotifier extends Notifier<MobileUxPreferences> {
+  @override
+  MobileUxPreferences build() => ref.watch(persistenceProvider).loadMobileUx();
+
+  void _save(MobileUxPreferences next) {
+    state = next;
+    ref.read(persistenceProvider).saveMobileUx(next);
+  }
+
+  void setHapticsEnabled(bool enabled) => _save(state.copyWith(hapticsEnabled: enabled));
+
+  void dismissFocusPrompt() => _save(state.copyWith(focusPromptDismissed: true));
+
+  /// Enables or disables the single daily OS notification reminder.
+  /// Requests runtime permission when turning on; cancels immediately when
+  /// turning off. Returns whether the reminder ended up enabled.
+  Future<bool> toggleOsReminder({
+    required bool enabled,
+    required String reminderTime,
+    required String title,
+    required String body,
+  }) async {
+    final platform = ref.read(mobileUxPlatformProvider);
+    if (!enabled) {
+      await platform.cancelDailyReminder();
+      _save(state.copyWith(osReminderEnabled: false));
+      return false;
+    }
+
+    final granted = await platform.requestNotificationPermission();
+    if (!granted) {
+      _save(state.copyWith(osReminderEnabled: false));
+      return false;
+    }
+
+    final (hour, minute) = _parseTime(reminderTime);
+    await platform.scheduleDailyReminder(
+      hour: hour,
+      minute: minute,
+      title: title,
+      body: body,
+    );
+    _save(state.copyWith(osReminderEnabled: true));
+    return true;
+  }
+
+  /// Reschedules the OS reminder when the user changes `reminderTime`.
+  Future<void> rescheduleIfEnabled({
+    required String reminderTime,
+    required String title,
+    required String body,
+  }) async {
+    if (!state.osReminderEnabled) return;
+    final (hour, minute) = _parseTime(reminderTime);
+    await ref.read(mobileUxPlatformProvider).scheduleDailyReminder(
+          hour: hour,
+          minute: minute,
+          title: title,
+          body: body,
+        );
+  }
+
+  (int, int) _parseTime(String reminderTime) {
+    final parts = reminderTime.split(':');
+    final hour = int.tryParse(parts[0]) ?? 7;
+    final minute = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    return (hour.clamp(0, 23), minute.clamp(0, 59));
+  }
+}
+
 /// The prayer session (active devotion, step, intentions, history).
 /// Persisted after every transition, so a killed app resumes exactly
 /// where the person stopped (MOBILE_PORT_GUIDE.md §4).
@@ -132,11 +214,13 @@ class DataOwnership {
 
   String exportJson() => _ref.read(persistenceProvider).exportJson();
 
-  /// Removes every `evangelizae-*` key and rehydrates the in-memory state
-  /// from the now-empty store, so no stale data survives on screen.
-  void deleteAll() {
+  /// Removes every `evangelizae-*` key, cancels any scheduled OS reminder,
+  /// and rehydrates the in-memory state from the now-empty store.
+  Future<void> deleteAll() async {
+    await _ref.read(mobileUxPlatformProvider).cancelDailyReminder();
     _ref.read(persistenceProvider).deleteAll();
     _ref.invalidate(preferencesProvider);
+    _ref.invalidate(mobileUxProvider);
     _ref.invalidate(prayerSessionProvider);
     _ref.invalidate(dailyLiturgyProvider);
   }

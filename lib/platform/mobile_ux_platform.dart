@@ -1,0 +1,121 @@
+import 'package:flutter/services.dart';
+
+/// Platform boundary for Phase 4 mobile UX capabilities:
+/// - sacred prayer chrome & keep-screen-on (§7.4)
+/// - opt-in Focus / Do Not Disturb check & system shortcut (§7.5)
+/// - single opt-in daily local notification, plain text, no badges (§7.6)
+/// - feather-light haptic tick, off by default (§6.5)
+abstract class MobileUxPlatform {
+  Future<void> setPrayerChrome({required bool immersive});
+  Future<bool> canOpenDndSettings();
+  Future<bool> isDndActive();
+  Future<void> openDndSettings();
+  Future<bool> requestNotificationPermission();
+  Future<void> scheduleDailyReminder({
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+  });
+  Future<void> cancelDailyReminder();
+  Future<void> featherTick();
+}
+
+class MethodChannelMobileUxPlatform implements MobileUxPlatform {
+  const MethodChannelMobileUxPlatform();
+
+  static const _channel = MethodChannel('com.evangelizae.app/mobile_ux');
+
+  @override
+  Future<void> setPrayerChrome({required bool immersive}) async {
+    try {
+      await SystemChrome.setEnabledSystemUIMode(
+        immersive ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
+      );
+      await _channel.invokeMethod<void>('setKeepScreenOn', {'enabled': immersive});
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      return;
+    }
+  }
+
+  @override
+  Future<bool> canOpenDndSettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('canOpenDndSettings') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> isDndActive() async {
+    try {
+      return await _channel.invokeMethod<bool>('isDndActive') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> openDndSettings() async {
+    try {
+      await _channel.invokeMethod<void>('openDndSettings');
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      return;
+    }
+  }
+
+  @override
+  Future<bool> requestNotificationPermission() async {
+    try {
+      return await _channel.invokeMethod<bool>('requestNotificationPermission') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> scheduleDailyReminder({
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+  }) async {
+    try {
+      await _channel.invokeMethod<void>('scheduleDailyReminder', {
+        'hour': hour,
+        'minute': minute,
+        'title': title,
+        'body': body,
+      });
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      return;
+    }
+  }
+
+  @override
+  Future<void> cancelDailyReminder() async {
+    try {
+      await _channel.invokeMethod<void>('cancelDailyReminder');
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      return;
+    }
+  }
+
+  @override
+  Future<void> featherTick() => HapticFeedback.selectionClick();
+}

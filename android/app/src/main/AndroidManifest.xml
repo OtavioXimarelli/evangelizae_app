@@ -2,6 +2,9 @@
     <!-- Daily liturgy from the evangelizae-v1 API (api.evangelizae.com).
          Normal install-time permission; no runtime prompt. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Single opt-in daily prayer reminder (MOBILE_PORT_GUIDE.md §7.6 & §9).
+         Never requested at launch; prompted only when the user enables the OS reminder. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="evangelizae_app"
         android:name="${applicationName}"
@@ -28,6 +31,9 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
