@@ -46,11 +46,12 @@ flutter test                                  # app
       fonts (Source Serif 4 / Source Sans 3), identity icon.
 - [x] Phase 1 — domain port + parity harness (92 tests, byte-level
       equality with the TypeScript engine).
-- [ ] Phase 2 — persistence: Isar-backed store behind the contract,
-      Riverpod wiring, migrations tested.
-- [ ] Phase 3 — core features: onboarding, sanctuary, guided Rosary
-      (start/resume/complete), liturgy, history, settings, export,
-      deletion.
+- [x] Phase 2 — persistence: Isar-backed store behind the contract,
+      Riverpod wiring, migrations tested (`PersistenceService` in the
+      domain package; `lib/state/providers.dart`; `lib/storage/`).
+- [x] Phase 3 — core features: onboarding, sanctuary, guided Rosary
+      (start/resume/complete + São José & Lágrimas devotions), liturgy,
+      history, settings, export, deletion.
 - [ ] Phase 4 — mobile UX: focus/DND opt-in, back-guard on prayer,
       opt-in reminder, haptics off by default.
 - [ ] Phase 5 — release gates: a11y, real-device offline, pastoral
