@@ -51,7 +51,7 @@ class MainActivity : FlutterActivity() {
                 }
 
                 "openDndSettings" -> {
-                    val zenIntent = Intent(Settings.ACTION_ZEN_MODE_SETTINGS).apply {
+                    val zenIntent = Intent("android.settings.ZEN_MODE_SETTINGS").apply {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
                     try {
