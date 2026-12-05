@@ -4,6 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/chapel_tokens.dart';
 
+export 'chapel_button.dart';
+export 'chapel_option_group.dart';
+export 'paper_grain.dart';
+export 'sacred_ornament.dart';
+
 /// Reading scale multiplier for prayer and liturgy prose (§6.2 / §8).
 double readerScaleFactor(ReaderScale scale) => switch (scale) {
       ReaderScale.normal => 1.0,
@@ -63,23 +68,29 @@ class ChapelEyebrow extends StatelessWidget {
   }
 }
 
-/// Raised paper surface with hairline rule — the quiet card primitive (§6.3).
+/// Raised paper surface with hairline rule and optional soft ambient shadow
+/// (`0 12px 32px`, `MOBILE_PORT_GUIDE.md` §6.3).
 class ChapelPanel extends StatelessWidget {
   const ChapelPanel({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(20),
     this.highlighted = false,
+    this.elevated = false,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final bool highlighted;
+  final bool elevated;
 
   @override
   Widget build(BuildContext context) {
     final tokens = ChapelTokens.of(context);
-    return Material(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final showAmbientShadow = elevated || highlighted;
+
+    final surface = Material(
       color: tokens.paperRaised,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
@@ -93,6 +104,22 @@ class ChapelPanel extends StatelessWidget {
         padding: padding,
         child: child,
       ),
+    );
+
+    if (!showAmbientShadow) return surface;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(21.6),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.075),
+            offset: const Offset(0, 12),
+            blurRadius: 32,
+          ),
+        ],
+      ),
+      child: surface,
     );
   }
 }

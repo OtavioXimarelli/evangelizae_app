@@ -86,6 +86,10 @@ flutter:
   # src/messages/pt.json — the canonical copy source. Never retranslate.
   generate: true
 
+  assets:
+    - assets/brand/evangelizae-icon-v5.svg
+    - assets/brand/paper_grain.png
+
   fonts:
     # "modern chapel" typography (SIL OFL). Variable fonts: the engine
     # applies FontWeight through the wght axis. Never fall back to a
