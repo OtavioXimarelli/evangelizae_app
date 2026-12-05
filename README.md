@@ -52,8 +52,9 @@ flutter test                                  # app
 - [x] Phase 3 — core features: onboarding, sanctuary, guided Rosary
       (start/resume/complete + São José & Lágrimas devotions), liturgy,
       history, settings, export, deletion.
-- [ ] Phase 4 — mobile UX: focus/DND opt-in, back-guard on prayer,
-      opt-in reminder, haptics off by default.
+- [x] Phase 4 — mobile UX: focus/DND opt-in, sacred prayer chrome +
+      back-guard, opt-in daily OS reminder (plain text, no badges),
+      feather-light haptics off by default.
 - [ ] Phase 5 — release gates: a11y, real-device offline, pastoral
       review, store assets.
 
