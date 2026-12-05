@@ -11,8 +11,8 @@ import '../shared/chapel_page_scaffold.dart';
 import 'info_pages.dart';
 
 /// Settings tab: reading comfort, theme, prayer window, optional name,
-/// internal reminder, JSON export, complete local-data deletion, and
-/// mission/privacy pages.
+/// internal & OS daily reminder, feather-light haptics (off by default),
+/// JSON export, complete local-data deletion, and mission/privacy pages.
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
 
@@ -38,6 +38,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Future<void> _pickReminderTime(String current) async {
+    final l10n = AppLocalizations.of(context);
     final parts = current.split(':');
     final initial = TimeOfDay(
       hour: int.tryParse(parts[0]) ?? 7,
@@ -47,7 +48,28 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     if (picked == null) return;
     final hh = picked.hour.toString().padLeft(2, '0');
     final mm = picked.minute.toString().padLeft(2, '0');
-    ref.read(preferencesProvider.notifier).setReminderTime('$hh:$mm');
+    final formatted = '$hh:$mm';
+    ref.read(preferencesProvider.notifier).setReminderTime(formatted);
+    await ref.read(mobileUxProvider.notifier).rescheduleIfEnabled(
+          reminderTime: formatted,
+          title: l10n.sanctuaryReminderTitle,
+          body: l10n.sanctuaryReminderBody,
+        );
+  }
+
+  Future<void> _toggleOsReminder(bool enabled, String reminderTime) async {
+    final l10n = AppLocalizations.of(context);
+    final success = await ref.read(mobileUxProvider.notifier).toggleOsReminder(
+          enabled: enabled,
+          reminderTime: reminderTime,
+          title: l10n.sanctuaryReminderTitle,
+          body: l10n.sanctuaryReminderBody,
+        );
+    if (enabled && !success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.mobileOsReminderDenied)),
+      );
+    }
   }
 
   Future<void> _exportJson() async {
@@ -118,8 +140,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    ref.read(dataOwnershipProvider).deleteAll();
+    await ref.read(dataOwnershipProvider).deleteAll();
     _nameController.clear();
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.settingsClearDone)),
     );
@@ -131,6 +154,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final tokens = ChapelTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
     final preferences = ref.watch(preferencesProvider);
+    final mobileUx = ref.watch(mobileUxProvider);
     final notifier = ref.read(preferencesProvider.notifier);
 
     return ChapelPageScaffold(
@@ -192,7 +216,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   value: preferences.reminderEnabled,
                   onChanged: notifier.setReminderEnabled,
                 ),
-                if (preferences.reminderEnabled)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.mobileOsReminderEnabled, style: textTheme.titleMedium),
+                  subtitle: Text(l10n.mobileOsReminderHint, style: textTheme.bodySmall),
+                  value: mobileUx.osReminderEnabled,
+                  onChanged: (value) => _toggleOsReminder(value, preferences.reminderTime),
+                ),
+                if (preferences.reminderEnabled || mobileUx.osReminderEnabled)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l10n.settingsTimeLabel, style: textTheme.bodyMedium),
@@ -224,6 +255,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   ],
                   selected: {preferences.theme},
                   onSelectionChanged: (selection) => notifier.setTheme(selection.first),
+                ),
+                const Divider(height: 28),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.mobileHapticsLabel, style: textTheme.titleMedium),
+                  subtitle: Text(l10n.mobileHapticsHint, style: textTheme.bodySmall),
+                  value: mobileUx.hapticsEnabled,
+                  onChanged: (value) => ref.read(mobileUxProvider.notifier).setHapticsEnabled(value),
                 ),
               ],
             ),

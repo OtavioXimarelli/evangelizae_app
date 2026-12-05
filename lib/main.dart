@@ -10,6 +10,8 @@ import 'features/rosary/rosary_page.dart';
 import 'features/sanctuary/sanctuary_page.dart';
 import 'features/settings/settings_page.dart';
 import 'l10n/app_localizations.dart';
+import 'l10n/app_localizations_pt.dart';
+import 'platform/mobile_ux_platform.dart';
 import 'state/providers.dart';
 import 'storage/isar_store.dart';
 import 'storage/store_entry.dart';
@@ -30,10 +32,26 @@ Future<void> main() async {
     directory: directory.path,
     name: 'evangelizae',
   );
+  final store = IsarStore(isar);
+  final persistence = PersistenceService(store: store);
+  final ux = persistence.loadMobileUx();
+  if (ux.osReminderEnabled) {
+    final prefs = persistence.loadPreferences();
+    final parts = prefs.reminderTime.split(':');
+    final l10n = AppLocalizationsPt();
+    const MethodChannelMobileUxPlatform()
+        .scheduleDailyReminder(
+          hour: (int.tryParse(parts[0]) ?? 7).clamp(0, 23),
+          minute: (parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0).clamp(0, 59),
+          title: l10n.sanctuaryReminderTitle,
+          body: l10n.sanctuaryReminderBody,
+        )
+        .ignore();
+  }
 
   runApp(
     ProviderScope(
-      overrides: [storeProvider.overrideWithValue(IsarStore(isar))],
+      overrides: [storeProvider.overrideWithValue(store)],
       child: const EvangelizaeApp(),
     ),
   );

@@ -515,5 +515,15 @@
   "offlineTitle": "O silêncio continua disponível.",
   "offlineBody": "Se você já abriu o Rosário neste dispositivo, pode continuar a oração normalmente. A liturgia depende de uma conexão ou de uma cópia do mesmo dia já carregada neste dispositivo.",
   "offlineRosaryAction": "Abrir o Rosário",
-  "offlineSanctuaryAction": "Voltar ao santuário"
+  "offlineSanctuaryAction": "Voltar ao santuário",
+  "mobileOsReminderEnabled": "Lembrete diário por notificação",
+  "mobileOsReminderHint": "Uma única notificação local por dia, sem contadores nem cobranças.",
+  "mobileOsReminderDenied": "Permissão de notificação não concedida nas configurações do sistema.",
+  "mobileHapticsLabel": "Toque tátil discreto na oração",
+  "mobileHapticsHint": "Um leve sinal apenas ao iniciar um mistério ou concluir o Rosário (desativado por padrão).",
+  "mobileFocusPromptTitle": "Silenciar interrupções durante a oração?",
+  "mobileFocusPromptBody": "Você pode ativar Não Perturbar nas configurações do aparelho antes de começar.",
+  "mobileFocusOpenSettings": "Configurar Não Perturbar",
+  "mobileFocusActiveBadge": "Modo Não Perturbar ativo",
+  "mobileImmersiveLabel": "Ocultar barras do sistema durante a oração"
 }

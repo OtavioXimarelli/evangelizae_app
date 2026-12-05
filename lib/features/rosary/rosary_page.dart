@@ -72,6 +72,7 @@ class RosaryPage extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     final todayMystery = getDayContext(now).mystery;
     final session = ref.watch(prayerSessionProvider);
+    final rosaryGuideSeen = ref.watch(preferencesProvider.select((p) => p.rosaryGuideSeen));
 
     final hasInProgress = session.sessionStartedAt != null && !session.isCompleted;
     final activeSequence = hasInProgress
@@ -91,6 +92,40 @@ class RosaryPage extends ConsumerWidget {
             style: textTheme.bodyLarge?.copyWith(color: tokens.mutedInk),
           ),
           const SizedBox(height: 24),
+
+          if (!rosaryGuideSeen) ...[
+            ChapelPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ChapelEyebrow(l10n.rosaryGuidePromptEyebrow, accent: true),
+                  const SizedBox(height: 8),
+                  Text(l10n.rosaryGuidePromptTitle, style: textTheme.titleLarge),
+                  const SizedBox(height: 6),
+                  Text(l10n.rosaryGuidePromptBody, style: textTheme.bodyMedium),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () {
+                          ref.read(preferencesProvider.notifier).markRosaryGuideSeen();
+                          showRosaryGuideSheet(context);
+                        },
+                        child: Text(l10n.rosaryGuidePromptAccept),
+                      ),
+                      TextButton(
+                        onPressed: () => ref.read(preferencesProvider.notifier).markRosaryGuideSeen(),
+                        child: Text(l10n.rosaryGuidePromptDismiss),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
 
           // Active in-progress session resume card
           if (hasInProgress && activeSequence != null) ...[
