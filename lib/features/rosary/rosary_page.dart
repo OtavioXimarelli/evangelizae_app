@@ -179,6 +179,45 @@ class RosaryPage extends ConsumerWidget {
                     mysteryType: todayMystery,
                   ),
                 ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: tokens.paper,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: tokens.rule),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final decade in rosaryMysteries[todayMystery]!.decades)
+                        Padding(
+                          padding: EdgeInsets.only(bottom: decade.decadeNumber < 5 ? 6 : 0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 22,
+                                child: Text(
+                                  '${decade.decadeNumber}.',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: tokens.seasonAccent,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  decade.namePt,
+                                  style: textTheme.bodySmall?.copyWith(color: tokens.ink),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -220,6 +259,11 @@ class RosaryPage extends ConsumerWidget {
 
           const SizedBox(height: 24),
           ChapelEyebrow(l10n.rosaryChooseDevotion),
+          const SizedBox(height: 6),
+          Text(
+            l10n.rosaryDevotionSubtitle,
+            style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
+          ),
           const SizedBox(height: 12),
           _DevotionCard(
             title: l10n.rosaryDevotionSaoJose,
