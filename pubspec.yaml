@@ -36,6 +36,16 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+  # State management (owner decision, MOBILE_PORT_GUIDE.md §1.2).
+  flutter_riverpod: ^3.5.0
+
+  # Local persistence behind the KeyValueStore contract. The community
+  # fork of Isar (upstream is unmaintained); the store keeps web-compatible
+  # string envelopes, so the backend choice never touches the contract.
+  isar_community: ^3.4.1
+  isar_community_flutter_libs: ^3.4.1
+  path_provider: ^2.1.5
+
   # Pure-Dart domain (rosary engine, liturgical day, liturgy client,
   # storage contract). No Flutter imports inside.
   evangelizae_domain:
@@ -45,9 +55,13 @@ dependencies:
     sdk: flutter
   intl: any
 
+  cupertino_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+  isar_community_generator: ^3.4.1
+  build_runner: ^2.4.14
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
