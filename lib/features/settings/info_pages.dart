@@ -22,6 +22,14 @@ class AboutPage extends StatelessWidget {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: EvangelizaeMark(
+                size: 56,
+                semanticLabel: l10n.brandAriaLabel,
+              ),
+            ),
+            const SizedBox(height: 20),
             Text(l10n.aboutIntro, style: textTheme.bodyLarge?.copyWith(color: tokens.mutedInk)),
             const SizedBox(height: 16),
             Text(

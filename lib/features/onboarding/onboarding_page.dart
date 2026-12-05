@@ -122,14 +122,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                       ] else if (_step == 1) ...[
                         Text(l10n.onboardingWindowLabel, style: textTheme.titleMedium),
                         const SizedBox(height: 12),
-                        SegmentedButton<PrayerWindow>(
-                          segments: [
-                            ButtonSegment(value: PrayerWindow.morning, label: Text(l10n.onboardingMorning)),
-                            ButtonSegment(value: PrayerWindow.afternoon, label: Text(l10n.onboardingAfternoon)),
-                            ButtonSegment(value: PrayerWindow.evening, label: Text(l10n.onboardingEvening)),
+                        ChapelOptionGroup<PrayerWindow>(
+                          options: [
+                            ChapelOption(value: PrayerWindow.morning, label: l10n.onboardingMorning),
+                            ChapelOption(value: PrayerWindow.afternoon, label: l10n.onboardingAfternoon),
+                            ChapelOption(value: PrayerWindow.evening, label: l10n.onboardingEvening),
                           ],
-                          selected: {preferences.prayerWindow},
-                          onSelectionChanged: (selection) => notifier.setPrayerWindow(selection.first),
+                          selected: preferences.prayerWindow,
+                          onSelected: notifier.setPrayerWindow,
                         ),
                         const SizedBox(height: 24),
                         SwitchListTile(
@@ -142,26 +142,26 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                       ] else ...[
                         Text(l10n.onboardingReaderLabel, style: textTheme.titleMedium),
                         const SizedBox(height: 12),
-                        SegmentedButton<ReaderScale>(
-                          segments: [
-                            ButtonSegment(value: ReaderScale.normal, label: Text(l10n.onboardingReaderNormal)),
-                            ButtonSegment(value: ReaderScale.large, label: Text(l10n.onboardingReaderLarge)),
-                            ButtonSegment(value: ReaderScale.xl, label: Text(l10n.onboardingReaderXl)),
+                        ChapelOptionGroup<ReaderScale>(
+                          options: [
+                            ChapelOption(value: ReaderScale.normal, label: l10n.onboardingReaderNormal),
+                            ChapelOption(value: ReaderScale.large, label: l10n.onboardingReaderLarge),
+                            ChapelOption(value: ReaderScale.xl, label: l10n.onboardingReaderXl),
                           ],
-                          selected: {preferences.readerScale},
-                          onSelectionChanged: (selection) => notifier.setReaderScale(selection.first),
+                          selected: preferences.readerScale,
+                          onSelected: notifier.setReaderScale,
                         ),
                         const SizedBox(height: 24),
                         Text(l10n.onboardingThemeLabel, style: textTheme.titleMedium),
                         const SizedBox(height: 12),
-                        SegmentedButton<ThemePreference>(
-                          segments: [
-                            ButtonSegment(value: ThemePreference.system, label: Text(l10n.onboardingThemeSystem)),
-                            ButtonSegment(value: ThemePreference.light, label: Text(l10n.onboardingThemeLight)),
-                            ButtonSegment(value: ThemePreference.dark, label: Text(l10n.onboardingThemeDark)),
+                        ChapelOptionGroup<ThemePreference>(
+                          options: [
+                            ChapelOption(value: ThemePreference.system, label: l10n.onboardingThemeSystem),
+                            ChapelOption(value: ThemePreference.light, label: l10n.onboardingThemeLight),
+                            ChapelOption(value: ThemePreference.dark, label: l10n.onboardingThemeDark),
                           ],
-                          selected: {preferences.theme},
-                          onSelectionChanged: (selection) => notifier.setTheme(selection.first),
+                          selected: preferences.theme,
+                          onSelected: notifier.setTheme,
                         ),
                         const SizedBox(height: 24),
                         Text(l10n.privacyIntro, style: textTheme.bodySmall),
@@ -178,18 +178,18 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   child: Row(
                     children: [
                       if (_step > 0) ...[
-                        OutlinedButton(
+                        ChapelSecondaryButton(
+                          label: l10n.onboardingBack,
                           onPressed: () => setState(() => _step -= 1),
-                          child: Text(l10n.onboardingBack),
                         ),
                         const SizedBox(width: 12),
                       ],
                       Expanded(
-                        child: FilledButton(
+                        child: ChapelPrimaryButton(
+                          label: _step < 2 ? l10n.onboardingNext : l10n.onboardingSubmit,
                           onPressed: _step < 2
                               ? () => setState(() => _step += 1)
                               : _complete,
-                          child: Text(_step < 2 ? l10n.onboardingNext : l10n.onboardingSubmit),
                         ),
                       ),
                     ],

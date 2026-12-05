@@ -9,6 +9,7 @@ import 'features/onboarding/onboarding_page.dart';
 import 'features/rosary/rosary_page.dart';
 import 'features/sanctuary/sanctuary_page.dart';
 import 'features/settings/settings_page.dart';
+import 'features/shared/paper_grain.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/app_localizations_pt.dart';
 import 'platform/mobile_ux_platform.dart';
@@ -16,6 +17,7 @@ import 'state/providers.dart';
 import 'storage/isar_store.dart';
 import 'storage/store_entry.dart';
 import 'theme/app_theme.dart';
+import 'theme/chapel_tokens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -77,6 +79,9 @@ class EvangelizaeApp extends ConsumerWidget {
         ThemePreference.light => ThemeMode.light,
         ThemePreference.dark => ThemeMode.dark,
       },
+      builder: (context, child) => PaperGrainOverlay(
+        child: child ?? const SizedBox.shrink(),
+      ),
       localizationsDelegates: [
         ...GlobalMaterialLocalizations.delegates,
         AppLocalizations.delegate,
@@ -103,6 +108,7 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final tokens = ChapelTokens.of(context);
     return Scaffold(
       body: IndexedStack(
         index: _selectedIndex,
@@ -118,31 +124,40 @@ class _AppShellState extends State<AppShell> {
           const SettingsPage(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: l10n.navigationHome,
+      bottomNavigationBar: Semantics(
+        container: true,
+        label: l10n.navigationMobileLabel,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: tokens.rule)),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.spa_outlined),
-            selectedIcon: const Icon(Icons.spa),
-            label: l10n.navigationRosary,
+          child: NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home),
+                label: l10n.navigationHome,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.spa_outlined),
+                selectedIcon: const Icon(Icons.spa),
+                label: l10n.navigationRosary,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.menu_book_outlined),
+                selectedIcon: const Icon(Icons.menu_book),
+                label: l10n.navigationLiturgy,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.tune_outlined),
+                selectedIcon: const Icon(Icons.tune),
+                label: l10n.navigationSettings,
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.menu_book_outlined),
-            selectedIcon: const Icon(Icons.menu_book),
-            label: l10n.navigationLiturgy,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.tune_outlined),
-            selectedIcon: const Icon(Icons.tune),
-            label: l10n.navigationSettings,
-          ),
-        ],
+        ),
       ),
     );
   }

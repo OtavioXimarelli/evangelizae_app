@@ -145,9 +145,9 @@ class RosaryPage extends ConsumerWidget {
                     style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
                   ),
                   const SizedBox(height: 16),
-                  FilledButton(
+                  ChapelPrimaryButton(
+                    label: l10n.sanctuaryResumeAction,
                     onPressed: () => _openPrayer(context),
-                    child: Text(l10n.sanctuaryResumeAction),
                   ),
                 ],
               ),
@@ -157,6 +157,7 @@ class RosaryPage extends ConsumerWidget {
 
           // Today's highlighted mystery
           ChapelPanel(
+            elevated: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -169,14 +170,14 @@ class RosaryPage extends ConsumerWidget {
                   style: textTheme.bodySmall,
                 ),
                 const SizedBox(height: 16),
-                FilledButton(
+                ChapelPrimaryButton(
+                  label: l10n.rosaryPrayTodayAction,
                   onPressed: () => _startSession(
                     context,
                     ref,
                     devotion: DevotionType.rosario,
                     mysteryType: todayMystery,
                   ),
-                  child: Text(l10n.rosaryPrayTodayAction),
                 ),
               ],
             ),
@@ -275,9 +276,9 @@ class _DevotionCard extends StatelessWidget {
           const SizedBox(height: 14),
           Align(
             alignment: Alignment.centerLeft,
-            child: OutlinedButton(
+            child: ChapelSecondaryButton(
+              label: actionLabel,
               onPressed: onStart,
-              child: Text(actionLabel),
             ),
           ),
         ],

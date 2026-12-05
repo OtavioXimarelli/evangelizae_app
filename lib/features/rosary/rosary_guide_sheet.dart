@@ -99,9 +99,9 @@ class _RosaryGuideSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 28),
-            FilledButton(
+            ChapelPrimaryButton(
+              label: l10n.rosaryGuideCloseAction,
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.rosaryGuideCloseAction),
             ),
           ],
         );

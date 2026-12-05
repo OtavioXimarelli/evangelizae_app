@@ -102,19 +102,20 @@ class SanctuaryPage extends ConsumerWidget {
                     style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
                   ),
                   const SizedBox(height: 20),
-                  FilledButton(
+                  ChapelPrimaryButton(
+                    label: l10n.sanctuaryResumeAction,
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (context) => const RosaryPrayerScreen(),
                       ),
                     ),
-                    child: Text(l10n.sanctuaryResumeAction),
                   ),
                 ],
               ),
             )
           else
             ChapelPanel(
+              elevated: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -129,13 +130,9 @@ class SanctuaryPage extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  FilledButton(
+                  ChapelPrimaryButton(
+                    label: l10n.sanctuaryBeginAction,
                     onPressed: onBeginRosary,
-                    child: Text(
-                      stats.totalRosariesPrayed == 0
-                          ? l10n.sanctuaryBeginAction
-                          : l10n.sanctuaryBeginAction,
-                    ),
                   ),
                 ],
               ),
@@ -168,9 +165,9 @@ class SanctuaryPage extends ConsumerWidget {
                 const SizedBox(height: 16),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: OutlinedButton(
+                  child: ChapelSecondaryButton(
+                    label: l10n.sanctuaryLiturgyAction,
                     onPressed: onOpenLiturgy,
-                    child: Text(l10n.sanctuaryLiturgyAction),
                   ),
                 ),
               ],

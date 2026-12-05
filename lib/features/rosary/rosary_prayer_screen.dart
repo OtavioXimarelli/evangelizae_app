@@ -430,22 +430,22 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                     ),
                     child: Row(
                       children: [
-                        OutlinedButton(
+                        ChapelSecondaryButton(
+                          label: l10n.rosaryPrevious,
                           onPressed: isFirst
                               ? null
                               : () {
                                   ref.read(prayerSessionProvider.notifier).back();
                                   _scrollToTop();
                                 },
-                          child: Text(l10n.rosaryPrevious),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: FilledButton(
+                          child: ChapelPrimaryButton(
+                            label: isLast ? l10n.rosaryFinish : l10n.rosaryNext,
                             onPressed: isLast
                                 ? _confirmFinish
                                 : () => _advanceStep(steps, safeIndex),
-                            child: Text(isLast ? l10n.rosaryFinish : l10n.rosaryNext),
                           ),
                         ),
                       ],
@@ -601,14 +601,14 @@ class _CompletedView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
-                FilledButton(
+                ChapelPrimaryButton(
+                  label: l10n.rosaryReturnSanctuary,
                   onPressed: onReturnSanctuary,
-                  child: Text(l10n.rosaryReturnSanctuary),
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton(
+                ChapelSecondaryButton(
+                  label: l10n.rosaryPrayAgain,
                   onPressed: onPrayAgain,
-                  child: Text(l10n.rosaryPrayAgain),
                 ),
               ],
             ),

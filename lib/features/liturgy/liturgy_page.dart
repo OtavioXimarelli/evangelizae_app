@@ -51,9 +51,9 @@ class LiturgyPage extends ConsumerWidget {
                 style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
               ),
               const SizedBox(height: 20),
-              FilledButton(
+              ChapelPrimaryButton(
+                label: l10n.liturgyRetry,
                 onPressed: () => ref.read(dailyLiturgyProvider.notifier).refresh(force: true),
-                child: Text(l10n.liturgyRetry),
               ),
             ],
           ),

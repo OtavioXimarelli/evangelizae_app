@@ -199,14 +199,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 const SizedBox(height: 20),
                 Text(l10n.onboardingWindowLabel, style: textTheme.titleMedium),
                 const SizedBox(height: 10),
-                SegmentedButton<PrayerWindow>(
-                  segments: [
-                    ButtonSegment(value: PrayerWindow.morning, label: Text(l10n.onboardingMorning)),
-                    ButtonSegment(value: PrayerWindow.afternoon, label: Text(l10n.onboardingAfternoon)),
-                    ButtonSegment(value: PrayerWindow.evening, label: Text(l10n.onboardingEvening)),
+                ChapelOptionGroup<PrayerWindow>(
+                  options: [
+                    ChapelOption(value: PrayerWindow.morning, label: l10n.onboardingMorning),
+                    ChapelOption(value: PrayerWindow.afternoon, label: l10n.onboardingAfternoon),
+                    ChapelOption(value: PrayerWindow.evening, label: l10n.onboardingEvening),
                   ],
-                  selected: {preferences.prayerWindow},
-                  onSelectionChanged: (selection) => notifier.setPrayerWindow(selection.first),
+                  selected: preferences.prayerWindow,
+                  onSelected: notifier.setPrayerWindow,
                 ),
                 const SizedBox(height: 16),
                 SwitchListTile(
@@ -232,31 +232,37 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       child: Text(preferences.reminderTime),
                     ),
                   ),
-                const Divider(height: 28),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: ChapelRuleOrnament(),
+                ),
                 Text(l10n.settingsReaderLabel, style: textTheme.titleMedium),
                 const SizedBox(height: 10),
-                SegmentedButton<ReaderScale>(
-                  segments: [
-                    ButtonSegment(value: ReaderScale.normal, label: Text(l10n.settingsReaderNormal)),
-                    ButtonSegment(value: ReaderScale.large, label: Text(l10n.settingsReaderLarge)),
-                    ButtonSegment(value: ReaderScale.xl, label: Text(l10n.settingsReaderXl)),
+                ChapelOptionGroup<ReaderScale>(
+                  options: [
+                    ChapelOption(value: ReaderScale.normal, label: l10n.settingsReaderNormal),
+                    ChapelOption(value: ReaderScale.large, label: l10n.settingsReaderLarge),
+                    ChapelOption(value: ReaderScale.xl, label: l10n.settingsReaderXl),
                   ],
-                  selected: {preferences.readerScale},
-                  onSelectionChanged: (selection) => notifier.setReaderScale(selection.first),
+                  selected: preferences.readerScale,
+                  onSelected: notifier.setReaderScale,
                 ),
                 const SizedBox(height: 20),
                 Text(l10n.settingsThemeLabel, style: textTheme.titleMedium),
                 const SizedBox(height: 10),
-                SegmentedButton<ThemePreference>(
-                  segments: [
-                    ButtonSegment(value: ThemePreference.system, label: Text(l10n.settingsThemeSystem)),
-                    ButtonSegment(value: ThemePreference.light, label: Text(l10n.settingsThemeLight)),
-                    ButtonSegment(value: ThemePreference.dark, label: Text(l10n.settingsThemeDark)),
+                ChapelOptionGroup<ThemePreference>(
+                  options: [
+                    ChapelOption(value: ThemePreference.system, label: l10n.settingsThemeSystem),
+                    ChapelOption(value: ThemePreference.light, label: l10n.settingsThemeLight),
+                    ChapelOption(value: ThemePreference.dark, label: l10n.settingsThemeDark),
                   ],
-                  selected: {preferences.theme},
-                  onSelectionChanged: (selection) => notifier.setTheme(selection.first),
+                  selected: preferences.theme,
+                  onSelected: notifier.setTheme,
                 ),
-                const Divider(height: 28),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: ChapelRuleOrnament(),
+                ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.mobileHapticsLabel, style: textTheme.titleMedium),
@@ -277,18 +283,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                OutlinedButton(
+                ChapelSecondaryButton(
+                  label: l10n.settingsExport,
                   onPressed: _exportJson,
-                  child: Text(l10n.settingsExport),
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: tokens.danger,
-                    side: BorderSide(color: tokens.danger.withValues(alpha: 0.5)),
-                  ),
+                ChapelSecondaryButton(
+                  label: l10n.settingsClear,
+                  destructive: true,
                   onPressed: _confirmDeleteAll,
-                  child: Text(l10n.settingsClear),
                 ),
               ],
             ),

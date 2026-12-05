@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../theme/chapel_tokens.dart';
+import '../shared/chapel_page_scaffold.dart';
 
 /// Opens the local intentions sheet (up to 5 intentions per session,
 /// persisted on device only).
@@ -120,9 +121,9 @@ class _RosaryIntentionsSheetState extends ConsumerState<_RosaryIntentionsSheet> 
               ),
             ),
             const SizedBox(height: 8),
-            FilledButton(
+            ChapelPrimaryButton(
+              label: l10n.rosaryAddIntention,
               onPressed: _submit,
-              child: Text(l10n.rosaryAddIntention),
             ),
           ] else
             Text(
