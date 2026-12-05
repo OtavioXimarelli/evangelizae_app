@@ -1,77 +1,251 @@
+import 'package:evangelizae_domain/evangelizae_domain.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../state/providers.dart';
 import '../../theme/chapel_tokens.dart';
 import '../shared/chapel_page_scaffold.dart';
+import 'rosary_guide_sheet.dart';
+import 'rosary_prayer_screen.dart';
 
-/// Phase-0 Rosary tab: honest scaffold showing today's mysteries and the
-/// supported devotions. The complete guided 73-step screen — session
-/// persistence, resume, completion illumination — is the next build step
-/// and lands behind this tab.
-class RosaryPage extends StatelessWidget {
-  const RosaryPage({super.key});
+/// Rosary & devotions gate tab: resume an interrupted session, start today's
+/// mystery or any of the 4 mysteries, or pray the São José / Lágrimas
+/// devotions. All three devotions use the canonical pure-Dart engine.
+class RosaryPage extends ConsumerWidget {
+  const RosaryPage({super.key, this.onReturnToSanctuary});
+
+  final VoidCallback? onReturnToSanctuary;
+
+  Future<void> _openPrayer(BuildContext context) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => RosaryPrayerScreen(onReturnToSanctuary: onReturnToSanctuary),
+      ),
+    );
+  }
+
+  Future<void> _startSession(
+    BuildContext context,
+    WidgetRef ref, {
+    required DevotionType devotion,
+    MysteryType? mysteryType,
+  }) async {
+    final session = ref.read(prayerSessionProvider);
+    final hasInProgress = session.sessionStartedAt != null && !session.isCompleted;
+    if (hasInProgress) {
+      final l10n = AppLocalizations.of(context);
+      final replace = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.sanctuaryOfferTodayMystery),
+          content: Text(l10n.sanctuaryReplaceSessionConfirm),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.commonContinue),
+            ),
+          ],
+        ),
+      );
+      if (replace != true || !context.mounted) return;
+    }
+
+    ref.read(prayerSessionProvider.notifier).start(
+          devotion: devotion,
+          mysteryType: mysteryType,
+        );
+    if (context.mounted) {
+      await _openPrayer(context);
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final now = ref.watch(clockProvider)();
+    final todayMystery = getDayContext(now).mystery;
+    final session = ref.watch(prayerSessionProvider);
+
+    final hasInProgress = session.sessionStartedAt != null && !session.isCompleted;
+    final activeSequence = hasInProgress
+        ? buildDevotionSequence(session.activeDevotion, mysteryType: session.activeMysteryType)
+        : null;
+
+    final otherMysteries = MysteryType.values.where((m) => m != todayMystery).toList();
 
     return ChapelPageScaffold(
-      eyebrow: l10n.rosaryDevotionSubtitle,
+      eyebrow: l10n.rosaryGateEyebrow,
       title: l10n.rosaryDevotionRosario,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            l10n.sanctuaryOfferTodayMystery,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: tokens.mutedInk),
+            l10n.rosaryGateSubtitle,
+            style: textTheme.bodyLarge?.copyWith(color: tokens.mutedInk),
           ),
           const SizedBox(height: 24),
-          _DevotionRow(label: l10n.rosaryDevotionRosario, enabled: true),
-          _DevotionRow(label: l10n.rosaryDevotionSaoJose, enabled: false),
-          _DevotionRow(label: l10n.rosaryDevotionLagrimas, enabled: false),
+
+          // Active in-progress session resume card
+          if (hasInProgress && activeSequence != null) ...[
+            ChapelPanel(
+              highlighted: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ChapelEyebrow(l10n.sanctuaryResumeEyebrow, accent: true),
+                  const SizedBox(height: 8),
+                  Text(l10n.sanctuaryResumeTitle, style: textTheme.titleLarge),
+                  const SizedBox(height: 4),
+                  Text(
+                    session.activeDevotion == DevotionType.rosario
+                        ? '${mysteryLabel(l10n, session.activeMysteryType)} · ${l10n.sanctuaryStepProgress(session.currentStepIndex + 1, activeSequence.length)}'
+                        : '${devotionLabel(l10n, session.activeDevotion)} · ${l10n.sanctuaryStepProgress(session.currentStepIndex + 1, activeSequence.length)}',
+                    style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () => _openPrayer(context),
+                    child: Text(l10n.sanctuaryResumeAction),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+
+          // Today's highlighted mystery
+          ChapelPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ChapelEyebrow(l10n.rosaryTodayBadge, accent: true),
+                const SizedBox(height: 8),
+                Text(mysteryLabel(l10n, todayMystery), style: textTheme.headlineMedium),
+                const SizedBox(height: 4),
+                Text(
+                  rosaryMysteries[todayMystery]!.daysPt,
+                  style: textTheme.bodySmall,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => _startSession(
+                    context,
+                    ref,
+                    devotion: DevotionType.rosario,
+                    mysteryType: todayMystery,
+                  ),
+                  child: Text(l10n.rosaryPrayTodayAction),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 28),
+          ChapelEyebrow(l10n.rosaryGateOtherTitle),
+          const SizedBox(height: 12),
+          for (final mystery in otherMysteries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(21.6),
+                onTap: () => _startSession(
+                  context,
+                  ref,
+                  devotion: DevotionType.rosario,
+                  mysteryType: mystery,
+                ),
+                child: ChapelPanel(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(mysteryLabel(l10n, mystery), style: textTheme.titleMedium),
+                            const SizedBox(height: 2),
+                            Text(rosaryMysteries[mystery]!.daysPt, style: textTheme.bodySmall),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, color: tokens.mutedInk),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          const SizedBox(height: 24),
+          ChapelEyebrow(l10n.rosaryChooseDevotion),
+          const SizedBox(height: 12),
+          _DevotionCard(
+            title: l10n.rosaryDevotionSaoJose,
+            description: l10n.rosaryDevotionSaoJoseDescription,
+            actionLabel: l10n.rosaryPrayDevotionAction,
+            onStart: () => _startSession(context, ref, devotion: DevotionType.saoJose),
+          ),
+          const SizedBox(height: 12),
+          _DevotionCard(
+            title: l10n.rosaryDevotionLagrimas,
+            description: l10n.rosaryDevotionLagrimasDescription,
+            actionLabel: l10n.rosaryPrayDevotionAction,
+            onStart: () => _startSession(context, ref, devotion: DevotionType.lagrimas),
+          ),
+
+          const SizedBox(height: 20),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => showRosaryGuideSheet(context),
+              icon: const Icon(Icons.menu_book_outlined, size: 18),
+              label: Text(l10n.rosaryGuideTrigger),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _DevotionRow extends StatelessWidget {
-  const _DevotionRow({required this.label, required this.enabled});
+class _DevotionCard extends StatelessWidget {
+  const _DevotionCard({
+    required this.title,
+    required this.description,
+    required this.actionLabel,
+    required this.onStart,
+  });
 
-  final String label;
-  final bool enabled;
+  final String title;
+  final String description;
+  final String actionLabel;
+  final VoidCallback onStart;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = ChapelTokens.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        decoration: BoxDecoration(
-          color: tokens.paperRaised,
-          borderRadius: BorderRadius.circular(21.6),
-          border: Border.all(color: tokens.rule),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: enabled ? tokens.ink : tokens.mutedInk,
-                    ),
-              ),
+    final textTheme = Theme.of(context).textTheme;
+    return ChapelPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: textTheme.titleMedium),
+          const SizedBox(height: 6),
+          Text(description, style: textTheme.bodySmall),
+          const SizedBox(height: 14),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              onPressed: onStart,
+              child: Text(actionLabel),
             ),
-            if (!enabled)
-              Text(
-                l10n.rosaryComingSoon,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens.seasonAccent),
-              ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
