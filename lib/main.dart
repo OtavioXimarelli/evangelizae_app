@@ -5,8 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'features/liturgy/liturgy_page.dart';
-import 'features/onboarding/onboarding_page.dart';
+import 'features/onboarding/welcome_page.dart';
 import 'features/rosary/rosary_page.dart';
+import 'features/rosary/rosary_prayer_screen.dart';
 import 'features/sanctuary/sanctuary_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/shared/paper_grain.dart';
@@ -59,17 +60,33 @@ Future<void> main() async {
   );
 }
 
-class EvangelizaeApp extends ConsumerWidget {
+class EvangelizaeApp extends ConsumerStatefulWidget {
   const EvangelizaeApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EvangelizaeApp> createState() => _EvangelizaeAppState();
+}
+
+class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  void _openDirectRosaryAfterOnboarding() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navigatorKey.currentState?.push(
+        MaterialPageRoute<void>(builder: (context) => const RosaryPrayerScreen()),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // Season accent overrides brass on accents and ornament only (§6.4).
     final season = getDayContext(ref.watch(clockProvider)()).season;
     final theme = ref.watch(preferencesProvider.select((preferences) => preferences.theme));
     final isOnboarded = ref.watch(preferencesProvider.select((preferences) => preferences.onboardedAt != null));
 
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       onGenerateTitle: (context) => 'Evangelizae',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(season),
@@ -88,7 +105,9 @@ class EvangelizaeApp extends ConsumerWidget {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('pt'),
-      home: isOnboarded ? const AppShell() : const OnboardingPage(),
+      home: isOnboarded
+          ? const AppShell()
+          : WelcomePage(onStartDirectRosaryFromRoot: _openDirectRosaryAfterOnboarding),
     );
   }
 }
