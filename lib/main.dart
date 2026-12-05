@@ -1,41 +1,71 @@
 import 'package:evangelizae_domain/evangelizae_domain.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:isar_community/isar.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'features/liturgy/liturgy_page.dart';
+import 'features/onboarding/onboarding_page.dart';
 import 'features/rosary/rosary_page.dart';
 import 'features/sanctuary/sanctuary_page.dart';
 import 'features/settings/settings_page.dart';
 import 'l10n/app_localizations.dart';
+import 'state/providers.dart';
+import 'storage/isar_store.dart';
+import 'storage/store_entry.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // The liturgical day follows America/Sao_Paulo semantics (AGENTS.md);
   // the domain needs the bundled IANA database before first use.
   initTimeZoneDatabase();
-  runApp(const EvangelizaeApp());
+
+  // Local-first store: app-private support directory (not user-visible
+  // documents), opened once before the first frame so persisted state is
+  // read synchronously and the first screen is already the real one.
+  final directory = await getApplicationSupportDirectory();
+  final isar = await Isar.open(
+    [StoreEntrySchema],
+    directory: directory.path,
+    name: 'evangelizae',
+  );
+
+  runApp(
+    ProviderScope(
+      overrides: [storeProvider.overrideWithValue(IsarStore(isar))],
+      child: const EvangelizaeApp(),
+    ),
+  );
 }
 
-class EvangelizaeApp extends StatelessWidget {
+class EvangelizaeApp extends ConsumerWidget {
   const EvangelizaeApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // Season accent overrides brass on accents and ornament only (§6.4).
-    final season = getDayContext(DateTime.now()).season;
+    final season = getDayContext(ref.watch(clockProvider)()).season;
+    final theme = ref.watch(preferencesProvider.select((preferences) => preferences.theme));
+    final isOnboarded = ref.watch(preferencesProvider.select((preferences) => preferences.onboardedAt != null));
+
     return MaterialApp(
       onGenerateTitle: (context) => 'Evangelizae',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(season),
       darkTheme: AppTheme.dark(season),
-      themeMode: ThemeMode.system,
+      themeMode: switch (theme) {
+        ThemePreference.system => ThemeMode.system,
+        ThemePreference.light => ThemeMode.light,
+        ThemePreference.dark => ThemeMode.dark,
+      },
       localizationsDelegates: [
         ...GlobalMaterialLocalizations.delegates,
         AppLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('pt'),
-      home: const AppShell(),
+      home: isOnboarded ? const AppShell() : const OnboardingPage(),
     );
   }
 }
@@ -59,8 +89,13 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _selectedIndex,
         children: [
-          SanctuaryPage(onBeginRosary: () => setState(() => _selectedIndex = 1)),
-          const RosaryPage(),
+          SanctuaryPage(
+            onBeginRosary: () => setState(() => _selectedIndex = 1),
+            onOpenLiturgy: () => setState(() => _selectedIndex = 2),
+          ),
+          RosaryPage(
+            onReturnToSanctuary: () => setState(() => _selectedIndex = 0),
+          ),
           const LiturgyPage(),
           const SettingsPage(),
         ],
