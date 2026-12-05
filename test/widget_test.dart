@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:evangelizae_app/main.dart';
+import 'package:evangelizae_app/platform/mobile_ux_platform.dart';
 import 'package:evangelizae_app/state/providers.dart';
 import 'package:evangelizae_app/theme/chapel_tokens.dart';
 import 'package:evangelizae_domain/evangelizae_domain.dart';
@@ -8,10 +9,69 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+class FakeMobileUxPlatform implements MobileUxPlatform {
+  FakeMobileUxPlatform({
+    this.canOpenDnd = false,
+    this.dndActive = false,
+    this.permissionGranted = true,
+  });
+
+  bool canOpenDnd;
+  bool dndActive;
+  bool permissionGranted;
+
+  bool? lastImmersive;
+  int openedDndCount = 0;
+  int featherTickCount = 0;
+  int cancelReminderCount = 0;
+  ({int hour, int minute, String title, String body})? lastScheduledReminder;
+
+  @override
+  Future<void> setPrayerChrome({required bool immersive}) async {
+    lastImmersive = immersive;
+  }
+
+  @override
+  Future<bool> canOpenDndSettings() async => canOpenDnd;
+
+  @override
+  Future<bool> isDndActive() async => dndActive;
+
+  @override
+  Future<void> openDndSettings() async {
+    openedDndCount += 1;
+  }
+
+  @override
+  Future<bool> requestNotificationPermission() async => permissionGranted;
+
+  @override
+  Future<void> scheduleDailyReminder({
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+  }) async {
+    lastScheduledReminder = (hour: hour, minute: minute, title: title, body: body);
+  }
+
+  @override
+  Future<void> cancelDailyReminder() async {
+    cancelReminderCount += 1;
+    lastScheduledReminder = null;
+  }
+
+  @override
+  Future<void> featherTick() async {
+    featherTickCount += 1;
+  }
+}
+
 /// Builds a [MemoryStore] pre-seeded as an already-onboarded user.
 MemoryStore onboardedStore({
   String firstName = '',
   String theme = 'system',
+  bool rosaryGuideSeen = true,
 }) =>
     MemoryStore({
       StorageKeys.preferences: jsonEncode({
@@ -19,6 +79,7 @@ MemoryStore onboardedStore({
           'firstName': firstName,
           'theme': theme,
           'onboardedAt': '2026-08-25T10:00:00.000Z',
+          'rosaryGuideSeen': rosaryGuideSeen,
         },
         'version': 4,
       }),
@@ -30,12 +91,14 @@ Widget appOver(
   DateTime? now,
   DailyLiturgy? liturgy,
   Object? liturgyError,
+  MobileUxPlatform? platform,
 }) {
   final fixedNow = now ?? DateTime.parse('2026-08-25T14:00:00Z');
   return ProviderScope(
     overrides: [
       storeProvider.overrideWithValue(store),
       clockProvider.overrideWithValue(() => fixedNow),
+      mobileUxPlatformProvider.overrideWithValue(platform ?? FakeMobileUxPlatform()),
       dailyLiturgyProvider.overrideWith(() => _StubLiturgyNotifier(liturgy: liturgy, error: liturgyError)),
     ],
     child: const EvangelizaeApp(),
@@ -151,6 +214,109 @@ void main() {
     expect(find.textContaining('Passo 2 de 73'), findsOneWidget);
   });
 
+  testWidgets('system back button guards an in-progress Rosary session', (tester) async {
+    final store = onboardedStore();
+    await tester.pumpWidget(appOver(store));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Rosário'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rezar os mistérios de hoje'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Próxima oração'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 2 de 73'), findsOneWidget);
+
+    // Simulate Android system back press: must confirm rather than pop.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Encerrar esta oração?'), findsOneWidget);
+
+    await tester.tap(find.text('Continuar rezando'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 2 de 73'), findsOneWidget);
+
+    // Back press → Discard resets session and exits.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Descartar esta sessão'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rezar os mistérios de hoje'), findsOneWidget);
+    expect(find.text('Continue de onde parou'), findsNothing);
+  });
+
+  testWidgets('prayer screen manages sacred chrome, Focus/DND opt-in, and opt-in haptics', (tester) async {
+    final platform = FakeMobileUxPlatform(canOpenDnd: true, dndActive: false);
+    final store = onboardedStore();
+    await tester.pumpWidget(appOver(store, platform: platform));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Rosário'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rezar os mistérios de hoje'));
+    await tester.pumpAndSettle();
+
+    // Sacred chrome enabled on entry; Focus/DND prompt shown on opening step.
+    expect(platform.lastImmersive, isTrue);
+    expect(find.text('Silenciar interrupções durante a oração?'), findsOneWidget);
+
+    await tester.tap(find.text('Configurar Não Perturbar'));
+    await tester.pumpAndSettle();
+    expect(platform.openedDndCount, 1);
+
+    // Haptics are OFF by default: advancing to step 8 (1st Mystery intro) emits 0 ticks.
+    for (var i = 0; i < 7; i++) {
+      await tester.tap(find.text('Próxima oração'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Passo 8 de 73'), findsOneWidget);
+    expect(platform.featherTickCount, 0);
+
+    // Enable haptics in Prayer Options.
+    await tester.tap(find.byTooltip('Opções da oração'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Toque tátil discreto na oração'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Fechar'));
+    await tester.pumpAndSettle();
+
+    // Advance across Our Father (step 9) and 10 Hail Marys (steps 10..19) + Glory (step 20): 0 ticks!
+    for (var i = 0; i < 12; i++) {
+      await tester.tap(find.text('Próxima oração'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Passo 20 de 73'), findsOneWidget);
+    expect(platform.featherTickCount, 0);
+
+    // Advance onto 2nd Mystery contemplation (step 21): exactly 1 feather-light tick!
+    await tester.tap(find.text('Próxima oração'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 21 de 73'), findsOneWidget);
+    expect(platform.featherTickCount, 1);
+
+    // Exit prayer: restores edge-to-edge chrome.
+    await tester.tap(find.byTooltip('Sair da oração'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar e sair'));
+    await tester.pumpAndSettle();
+    expect(platform.lastImmersive, isFalse);
+  });
+
+  testWidgets('first-time Rosary guide prompt appears until dismissed', (tester) async {
+    final store = onboardedStore(rosaryGuideSeen: false);
+    await tester.pumpWidget(appOver(store));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Rosário'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Primeira vez rezando o Rosário?'), findsOneWidget);
+    await tester.tap(find.text('Agora não'));
+    await tester.pumpAndSettle();
+    expect(find.text('Primeira vez rezando o Rosário?'), findsNothing);
+  });
+
   testWidgets('liturgy tab displays embedded liturgy honestly', (tester) async {
     await tester.pumpWidget(appOver(onboardedStore()));
     await tester.pumpAndSettle();
@@ -176,13 +342,24 @@ void main() {
     expect(find.text('Tentar novamente'), findsOneWidget);
   });
 
-  testWidgets('settings supports theme switching and JSON export', (tester) async {
+  testWidgets('settings supports theme switching, OS reminder opt-in, and JSON export', (tester) async {
+    final platform = FakeMobileUxPlatform(permissionGranted: true);
     final store = onboardedStore(firstName: 'Ana');
-    await tester.pumpWidget(appOver(store));
+    await tester.pumpWidget(appOver(store, platform: platform));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Ajustes'));
     await tester.pumpAndSettle();
+
+    // Opt-in to single daily OS notification reminder.
+    await tester.ensureVisible(find.text('Lembrete diário por notificação'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lembrete diário por notificação'));
+    await tester.pumpAndSettle();
+    expect(platform.lastScheduledReminder, isNotNull);
+    expect(platform.lastScheduledReminder!.hour, 7);
+    expect(platform.lastScheduledReminder!.minute, 0);
+    expect(platform.lastScheduledReminder!.title, 'Este é o horário que você reservou para rezar.');
 
     // Switch theme to dark.
     await tester.ensureVisible(find.text('Escura'));
@@ -204,10 +381,11 @@ void main() {
   group('state wiring', () {
     final now = DateTime.parse('2026-08-20T21:00:00Z');
 
-    ProviderContainer containerOver(MemoryStore store) {
+    ProviderContainer containerOver(MemoryStore store, {FakeMobileUxPlatform? platform}) {
       final container = ProviderContainer(overrides: [
         storeProvider.overrideWithValue(store),
         clockProvider.overrideWithValue(() => now),
+        mobileUxPlatformProvider.overrideWithValue(platform ?? FakeMobileUxPlatform()),
       ]);
       addTearDown(container.dispose);
       return container;
@@ -240,19 +418,29 @@ void main() {
       expect(relaunched.onboardedAt, '2026-08-20T21:00:00.000Z');
     });
 
-    test('deleteAll clears the store and resets in-memory state', () {
+    test('deleteAll clears store, cancels OS reminders, and resets in-memory state', () async {
       final store = MemoryStore();
-      final container = containerOver(store);
+      final platform = FakeMobileUxPlatform();
+      final container = containerOver(store, platform: platform);
       container.read(preferencesProvider.notifier).setFirstName('Ana');
+      await container.read(mobileUxProvider.notifier).toggleOsReminder(
+            enabled: true,
+            reminderTime: '07:00',
+            title: 'Lembrete',
+            body: 'Corpo',
+          );
       container.read(prayerSessionProvider.notifier)
         ..start()
         ..complete();
       expect(container.read(prayerSessionProvider).completions, hasLength(1));
+      expect(container.read(mobileUxProvider).osReminderEnabled, isTrue);
 
-      container.read(dataOwnershipProvider).deleteAll();
+      await container.read(dataOwnershipProvider).deleteAll();
 
+      expect(platform.cancelReminderCount, 1);
       expect(store.keys().where((key) => key.startsWith('evangelizae-')), isEmpty);
       expect(container.read(preferencesProvider).firstName, '');
+      expect(container.read(mobileUxProvider).osReminderEnabled, isFalse);
       expect(container.read(prayerSessionProvider).completions, isEmpty);
     });
   });
