@@ -19,6 +19,7 @@ abstract class MobileUxPlatform {
   });
   Future<void> cancelDailyReminder();
   Future<void> featherTick();
+  Future<bool> openExternalUrl(String url);
 }
 
 class MethodChannelMobileUxPlatform implements MobileUxPlatform {
@@ -118,4 +119,15 @@ class MethodChannelMobileUxPlatform implements MobileUxPlatform {
 
   @override
   Future<void> featherTick() => HapticFeedback.selectionClick();
+
+  @override
+  Future<bool> openExternalUrl(String url) async {
+    try {
+      return await _channel.invokeMethod<bool>('openExternalUrl', {'url': url}) ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
 }

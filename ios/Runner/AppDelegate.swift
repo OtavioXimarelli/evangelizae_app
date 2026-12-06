@@ -63,6 +63,18 @@ import UserNotifications
         center.removeDeliveredNotifications(withIdentifiers: [self.reminderIdentifier])
         result(nil)
 
+      case "openExternalUrl":
+        let args = call.arguments as? [String: Any]
+        guard let raw = args?["url"] as? String, let url = URL(string: raw) else {
+          result(false)
+          return
+        }
+        DispatchQueue.main.async {
+          UIApplication.shared.open(url, options: [:]) { opened in
+            result(opened)
+          }
+        }
+
       default:
         result(FlutterMethodNotImplemented)
       }
