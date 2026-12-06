@@ -1,4 +1,4 @@
-package com.example.evangelizae_app
+package com.evangelizae.app
 
 import android.Manifest
 import android.app.AlarmManager
