@@ -185,7 +185,7 @@
   "sanctuaryDotMissed": "sem registro",
   "sanctuaryOfferTodayMystery": "Começar o mistério de hoje",
   "sanctuaryReplaceSessionConfirm": "Você já tem uma oração em andamento. Começar o mistério de hoje substituirá o caminho atual. Deseja continuar?",
-  "sanctuaryTotalSummary": "{count, plural, =0 {Nenhum terço registrado ainda} one {# terço concluído} other {# terços concluídos}}",
+  "sanctuaryTotalSummary": "{count, plural, =0 {Nenhum terço registrado ainda} one {{count} terço concluído} other {{count} terços concluídos}}",
   "@sanctuaryTotalSummary": {
     "placeholders": {
       "count": {
@@ -193,7 +193,7 @@
       }
     }
   },
-  "sanctuaryStreakSummary": "{count, plural, one {sequência de # dia} other {sequência de # dias}}",
+  "sanctuaryStreakSummary": "{count, plural, one {sequência de {count} dia} other {sequência de {count} dias}}",
   "@sanctuaryStreakSummary": {
     "placeholders": {
       "count": {
@@ -525,5 +525,6 @@
   "mobileFocusPromptBody": "Você pode ativar Não Perturbar nas configurações do aparelho antes de começar.",
   "mobileFocusOpenSettings": "Configurar Não Perturbar",
   "mobileFocusActiveBadge": "Modo Não Perturbar ativo",
-  "mobileImmersiveLabel": "Ocultar barras do sistema durante a oração"
+  "mobileImmersiveLabel": "Ocultar barras do sistema durante a oração",
+  "mobileHistoryOpen": "Abrir histórico privado"
 }
