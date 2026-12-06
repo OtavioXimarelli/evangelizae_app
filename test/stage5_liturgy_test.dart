@@ -44,7 +44,7 @@ void main() {
       find.text('Textos apresentados para leitura orante, com a fonte e a atualização sempre identificadas.'),
       findsOneWidget,
     );
-    expect(find.text('NESTA PÁGINA'), findsOneWidget);
+    expect(find.text('SEÇÕES DA CELEBRAÇÃO'), findsOneWidget);
     expect(find.text('Ler a reflexão do dia'), findsOneWidget);
 
     final liturgyScrollable = find.descendant(
@@ -63,8 +63,7 @@ void main() {
     expect(find.textContaining('Santo Agostinho, Sermão 43'), findsOneWidget);
   });
 
-  testWidgets('Unavailable Liturgy opens official CNBB URL and routes to offline Rosary',
-      (tester) async {
+  testWidgets('Unavailable Liturgy stays in-app and routes to offline Rosary — zero browser', (tester) async {
     final platform = FakeMobileUxPlatform();
     await tester.pumpWidget(
       appOver(
@@ -80,13 +79,11 @@ void main() {
 
     expect(find.text('A liturgia não está disponível agora.'), findsOneWidget);
     expect(find.text('O silêncio continua disponível.'), findsOneWidget);
+    expect(find.text('Tentar novamente'), findsOneWidget);
 
-    // Tap "Consultar a CNBB" -> opens official CNBB URL externally.
-    await tester.ensureVisible(find.text('Consultar a CNBB'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Consultar a CNBB'));
-    await tester.pumpAndSettle();
-    expect(platform.openedUrls, ['https://www.cnbb.org.br/liturgia-diaria/']);
+    // No external CNBB browser button exists anywhere on the failure state.
+    expect(find.text('Consultar a CNBB'), findsNothing);
+    expect(platform.sharedTexts, isEmpty);
 
     // Tap "Abrir o Rosário" -> switches directly to the offline-ready Rosary tab.
     await tester.ensureVisible(find.text('Abrir o Rosário'));

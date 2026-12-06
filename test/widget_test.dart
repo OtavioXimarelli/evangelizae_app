@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:evangelizae_app/features/settings/settings_page.dart';
 import 'package:evangelizae_app/main.dart';
 import 'package:evangelizae_app/platform/mobile_ux_platform.dart';
 import 'package:evangelizae_app/state/providers.dart';
@@ -24,8 +25,12 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   int openedDndCount = 0;
   int featherTickCount = 0;
   int cancelReminderCount = 0;
-  final List<String> openedUrls = <String>[];
   ({String filename, String content})? lastSavedExport;
+  ({String filename, String content})? lastSharedExport;
+  String? pickedImportContent;
+  final List<({String text, String? subject})> sharedTexts = [];
+  ({String subject, String body})? lastFeedback;
+  String appVersion = '1.0.0+1';
   ({int hour, int minute, String title, String body})? lastScheduledReminder;
 
   @override
@@ -69,16 +74,34 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   }
 
   @override
-  Future<bool> openExternalUrl(String url) async {
-    openedUrls.add(url);
-    return true;
-  }
-
-  @override
   Future<bool> saveJsonExport({required String filename, required String content}) async {
     lastSavedExport = (filename: filename, content: content);
     return true;
   }
+
+  @override
+  Future<bool> shareJsonExport({required String filename, required String content}) async {
+    lastSharedExport = (filename: filename, content: content);
+    return true;
+  }
+
+  @override
+  Future<String?> pickJsonImport() async => pickedImportContent;
+
+  @override
+  Future<bool> shareText({required String text, String? subject}) async {
+    sharedTexts.add((text: text, subject: subject));
+    return true;
+  }
+
+  @override
+  Future<bool> sendNativeFeedback({required String subject, required String body}) async {
+    lastFeedback = (subject: subject, body: body);
+    return true;
+  }
+
+  @override
+  Future<String> getAppVersion() async => appVersion;
 }
 
 /// Builds a [MemoryStore] pre-seeded as an already-onboarded user.
@@ -346,8 +369,8 @@ void main() {
     await tester.tap(find.text('Liturgia'));
     await tester.pumpAndSettle();
 
-    // Embedded liturgy notice and readings are shown.
-    expect(find.textContaining('Edição provisória local'), findsOneWidget);
+    // Embedded liturgy notice declares its public-domain source honestly.
+    expect(find.textContaining('pacote anual integrado'), findsOneWidget);
     expect(find.text('PRIMEIRA LEITURA'), findsOneWidget);
   });
 
@@ -364,7 +387,7 @@ void main() {
     expect(find.text('Tentar novamente'), findsOneWidget);
   });
 
-  testWidgets('settings supports theme switching, OS reminder opt-in, and JSON export', (tester) async {
+  testWidgets('settings supports theme switching, OS reminder opt-in, and native backup save', (tester) async {
     final platform = FakeMobileUxPlatform(permissionGranted: true);
     final store = onboardedStore(firstName: 'Ana');
     await tester.pumpWidget(appOver(store, platform: platform));
@@ -390,14 +413,103 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode, ThemeMode.dark);
 
-    // Open JSON export dialog.
+    // Native backup sheet saves a real .json file via the OS document API —
+    // no clipboard dump, no browser download.
     await tester.ensureVisible(find.text('Exportar uma cópia em JSON'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Exportar uma cópia em JSON'));
     await tester.pumpAndSettle();
-    expect(find.text('A cópia JSON foi preparada para download.'), findsOneWidget);
-    await tester.tap(find.text('Fechar'));
+    expect(find.text('Cópia de segurança local'), findsOneWidget);
+    expect(find.text('A cópia JSON foi preparada para download.'), findsNothing);
+
+    await tester.tap(find.text('Salvar arquivo .json'));
     await tester.pumpAndSettle();
+    expect(platform.lastSavedExport, isNotNull);
+    expect(platform.lastSavedExport!.filename, 'evangelizae-dados-2026-08-25.json');
+    expect(
+      (jsonDecode(platform.lastSavedExport!.content) as Map<String, Object?>)['format'],
+      'evangelizae-export',
+    );
+    expect(find.text('Cópia .json salva no aparelho.'), findsOneWidget);
+
+    // Offline readiness card reflects the bundled pack honestly.
+    final settingsScrollable = find
+        .descendant(of: find.byType(SettingsPage), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(
+      find.textContaining('funcionam 100% offline'),
+      200,
+      scrollable: settingsScrollable,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('DISPONIBILIDADE SEM CONEXÃO'), findsOneWidget);
+  });
+
+  testWidgets('settings backup sheet shares the .json file through the OS share sheet', (tester) async {
+    final platform = FakeMobileUxPlatform();
+    await tester.pumpWidget(appOver(onboardedStore(), platform: platform));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Exportar uma cópia em JSON'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Exportar uma cópia em JSON'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Compartilhar arquivo .json'));
+    await tester.pumpAndSettle();
+
+    expect(platform.lastSharedExport, isNotNull);
+    expect(platform.lastSharedExport!.filename, 'evangelizae-dados-2026-08-25.json');
+    expect(
+      (jsonDecode(platform.lastSharedExport!.content) as Map<String, Object?>)['format'],
+      'evangelizae-export',
+    );
+  });
+
+  testWidgets('settings restores a .json backup natively and rejects invalid files', (tester) async {
+    // A backup from another device: name + one completed Rosary.
+    final sourceNow = DateTime.parse('2026-08-25T14:00:00Z');
+    final source = MemoryStore();
+    final sourcePersistence = PersistenceService(store: source, now: () => sourceNow);
+    sourcePersistence.savePreferences(
+      completeOnboarding(Preferences.initial.copyWith(firstName: 'Maria'), sourceNow),
+    );
+    sourcePersistence.savePrayerSession(
+      completeRosary(initRosary(sourcePersistence.loadPrayerSession(), now: sourceNow), now: sourceNow),
+    );
+    final backup = sourcePersistence.exportJson();
+
+    final platform = FakeMobileUxPlatform()..pickedImportContent = backup;
+    final store = onboardedStore();
+    await tester.pumpWidget(appOver(store, platform: platform));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Restaurar cópia .json do aparelho'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Restaurar cópia .json do aparelho'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dados locais restaurados com sucesso.'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Maria'), findsOneWidget);
+    expect(PersistenceService(store: store).loadPrayerSession().completions, hasLength(1));
+
+    // Let the success snackbar dismiss before the second attempt.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+
+    // A random .json file is rejected honestly, nothing is overwritten.
+    platform.pickedImportContent = '{"format":"something-else","version":1,"data":{}}';
+    await tester.ensureVisible(find.text('Restaurar cópia .json do aparelho'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Restaurar cópia .json do aparelho'));
+    await tester.pumpAndSettle();
+    expect(find.text('O arquivo selecionado não é uma cópia válida do Evangelizae.'), findsOneWidget);
+    expect(PersistenceService(store: store).loadPrayerSession().completions, hasLength(1));
   });
 
   group('state wiring', () {

@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:evangelizae_app/features/settings/settings_page.dart';
 import 'package:evangelizae_app/main.dart';
 import 'package:evangelizae_app/state/providers.dart';
 import 'package:evangelizae_domain/evangelizae_domain.dart';
@@ -38,7 +37,7 @@ class _EmbeddedStub extends DailyLiturgyNotifier {
 void main() {
   setUpAll(initTimeZoneDatabase);
 
-  testWidgets('Settings saves .json export file and opens source/feedback URLs', (tester) async {
+  testWidgets('Settings backup works natively and source/feedback stay in-app', (tester) async {
     final platform = FakeMobileUxPlatform();
     final store = onboardedStore(firstName: 'Ana');
     await tester.pumpWidget(appOver(store, platform: platform));
@@ -50,13 +49,14 @@ void main() {
     // Live reading preview renders in Settings.
     expect(find.textContaining('Ave Maria, cheia de graça'), findsOneWidget);
 
-    // Export dialog saves real .json file via native platform channel.
+    // Native backup sheet saves a real .json file via the OS document
+    // picker — zero browser, zero clipboard.
     await tester.ensureVisible(find.text('Exportar uma cópia em JSON'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Exportar uma cópia em JSON'));
     await tester.pumpAndSettle();
+    expect(find.text('Cópia de segurança local'), findsOneWidget);
 
-    expect(find.text('Salvar arquivo .json'), findsOneWidget);
     await tester.tap(find.text('Salvar arquivo .json'));
     await tester.pumpAndSettle();
 
@@ -65,18 +65,36 @@ void main() {
     final parsed = jsonDecode(platform.lastSavedExport!.content) as Map<String, Object?>;
     expect(parsed['format'], 'evangelizae-export');
 
-    // Open source & beta feedback links open external URLs.
+    // "Código aberto" opens the in-app Open Source page — zero browser.
     await tester.ensureVisible(find.text('Código aberto'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Código aberto'));
     await tester.pumpAndSettle();
+    expect(find.text('Código aberto a serviço da Igreja.'), findsOneWidget);
+    expect(find.text('github.com/OtavioXimarelli/evangelizae_app'), findsOneWidget);
 
+    // Project info sharing goes through the native OS Share Sheet.
+    await tester.ensureVisible(find.text('Compartilhar informações do projeto'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Compartilhar informações do projeto'));
+    await tester.pumpAndSettle();
+    expect(platform.sharedTexts, hasLength(1));
+    expect(platform.sharedTexts.single.subject, 'Evangelizae — Código aberto');
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    // Feedback opens the native in-app sheet and dispatches via the OS
+    // Mail / Share intent — no browser, no account required.
     await tester.ensureVisible(find.text('Enviar feedback do beta'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Enviar feedback do beta'));
     await tester.pumpAndSettle();
-
-    expect(platform.openedUrls, [sourceRepositoryUrl, betaFeedbackUrl]);
+    expect(find.text('Conte com detalhes o que observou ou o que ajudaria sua oração…'), findsOneWidget);
+    await tester.tap(find.text('Continuar no aplicativo do sistema'));
+    await tester.pumpAndSettle();
+    expect(platform.lastFeedback, isNotNull);
+    expect(platform.lastFeedback!.subject, startsWith('[Evangelizae · '));
   });
 
   testWidgets('automated accessibility: labeled & minimum tap targets across all screens',
@@ -84,6 +102,40 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       for (final theme in ['light', 'dark']) {
+        // Fresh-install Welcome & all 6 interactive Onboarding stages
+        final freshOnboardingStore = MemoryStore({
+          StorageKeys.preferences: jsonEncode({
+            'state': {'theme': theme},
+            'version': 4,
+          }),
+        });
+        await tester.pumpWidget(
+          KeyedSubtree(
+            key: ValueKey('onboarding-$theme'),
+            child: appOver(freshOnboardingStore, platform: FakeMobileUxPlatform(canOpenDnd: true)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        for (var slide = 0; slide < 3; slide++) {
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          if (slide < 2) {
+            await tester.drag(find.byType(PageView), const Offset(-360, 0));
+            await tester.pumpAndSettle();
+          }
+        }
+
+        await tester.tap(find.text('Preparar meu espaço'));
+        await tester.pumpAndSettle();
+        for (var stage = 0; stage < 6; stage++) {
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          if (stage < 5) {
+            await tester.tap(find.text('Continuar'));
+            await tester.pumpAndSettle();
+          }
+        }
+
         final store = onboardedStore(firstName: 'Ana', theme: theme);
         await tester.pumpWidget(KeyedSubtree(key: ValueKey(theme), child: appOver(store)));
         await tester.pumpAndSettle();
@@ -128,17 +180,27 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(320, 568));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    // 1. Welcome & Onboarding at 320px / 1.6x
+    // 1. Mobile Welcome (all 3 pager slides) & all 6 Onboarding stages at 320px / 1.6x
     final freshStore = MemoryStore();
     await tester.pumpWidget(_scaledApp(freshStore));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    await tester.scrollUntilVisible(find.text('Preparar meu espaço'), 200);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Preparar meu espaço').first);
+    for (var slide = 0; slide < 2; slide++) {
+      await tester.drag(find.byType(PageView), const Offset(-280, 0));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+
+    await tester.tap(find.text('Preparar meu espaço'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+
+    for (var stage = 0; stage < 5; stage++) {
+      await tester.tap(find.text('Continuar'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
 
     // 2. Sanctuary, Rosary Gate, Prayer Screen, Liturgy, Settings at 320px / 1.6x
     await tester.pumpWidget(
