@@ -1,10 +1,7 @@
 package com.evangelizae.app
 
-import android.Manifest
 import android.app.Activity
-import android.app.AlarmManager
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -12,16 +9,17 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import java.util.Calendar
-import java.util.TimeZone
+import java.io.File
 
 class MainActivity : FlutterActivity() {
     private var pendingPermissionResult: MethodChannel.Result? = null
     private var pendingExportResult: MethodChannel.Result? = null
     private var pendingExportContent: String? = null
+    private var pendingImportResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -71,14 +69,14 @@ class MainActivity : FlutterActivity() {
 
                 "requestNotificationPermission" -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        val granted = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                        val granted = checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
                             PackageManager.PERMISSION_GRANTED
                         if (granted) {
                             result.success(true)
                         } else {
                             pendingPermissionResult = result
                             requestPermissions(
-                                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
                                 REQUEST_NOTIFICATIONS,
                             )
                         }
@@ -98,30 +96,13 @@ class MainActivity : FlutterActivity() {
                     val minute = call.argument<Int>("minute") ?: 0
                     val title = call.argument<String>("title") ?: ""
                     val body = call.argument<String>("body") ?: ""
-                    scheduleReminder(hour, minute, title, body)
+                    ReminderScheduler.saveAndSchedule(this, hour, minute, title, body)
                     result.success(null)
                 }
 
                 "cancelDailyReminder" -> {
-                    cancelReminder()
+                    ReminderScheduler.clearAndCancel(this)
                     result.success(null)
-                }
-
-                "openExternalUrl" -> {
-                    val url = call.argument<String>("url")?.trim().orEmpty()
-                    if (url.isEmpty()) {
-                        result.success(false)
-                    } else {
-                        try {
-                            val viewIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            }
-                            startActivity(viewIntent)
-                            result.success(true)
-                        } catch (_: Exception) {
-                            result.success(false)
-                        }
-                    }
                 }
 
                 "saveJsonExport" -> {
@@ -145,8 +126,130 @@ class MainActivity : FlutterActivity() {
                     }
                 }
 
+                "shareJsonExport" -> {
+                    val filename = call.argument<String>("filename")?.trim().orEmpty()
+                        .ifEmpty { "evangelizae-export.json" }
+                    val content = call.argument<String>("content").orEmpty()
+                    result.success(shareExportFile(filename, content))
+                }
+
+                "pickJsonImport" -> {
+                    try {
+                        pendingImportResult = result
+                        val openIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "*/*"
+                            putExtra(
+                                Intent.EXTRA_MIME_TYPES,
+                                arrayOf("application/json", "text/plain", "application/octet-stream"),
+                            )
+                        }
+                        @Suppress("DEPRECATION")
+                        startActivityForResult(openIntent, REQUEST_OPEN_IMPORT)
+                    } catch (_: Exception) {
+                        pendingImportResult = null
+                        result.success(null)
+                    }
+                }
+
+                "shareText" -> {
+                    val text = call.argument<String>("text")?.trim().orEmpty()
+                    val subject = call.argument<String>("subject")?.trim()
+                    if (text.isEmpty()) {
+                        result.success(false)
+                    } else {
+                        result.success(sharePlainText(text, subject))
+                    }
+                }
+
+                "sendNativeFeedback" -> {
+                    val subject = call.argument<String>("subject")?.trim().orEmpty()
+                    val body = call.argument<String>("body")?.trim().orEmpty()
+                    result.success(dispatchNativeFeedback(subject, body))
+                }
+
+                "getAppVersion" -> {
+                    val version = try {
+                        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            packageManager.getPackageInfo(
+                                packageName,
+                                PackageManager.PackageInfoFlags.of(0),
+                            )
+                        } else {
+                            @Suppress("DEPRECATION")
+                            packageManager.getPackageInfo(packageName, 0)
+                        }
+                        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            info.longVersionCode
+                        } else {
+                            @Suppress("DEPRECATION")
+                            info.versionCode.toLong()
+                        }
+                        "${info.versionName ?: "1.0.0"}+$code"
+                    } catch (_: Exception) {
+                        "1.0.0+1"
+                    }
+                    result.success(version)
+                }
+
                 else -> result.notImplemented()
             }
+        }
+    }
+
+    private fun shareExportFile(filename: String, content: String): Boolean {
+        return try {
+            val dir = File(cacheDir, "exports").apply { mkdirs() }
+            val safeName = filename.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            val file = File(dir, safeName)
+            file.writeText(content, Charsets.UTF_8)
+            val uri = FileProvider.getUriForFile(
+                this,
+                "$packageName.fileprovider",
+                file,
+            )
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/json"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(sendIntent, filename))
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun sharePlainText(text: String, subject: String?): Boolean {
+        return try {
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+                if (!subject.isNullOrEmpty()) {
+                    putExtra(Intent.EXTRA_SUBJECT, subject)
+                }
+            }
+            startActivity(Intent.createChooser(sendIntent, subject ?: "Evangelizae"))
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun dispatchNativeFeedback(subject: String, body: String): Boolean {
+        val mailUri = Uri.parse(
+            "mailto:$FEEDBACK_EMAIL?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}",
+        )
+        val mailIntent = Intent(Intent.ACTION_SENDTO, mailUri)
+        return try {
+            if (mailIntent.resolveActivity(packageManager) != null) {
+                startActivity(mailIntent)
+                true
+            } else {
+                sharePlainText("$subject\n\n$body", subject)
+            }
+        } catch (_: Exception) {
+            sharePlainText("$subject\n\n$body", subject)
         }
     }
 
@@ -184,63 +287,29 @@ class MainActivity : FlutterActivity() {
             } else {
                 exportResult?.success(false)
             }
-        }
-    }
-
-    private fun scheduleReminder(hour: Int, minute: Int, title: String, body: String) {
-        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = Intent(this, ReminderReceiver::class.java).apply {
-            putExtra(ReminderReceiver.EXTRA_TITLE, title)
-            putExtra(ReminderReceiver.EXTRA_BODY, body)
-        }
-        val pendingIntent = PendingIntent.getBroadcast(
-            this,
-            ReminderReceiver.NOTIFICATION_ID,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
-        val tz = TimeZone.getTimeZone("America/Sao_Paulo")
-        val now = Calendar.getInstance(tz)
-        val next = Calendar.getInstance(tz).apply {
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            if (!after(now)) {
-                add(Calendar.DAY_OF_YEAR, 1)
+        } else if (requestCode == REQUEST_OPEN_IMPORT) {
+            val importResult = pendingImportResult
+            pendingImportResult = null
+            if (resultCode == Activity.RESULT_OK && data?.data != null) {
+                val text = try {
+                    contentResolver.openInputStream(data.data!!)?.bufferedReader(Charsets.UTF_8)?.use {
+                        it.readText()
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+                importResult?.success(text)
+            } else {
+                importResult?.success(null)
             }
         }
-
-        alarmManager.setInexactRepeating(
-            AlarmManager.RTC_WAKEUP,
-            next.timeInMillis,
-            AlarmManager.INTERVAL_DAY,
-            pendingIntent,
-        )
-    }
-
-    private fun cancelReminder() {
-        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = Intent(this, ReminderReceiver::class.java)
-        val pendingIntent = PendingIntent.getBroadcast(
-            this,
-            ReminderReceiver.NOTIFICATION_ID,
-            intent,
-            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
-        )
-        if (pendingIntent != null) {
-            alarmManager.cancel(pendingIntent)
-            pendingIntent.cancel()
-        }
-        val notificationManager =
-            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.cancel(ReminderReceiver.NOTIFICATION_ID)
     }
 
     companion object {
         private const val CHANNEL_NAME = "com.evangelizae.app/mobile_ux"
+        private const val FEEDBACK_EMAIL = "contato@evangelizae.com"
         private const val REQUEST_NOTIFICATIONS = 4101
         private const val REQUEST_CREATE_EXPORT = 4102
+        private const val REQUEST_OPEN_IMPORT = 4103
     }
 }
