@@ -90,6 +90,8 @@ class PreferencesNotifier extends Notifier<Preferences> {
       change((current) => dismissReminderToday(current, ref.read(clockProvider)()));
 
   void markRosaryGuideSeen() => change(dismissRosaryGuide);
+
+  void dismissBeta() => change(dismissBetaNotice);
 }
 
 /// Mobile-specific UX settings (`evangelizae-mobile-ux` v1): haptics (off by
