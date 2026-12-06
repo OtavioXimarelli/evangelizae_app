@@ -6,7 +6,7 @@
          Never requested at launch; prompted only when the user enables the OS reminder. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="evangelizae_app"
+        android:label="Evangelizae"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

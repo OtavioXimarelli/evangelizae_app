@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#142F29</color>
+    <color name="chapel_paper_light">#F3ECDF</color>
+    <color name="chapel_paper_dark">#171916</color>
+</resources>
