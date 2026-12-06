@@ -136,6 +136,42 @@ class PersistenceService {
 
   String exportJson() => const JsonEncoder.withIndent('  ').convert(exportData());
 
+  /// Restores a backup produced by [exportJson]: every `evangelizae-*`
+  /// entry in the payload is validated against the export schema and
+  /// written back to the store. Returns how many entries were restored.
+  ///
+  /// Throws [FormatException] when the payload is not a genuine Evangelizae
+  /// export, so a random or truncated `.json` file is rejected honestly
+  /// instead of corrupting local state.
+  int importJson(String raw) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on FormatException {
+      throw const FormatException('not a JSON document');
+    }
+    if (decoded is! Map) throw const FormatException('not a JSON object');
+    if (decoded['format'] != exportFormat) {
+      throw const FormatException('format is not "$exportFormat"');
+    }
+    final version = decoded['version'];
+    if (version is! int || version < 1 || version > exportVersion) {
+      throw const FormatException('unsupported export version');
+    }
+    final data = decoded['data'];
+    if (data is! Map) throw const FormatException('missing export data');
+    var restored = 0;
+    for (final entry in data.entries) {
+      final key = entry.key;
+      if (key is! String || !key.startsWith(appKeyPrefix)) continue;
+      final value = entry.value;
+      if (value == null) continue;
+      _store.setItem(key, value is String ? value : jsonEncode(value));
+      restored += 1;
+    }
+    return restored;
+  }
+
   /// Complete deletion of all local Evangelizae data.
   void deleteAll() => _store.removeByPrefix(appKeyPrefix);
 

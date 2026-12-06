@@ -6,11 +6,24 @@ library;
 
 import 'rosary_engine.dart';
 
+/// How familiar the person is with praying the Rosary, selected optionally
+/// during local onboarding to tailor guidance without creating an account.
+enum PrayerFamiliarity { unset, beginner, returning, regular }
+
+const prayerFamiliarityNames = {
+  PrayerFamiliarity.unset: 'unset',
+  PrayerFamiliarity.beginner: 'beginner',
+  PrayerFamiliarity.returning: 'returning',
+  PrayerFamiliarity.regular: 'regular',
+};
+
 class MobileUxPreferences {
   const MobileUxPreferences({
     required this.hapticsEnabled,
     required this.osReminderEnabled,
     required this.focusPromptDismissed,
+    this.familiarity = PrayerFamiliarity.unset,
+    this.preferredDevotion = DevotionType.rosario,
   });
 
   /// Feather-light tick on mystery/completion boundaries. Off by default (§6.5).
@@ -23,21 +36,33 @@ class MobileUxPreferences {
   /// Whether the user dismissed the gentle Focus/DND invitation inside prayer.
   final bool focusPromptDismissed;
 
+  /// Self-selected familiarity path from local onboarding (`v2`).
+  final PrayerFamiliarity familiarity;
+
+  /// Preferred starting devotion highlighted during onboarding (`v2`).
+  final DevotionType preferredDevotion;
+
   static const initial = MobileUxPreferences(
     hapticsEnabled: false,
     osReminderEnabled: false,
     focusPromptDismissed: false,
+    familiarity: PrayerFamiliarity.unset,
+    preferredDevotion: DevotionType.rosario,
   );
 
   MobileUxPreferences copyWith({
     bool? hapticsEnabled,
     bool? osReminderEnabled,
     bool? focusPromptDismissed,
+    PrayerFamiliarity? familiarity,
+    DevotionType? preferredDevotion,
   }) {
     return MobileUxPreferences(
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       osReminderEnabled: osReminderEnabled ?? this.osReminderEnabled,
       focusPromptDismissed: focusPromptDismissed ?? this.focusPromptDismissed,
+      familiarity: familiarity ?? this.familiarity,
+      preferredDevotion: preferredDevotion ?? this.preferredDevotion,
     );
   }
 }

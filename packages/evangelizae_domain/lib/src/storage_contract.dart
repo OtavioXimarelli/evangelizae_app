@@ -16,9 +16,10 @@
 ///   has a single writer, so it is not ported. Single-field updates
 ///    otherwise behave identically.
 /// - Mobile-only UX toggles (`hapticsEnabled`, `osReminderEnabled`,
-///   `focusPromptDismissed`) live under their own `evangelizae-mobile-ux`
-///   v1 envelope so the web's `evangelizae-preferences` v4 schema stays
-///   100% untouched while export and deletion (`evangelizae-*`) include it.
+///   `focusPromptDismissed`, `familiarity`, `preferredDevotion`) live under
+///   their own `evangelizae-mobile-ux` v2 envelope (migrated losslessly from
+///   v1) so the web's `evangelizae-preferences` v4 schema stays 100%
+///   untouched while export and deletion (`evangelizae-*`) include it.
 library;
 
 import 'liturgical_date.dart';
@@ -44,9 +45,9 @@ class StorageKeys {
   static const String liturgyCachePrefix = 'evangelizae-liturgy-v3-';
 
   /// Mobile-only UX settings (`MobileUxPreferences`), envelope
-  /// `{state: {...}, version: 1}`.
+  /// `{state: {...}, version: 2}` (migrates cleanly from v1).
   static const String mobileUx = 'evangelizae-mobile-ux';
-  static const int mobileUxVersion = 1;
+  static const int mobileUxVersion = 2;
 }
 
 class PersistEnvelope {
@@ -313,19 +314,42 @@ Preferences preferencesFromEnvelope(Object? raw) {
   );
 }
 
+Map<String, Object?> migrateMobileUx(Map<String, Object?> persisted, int version) {
+  if (version >= 2) return persisted;
+  return {
+    ...persisted,
+    'familiarity': persisted['familiarity'] ?? 'unset',
+    'preferredDevotion': persisted['preferredDevotion'] ?? 'rosario',
+  };
+}
+
 Map<String, Object?> mobileUxToJson(MobileUxPreferences ux) => <String, Object?>{
       'hapticsEnabled': ux.hapticsEnabled,
       'osReminderEnabled': ux.osReminderEnabled,
       'focusPromptDismissed': ux.focusPromptDismissed,
+      'familiarity': prayerFamiliarityNames[ux.familiarity],
+      'preferredDevotion': devotionTypeNames[ux.preferredDevotion],
     };
 
 MobileUxPreferences mobileUxFromEnvelope(Object? raw) {
   final envelope = PersistEnvelope.fromJson(raw);
   if (envelope == null) return MobileUxPreferences.initial;
-  final state = envelope.state;
+  final state = migrateMobileUx(envelope.state, envelope.version ?? 0);
   return MobileUxPreferences(
     hapticsEnabled: _jsBoolean(state['hapticsEnabled']),
     osReminderEnabled: _jsBoolean(state['osReminderEnabled']),
     focusPromptDismissed: _jsBoolean(state['focusPromptDismissed']),
+    familiarity: prayerFamiliarityNames.entries
+        .firstWhere(
+          (entry) => entry.value == state['familiarity'],
+          orElse: () => const MapEntry(PrayerFamiliarity.unset, 'unset'),
+        )
+        .key,
+    preferredDevotion: devotionTypeNames.entries
+        .firstWhere(
+          (entry) => entry.value == state['preferredDevotion'],
+          orElse: () => const MapEntry(DevotionType.rosario, 'rosario'),
+        )
+        .key,
   );
 }

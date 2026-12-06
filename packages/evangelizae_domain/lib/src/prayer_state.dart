@@ -119,13 +119,23 @@ PrayerStats getPrayerStats(List<PrayerCompletion> completions, DateTime now) {
 /// `initRosary(devotionOrMystery?, mysteryType?)`: pass [devotion] to
 /// select a non-Rosary devotion, [mysteryType] to pin the Rosary's
 /// mysteries, neither for today's Rosary.
+///
+/// When [preservePreSessionIntentions] is true (default) and no session has
+/// been started yet (`sessionStartedAt == null && !isCompleted`), any
+/// intentions prepared beforehand (e.g. during onboarding) are carried into
+/// the first active session rather than discarded.
 PrayerSessionState initRosary(
   PrayerSessionState state, {
   DevotionType? devotion,
   MysteryType? mysteryType,
+  bool preservePreSessionIntentions = true,
   required DateTime now,
 }) {
   final resolvedDevotion = devotion ?? DevotionType.rosario;
+  final carryIntentions = preservePreSessionIntentions &&
+      state.sessionStartedAt == null &&
+      !state.isCompleted &&
+      state.intentions.isNotEmpty;
   return PrayerSessionState(
     activeDevotion: resolvedDevotion,
     activeMysteryType: mysteryType ?? getDailyMysteryType(getCalendarDateInTimeZone(now)),
@@ -133,7 +143,7 @@ PrayerSessionState initRosary(
     furthestStepIndex: 0,
     sessionStartedAt: jsIsoString(now),
     isCompleted: false,
-    intentions: const [],
+    intentions: carryIntentions ? [...state.intentions] : const [],
     reflection: '',
     completions: state.completions,
   );

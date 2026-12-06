@@ -197,5 +197,68 @@ void main() {
       expect(service.loadPrayerSession().completions, isEmpty);
       expect((jsonDecode(service.exportJson()) as Map)['data'], isEmpty);
     });
+
+    test('importJson round-trips a full backup into a fresh device', () {
+      final backup = serviceOver(populated()).exportJson();
+      final restored = MemoryStore({'some-other-app-key': 'untouched'});
+      final service = serviceOver(restored);
+
+      expect(service.importJson(backup), 3);
+
+      expect(service.loadPreferences().firstName, 'Ana');
+      expect(service.loadPrayerSession().completions, hasLength(1));
+      expect(service.loadPrayerSession().completions.single.devotion, DevotionType.rosario);
+      expect(restored.getItem('evangelizae-liturgy-v3-2026-08-20'), '{"date":"2026-08-20"}');
+      expect(restored.keys(), contains('some-other-app-key'));
+    });
+
+    test('importJson overwrites existing entries with the backup values', () {
+      final backup = serviceOver(populated()).exportJson();
+      final store = MemoryStore();
+      final service = serviceOver(store);
+      service.savePreferences(Preferences.initial.copyWith(firstName: 'Outro'));
+
+      service.importJson(backup);
+
+      expect(service.loadPreferences().firstName, 'Ana');
+    });
+
+    test('importJson rejects payloads that are not genuine exports', () {
+      final service = serviceOver(MemoryStore());
+
+      expect(() => service.importJson('{not json'), throwsFormatException);
+      expect(() => service.importJson('["array"]'), throwsFormatException);
+      expect(
+        () => service.importJson('{"format":"something-else","version":1,"data":{}}'),
+        throwsFormatException,
+      );
+      expect(
+        () => service.importJson('{"format":"evangelizae-export","version":99,"data":{}}'),
+        throwsFormatException,
+      );
+      expect(
+        () => service.importJson('{"format":"evangelizae-export","version":1}'),
+        throwsFormatException,
+      );
+    });
+
+    test('importJson ignores entries outside the evangelizae-* prefix', () {
+      final store = MemoryStore({'foreign-key': 'keep'});
+      final service = serviceOver(store);
+
+      final restored = service.importJson(jsonEncode({
+        'format': PersistenceService.exportFormat,
+        'version': PersistenceService.exportVersion,
+        'exportedAt': '2026-08-20T21:00:00.000Z',
+        'data': {
+          'foreign-key': {'evil': true},
+          'evangelizae-preferences': {'state': {'firstName': 'Ana'}, 'version': 4},
+        },
+      }));
+
+      expect(restored, 1);
+      expect(store.getItem('foreign-key'), 'keep');
+      expect(service.loadPreferences().firstName, 'Ana');
+    });
   });
 }

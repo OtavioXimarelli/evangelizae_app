@@ -19,10 +19,12 @@ void main() {
       expect(ux.hapticsEnabled, isFalse);
       expect(ux.osReminderEnabled, isFalse);
       expect(ux.focusPromptDismissed, isFalse);
+      expect(ux.familiarity, PrayerFamiliarity.unset);
+      expect(ux.preferredDevotion, DevotionType.rosario);
       expect(store.keys(), isEmpty);
     });
 
-    test('round-trips under evangelizae-mobile-ux v1 and participates in export/delete', () {
+    test('round-trips under evangelizae-mobile-ux v2 and participates in export/delete', () {
       final store = MemoryStore();
       final service = PersistenceService(
         store: store,
@@ -34,6 +36,8 @@ void main() {
           hapticsEnabled: true,
           osReminderEnabled: true,
           focusPromptDismissed: true,
+          familiarity: PrayerFamiliarity.regular,
+          preferredDevotion: DevotionType.saoJose,
         ),
       );
 
@@ -41,6 +45,8 @@ void main() {
       expect(reloaded.hapticsEnabled, isTrue);
       expect(reloaded.osReminderEnabled, isTrue);
       expect(reloaded.focusPromptDismissed, isTrue);
+      expect(reloaded.familiarity, PrayerFamiliarity.regular);
+      expect(reloaded.preferredDevotion, DevotionType.saoJose);
 
       final exported = jsonDecode(service.exportJson()) as Map<String, Object?>;
       final data = exported['data'] as Map<String, Object?>;
@@ -49,6 +55,34 @@ void main() {
 
       service.deleteAll();
       expect(PersistenceService(store: store).loadMobileUx().hapticsEnabled, isFalse);
+      expect(
+        PersistenceService(store: store).loadMobileUx().familiarity,
+        PrayerFamiliarity.unset,
+      );
+    });
+
+    test('migrates legacy evangelizae-mobile-ux v1 envelopes losslessly to v2', () {
+      final store = MemoryStore({
+        StorageKeys.mobileUx: jsonEncode({
+          'state': {
+            'hapticsEnabled': true,
+            'osReminderEnabled': false,
+            'focusPromptDismissed': true,
+          },
+          'version': 1,
+        }),
+      });
+
+      final service = PersistenceService(store: store);
+      final migrated = service.loadMobileUx();
+      expect(migrated.hapticsEnabled, isTrue);
+      expect(migrated.osReminderEnabled, isFalse);
+      expect(migrated.focusPromptDismissed, isTrue);
+      expect(migrated.familiarity, PrayerFamiliarity.unset);
+      expect(migrated.preferredDevotion, DevotionType.rosario);
+
+      final persistedRaw = jsonDecode(store.getItem(StorageKeys.mobileUx)!) as Map<String, Object?>;
+      expect(persistedRaw['version'], StorageKeys.mobileUxVersion);
     });
   });
 

@@ -44,6 +44,21 @@ void main() {
       expect(state.intentions, isEmpty);
     });
 
+    test('carries pre-session onboarding intentions into the first session only', () {
+      var preSession = initialPrayerState(now);
+      preSession = addIntention(preSession, 'Pela minha família');
+      preSession = addIntention(preSession, 'Pela paz');
+      expect(preSession.sessionStartedAt, isNull);
+
+      final firstStarted = initRosary(preSession, now: now);
+      expect(firstStarted.sessionStartedAt, isNotNull);
+      expect(firstStarted.intentions, ['Pela minha família', 'Pela paz']);
+
+      // Starting another session over an already-started session resets intentions.
+      final restarted = initRosary(firstStarted, now: now);
+      expect(restarted.intentions, isEmpty);
+    });
+
     test('advanceStep never passes the final step and keeps the furthest reached', () {
       var state = initRosary(initialPrayerState(now), now: now);
       for (var i = 0; i < 100; i++) {
