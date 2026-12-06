@@ -11,9 +11,13 @@ import '../onboarding/welcome_page.dart';
 import '../shared/chapel_page_scaffold.dart';
 import 'info_pages.dart';
 
-/// Settings tab: reading comfort, theme, prayer window, optional name,
-/// internal & OS daily reminder, feather-light haptics (off by default),
-/// JSON export, complete local-data deletion, and mission/privacy pages.
+const String sourceRepositoryUrl = 'https://github.com/OtavioXimarelli/evangelizae_app';
+const String betaFeedbackUrl = 'https://github.com/OtavioXimarelli/evangelizae_app/issues/new';
+
+/// Settings tab: reading comfort (with live preview), theme, prayer window,
+/// optional name, internal & OS daily reminder, feather-light haptics (off by
+/// default), native JSON file export, complete local-data deletion, and
+/// mission/privacy/open-source/feedback links.
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
 
@@ -77,10 +81,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
     final json = ref.read(dataOwnershipProvider).exportJson();
+    final dateKey = getDateKeyInTimeZone(ref.read(clockProvider)());
+    final filename = 'evangelizae-dados-$dateKey.json';
     Clipboard.setData(ClipboardData(text: json)).ignore();
+
     await showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text(l10n.settingsExport),
         content: SizedBox(
           width: double.maxFinite,
@@ -88,7 +95,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.settingsExportSuccess, style: Theme.of(context).textTheme.bodyMedium),
+              Text(l10n.settingsExportSuccess, style: Theme.of(dialogContext).textTheme.bodyMedium),
               const SizedBox(height: 12),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 240),
@@ -101,7 +108,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   child: SingleChildScrollView(
                     child: SelectableText(
                       json,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
+                      style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
                     ),
                   ),
                 ),
@@ -110,9 +117,22 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
         ),
         actions: [
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(l10n.commonClose),
+          ),
+          FilledButton.icon(
+            onPressed: () async {
+              await ref.read(mobileUxPlatformProvider).saveJsonExport(
+                    filename: filename,
+                    content: json,
+                  );
+              if (dialogContext.mounted) {
+                Navigator.of(dialogContext).pop();
+              }
+            },
+            icon: const Icon(Icons.download_outlined, size: 18),
+            label: Text(l10n.mobileExportSaveFile),
           ),
         ],
       ),
@@ -157,6 +177,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final preferences = ref.watch(preferencesProvider);
     final mobileUx = ref.watch(mobileUxProvider);
     final notifier = ref.read(preferencesProvider.notifier);
+    final scale = readerScaleFactor(preferences.readerScale);
 
     return ChapelPageScaffold(
       eyebrow: l10n.settingsEyebrow,
@@ -248,6 +269,26 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   selected: preferences.readerScale,
                   onSelected: notifier.setReaderScale,
                 ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: tokens.paper,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: tokens.rule),
+                  ),
+                  child: Text(
+                    RosaryPrayers.hailMaryPt,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontFamily: 'Source Serif 4',
+                      fontSize: 17.5 * scale,
+                      height: 1.65,
+                      color: tokens.ink,
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 20),
                 Text(l10n.settingsThemeLabel, style: textTheme.titleMedium),
                 const SizedBox(height: 10),
@@ -300,7 +341,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
           const SizedBox(height: 28),
 
-          // Institutional & onboarding links
+          // Institutional, source, feedback & onboarding links
           ChapelPanel(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Column(
@@ -342,6 +383,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       ),
                     ),
                   ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  title: Text(l10n.navigationSource),
+                  trailing: Icon(Icons.open_in_new, size: 18, color: tokens.mutedInk),
+                  onTap: () => ref.read(mobileUxPlatformProvider).openExternalUrl(sourceRepositoryUrl),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  title: Text(l10n.settingsFeedback),
+                  trailing: Icon(Icons.open_in_new, size: 18, color: tokens.mutedInk),
+                  onTap: () => ref.read(mobileUxPlatformProvider).openExternalUrl(betaFeedbackUrl),
                 ),
               ],
             ),

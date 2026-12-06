@@ -1,6 +1,7 @@
 package com.evangelizae.app
 
 import android.Manifest
+import android.app.Activity
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -19,6 +20,8 @@ import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
     private var pendingPermissionResult: MethodChannel.Result? = null
+    private var pendingExportResult: MethodChannel.Result? = null
+    private var pendingExportContent: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -121,6 +124,27 @@ class MainActivity : FlutterActivity() {
                     }
                 }
 
+                "saveJsonExport" -> {
+                    val filename = call.argument<String>("filename")?.trim().orEmpty()
+                        .ifEmpty { "evangelizae-export.json" }
+                    val content = call.argument<String>("content").orEmpty()
+                    try {
+                        pendingExportResult = result
+                        pendingExportContent = content
+                        val createIntent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "application/json"
+                            putExtra(Intent.EXTRA_TITLE, filename)
+                        }
+                        @Suppress("DEPRECATION")
+                        startActivityForResult(createIntent, REQUEST_CREATE_EXPORT)
+                    } catch (_: Exception) {
+                        pendingExportResult = null
+                        pendingExportContent = null
+                        result.success(false)
+                    }
+                }
+
                 else -> result.notImplemented()
             }
         }
@@ -137,6 +161,29 @@ class MainActivity : FlutterActivity() {
                 grantResults[0] == PackageManager.PERMISSION_GRANTED
             pendingPermissionResult?.success(granted)
             pendingPermissionResult = null
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_CREATE_EXPORT) {
+            val exportResult = pendingExportResult
+            val content = pendingExportContent
+            pendingExportResult = null
+            pendingExportContent = null
+            if (resultCode == Activity.RESULT_OK && data?.data != null && content != null) {
+                val ok = try {
+                    contentResolver.openOutputStream(data.data!!)?.use { stream ->
+                        stream.write(content.toByteArray(Charsets.UTF_8))
+                    } != null
+                } catch (_: Exception) {
+                    false
+                }
+                exportResult?.success(ok)
+            } else {
+                exportResult?.success(false)
+            }
         }
     }
 
@@ -194,5 +241,6 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val CHANNEL_NAME = "com.evangelizae.app/mobile_ux"
         private const val REQUEST_NOTIFICATIONS = 4101
+        private const val REQUEST_CREATE_EXPORT = 4102
     }
 }

@@ -20,6 +20,7 @@ abstract class MobileUxPlatform {
   Future<void> cancelDailyReminder();
   Future<void> featherTick();
   Future<bool> openExternalUrl(String url);
+  Future<bool> saveJsonExport({required String filename, required String content});
 }
 
 class MethodChannelMobileUxPlatform implements MobileUxPlatform {
@@ -124,6 +125,21 @@ class MethodChannelMobileUxPlatform implements MobileUxPlatform {
   Future<bool> openExternalUrl(String url) async {
     try {
       return await _channel.invokeMethod<bool>('openExternalUrl', {'url': url}) ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> saveJsonExport({required String filename, required String content}) async {
+    try {
+      return await _channel.invokeMethod<bool>('saveJsonExport', {
+            'filename': filename,
+            'content': content,
+          }) ??
+          false;
     } on MissingPluginException {
       return false;
     } on PlatformException {

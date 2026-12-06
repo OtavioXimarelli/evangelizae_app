@@ -75,6 +75,32 @@ import UserNotifications
           }
         }
 
+      case "saveJsonExport":
+        let args = call.arguments as? [String: Any]
+        let filename = (args?["filename"] as? String) ?? "evangelizae-export.json"
+        let content = (args?["content"] as? String) ?? ""
+        let fileUrl = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
+        do {
+          try content.write(to: fileUrl, atomically: true, encoding: .utf8)
+          DispatchQueue.main.async {
+            let rootVc = UIApplication.shared.connectedScenes
+              .compactMap { $0 as? UIWindowScene }
+              .flatMap { $0.windows }
+              .first { $0.isKeyWindow }?.rootViewController
+            guard let presenter = rootVc else {
+              result(false)
+              return
+            }
+            let activityVc = UIActivityViewController(activityItems: [fileUrl], applicationActivities: nil)
+            activityVc.popoverPresentationController?.sourceView = presenter.view
+            presenter.present(activityVc, animated: true) {
+              result(true)
+            }
+          }
+        } catch {
+          result(false)
+        }
+
       default:
         result(FlutterMethodNotImplemented)
       }

@@ -526,5 +526,6 @@
   "mobileFocusOpenSettings": "Configurar Não Perturbar",
   "mobileFocusActiveBadge": "Modo Não Perturbar ativo",
   "mobileImmersiveLabel": "Ocultar barras do sistema durante a oração",
-  "mobileHistoryOpen": "Abrir histórico privado"
+  "mobileHistoryOpen": "Abrir histórico privado",
+  "mobileExportSaveFile": "Salvar arquivo .json"
 }
