@@ -4,17 +4,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/chapel_tokens.dart';
 import '../rosary/rosary_prayer_screen.dart';
 import '../settings/info_pages.dart';
 import '../shared/chapel_page_scaffold.dart';
 import 'onboarding_page.dart';
 
-/// Public introduction & mission screen (`MOBILE_PORT_GUIDE.md` §3.1).
-/// Shown on fresh install before onboarding, and reachable anytime from
-/// Settings ("Ver a página inicial pública"). Presents what Evangelizae is,
-/// who it serves, and what it deliberately refuses to be.
-class WelcomePage extends ConsumerWidget {
+/// Mobile-first threshold screen (`MOBILE_PORT_GUIDE.md` §3.1, §6, §7.1).
+/// Replaces the long web-style marketing scroll with a viewport-fitted native
+/// mobile experience:
+/// - Sculpted Chapel Portal hero with live liturgical season & tappable Today's
+///   Mysteries bottom sheet
+/// - Swipeable 3-card contemplative pager (Presence, Daily Companion, Trust)
+/// - Anchored one-handed thumb-zone dock ("Preparar meu espaço" & "Rezar agora")
+class WelcomePage extends ConsumerStatefulWidget {
   const WelcomePage({
     super.key,
     this.isPreviewFromSettings = false,
@@ -28,10 +32,27 @@ class WelcomePage extends ConsumerWidget {
   /// "Rezar agora" so `AppShell` mounts underneath the pushed prayer screen.
   final VoidCallback? onStartDirectRosaryFromRoot;
 
+  @override
+  ConsumerState<WelcomePage> createState() => _WelcomePageState();
+}
+
+class _WelcomePageState extends ConsumerState<WelcomePage> {
+  final PageController _pageController = PageController();
+  int _currentSlide = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
   void _openOnboarding(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (routeContext) => OnboardingPage(
+          onStartPrayerAfterFinish: widget.isPreviewFromSettings
+              ? null
+              : widget.onStartDirectRosaryFromRoot,
           onFinished: () {
             if (Navigator.of(routeContext).canPop()) {
               Navigator.of(routeContext).pop();
@@ -42,26 +63,182 @@ class WelcomePage extends ConsumerWidget {
     );
   }
 
-  void _prayNow(BuildContext context, WidgetRef ref) {
+  void _prayNow(BuildContext context, {MysteryType? mysteryType}) {
     final isOnboarded = ref.read(preferencesProvider).onboardedAt != null;
     if (!isOnboarded) {
       ref.read(preferencesProvider.notifier).finishOnboarding();
     }
-    ref.read(prayerSessionProvider.notifier).start();
-    if (isPreviewFromSettings) {
+    ref.read(prayerSessionProvider.notifier).start(mysteryType: mysteryType);
+    if (widget.isPreviewFromSettings) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(builder: (context) => const RosaryPrayerScreen()),
       );
       return;
     }
-    onStartDirectRosaryFromRoot?.call();
+    widget.onStartDirectRosaryFromRoot?.call();
+  }
+
+  void _goToSlide(int index, {required bool reduceMotion}) {
+    final target = index.clamp(0, 2);
+    if (!_pageController.hasClients) return;
+    if (reduceMotion) {
+      _pageController.jumpToPage(target);
+    } else {
+      _pageController.animateToPage(
+        target,
+        duration: const Duration(milliseconds: 200),
+        curve: AppTheme.sacredCurve,
+      );
+    }
+  }
+
+  Future<void> _showTodayMysteriesSheet(
+    BuildContext context, {
+    required DayContext dayContext,
+    required String seasonName,
+    required String mysteryName,
+  }) {
+    final tokens = ChapelTokens.of(context);
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: tokens.paper,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) {
+        final l10n = AppLocalizations.of(sheetContext);
+        final textTheme = Theme.of(sheetContext).textTheme;
+        final mysteryGroup = rosaryMysteries[dayContext.mystery]!;
+
+        return DraggableScrollableSheet(
+          initialChildSize: 0.72,
+          minChildSize: 0.48,
+          maxChildSize: 0.92,
+          expand: false,
+          builder: (sheetContext, scrollController) {
+            return Column(
+              children: [
+                const SizedBox(height: 10),
+                ExcludeSemantics(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: tokens.rule,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 14, 12, 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ChapelEyebrow(
+                              '$seasonName · ${mysteryGroup.daysPt}',
+                              accent: true,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(mysteryName, style: textTheme.headlineMedium),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.commonClose,
+                        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                        icon: Icon(Icons.close, color: tokens.mutedInk),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: ListView(
+                    controller: scrollController,
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                    children: [
+                      for (final decade in mysteryGroup.decades)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: ChapelPanel(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: 30,
+                                  height: 30,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: tokens.paperDeep,
+                                    border: Border.all(color: tokens.rule),
+                                  ),
+                                  child: Text(
+                                    '${decade.decadeNumber}',
+                                    style: textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: tokens.seasonAccent,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(decade.namePt, style: textTheme.titleMedium),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        '${l10n.rosaryFruit}: ${decade.fruitPt}',
+                                        style: textTheme.bodySmall?.copyWith(
+                                          color: tokens.seasonAccent,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
+                  decoration: BoxDecoration(
+                    color: tokens.paper,
+                    border: Border(top: BorderSide(color: tokens.rule)),
+                  ),
+                  child: ChapelPrimaryButton(
+                    label: l10n.rosaryPrayTodayAction,
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      _prayNow(context, mysteryType: dayContext.mystery);
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
-    final textTheme = Theme.of(context).textTheme;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final now = ref.watch(clockProvider)();
     final dayContext = getDayContext(now);
     final isOnboarded = ref.watch(preferencesProvider.select((p) => p.onboardedAt != null));
@@ -71,12 +248,12 @@ class WelcomePage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: tokens.paper,
-      appBar: isPreviewFromSettings
+      appBar: widget.isPreviewFromSettings
           ? AppBar(
               leading: IconButton(
                 tooltip: l10n.commonBack,
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_back),
+                icon: const Icon(Icons.arrow_back_rounded),
               ),
               title: const Text('Evangelizae'),
             )
@@ -84,210 +261,308 @@ class WelcomePage extends ConsumerWidget {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 800),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 48),
-              children: [
-                // Brand header
-                Row(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+                final isCompactHeight = constraints.maxHeight < 650 || textScale > 1.3;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    EvangelizaeMark(size: 48, semanticLabel: l10n.brandAriaLabel),
-                    const SizedBox(width: 14),
+                    // 1. Upper Sculpted Chapel Portal Niche
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        widget.isPreviewFromSettings ? 4 : (isCompactHeight ? 8 : 16),
+                        20,
+                        0,
+                      ),
+                      child: _ChapelPortalCard(
+                        compact: isCompactHeight,
+                        brandAriaLabel: l10n.brandAriaLabel,
+                        tagline: l10n.brandTagline,
+                        seasonName: seasonName,
+                        mysteryName: mysteryName,
+                        peekTooltip: l10n.mobileWelcomePeekMysteries,
+                        onTapTodayPill: () => _showTodayMysteriesSheet(
+                          context,
+                          dayContext: dayContext,
+                          seasonName: seasonName,
+                          mysteryName: mysteryName,
+                        ),
+                      ),
+                    ),
+
+                    // 2. Swipeable 3-Card Contemplative Pager
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: PageView(
+                        controller: _pageController,
+                        onPageChanged: (index) => setState(() => _currentSlide = index),
                         children: [
-                          Text(
-                            'Evangelizae',
-                            style: textTheme.titleLarge?.copyWith(height: 1.1),
+                          _SlideScrollGuard(
+                            child: _PresenceSlide(
+                              eyebrow: l10n.homeEyebrow,
+                              title: l10n.homeTitle,
+                              subtitle: l10n.homeSubtitle,
+                              compact: isCompactHeight,
+                            ),
                           ),
-                          Text(
-                            l10n.brandTagline,
-                            style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                          _SlideScrollGuard(
+                            child: _CompanionSlide(
+                              rosaryTitle: l10n.homeRosaryTitle,
+                              rosaryBody: l10n.homeRosaryBody,
+                              liturgyTitle: l10n.homeLiturgyTitle,
+                              liturgyBody: l10n.homeLiturgyBody,
+                              personalTitle: l10n.homePersonalTitle,
+                              personalBody: l10n.homePersonalBody,
+                              quote: l10n.homeQuote,
+                              quoteSource: l10n.homeQuoteSource,
+                            ),
+                          ),
+                          _SlideScrollGuard(
+                            child: _CommitmentsSlide(
+                              eyebrow: l10n.homeCommitmentsEyebrow,
+                              commitFree: l10n.homeCommitFree,
+                              commitAds: l10n.homeCommitAds,
+                              commitData: l10n.homeCommitData,
+                              commitRank: l10n.homeCommitRank,
+                              missionLabel: l10n.homeSecondaryAction,
+                              onOpenMission: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (context) => const AboutPage(),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // 3. Anchored One-Handed Thumb-Zone Dock
+                    Container(
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        isCompactHeight ? 6 : 10,
+                        20,
+                        isCompactHeight ? 12 : 18,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tokens.paper,
+                        border: Border(
+                          top: BorderSide(color: tokens.rule.withValues(alpha: 0.7)),
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Pager Dots + Quick Mission Link
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _SlideDotsControl(
+                                currentSlide: _currentSlide,
+                                reduceMotion: reduceMotion,
+                                onSelectSlide: (i) =>
+                                    _goToSlide(i, reduceMotion: reduceMotion),
+                              ),
+                              Flexible(
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    minimumSize: const Size(64, 48),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 8,
+                                    ),
+                                  ),
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (context) => const AboutPage(),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    l10n.homeSecondaryAction,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: isCompactHeight ? 4 : 8),
+                          if (isOnboarded && widget.isPreviewFromSettings)
+                            ChapelPrimaryButton(
+                              label: l10n.homeSanctuaryAction,
+                              onPressed: () => Navigator.of(context).pop(),
+                            )
+                          else
+                            ChapelPrimaryButton(
+                              label: l10n.homePrimaryAction,
+                              onPressed: () => _openOnboarding(context),
+                            ),
+                          SizedBox(height: isCompactHeight ? 8 : 10),
+                          ChapelSecondaryButton(
+                            label: l10n.homeDirectRosary,
+                            onPressed: () => _prayNow(context),
                           ),
                         ],
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 32),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-                // Hero
-                ChapelEyebrow(l10n.homeEyebrow, accent: true),
-                const SizedBox(height: 14),
-                Text(l10n.homeTitle, style: textTheme.displayMedium),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.homeSubtitle,
-                  style: textTheme.bodyLarge?.copyWith(color: tokens.mutedInk),
-                ),
-                const SizedBox(height: 28),
+/// Sculpted deep-chapel architectural card anchoring the top of the mobile
+/// welcome screen with a custom sanctuary arch backdrop and live liturgical pill.
+class _ChapelPortalCard extends StatelessWidget {
+  const _ChapelPortalCard({
+    required this.compact,
+    required this.brandAriaLabel,
+    required this.tagline,
+    required this.seasonName,
+    required this.mysteryName,
+    required this.peekTooltip,
+    required this.onTapTodayPill,
+  });
 
-                // Primary & direct CTAs
-                if (isOnboarded && isPreviewFromSettings)
-                  ChapelPrimaryButton(
-                    label: l10n.homeSanctuaryAction,
-                    onPressed: () => Navigator.of(context).pop(),
-                  )
-                else
-                  ChapelPrimaryButton(
-                    label: l10n.homePrimaryAction,
-                    onPressed: () => _openOnboarding(context),
-                  ),
-                const SizedBox(height: 12),
-                ChapelSecondaryButton(
-                  label: l10n.homeDirectRosary,
-                  onPressed: () => _prayNow(context, ref),
+  final bool compact;
+  final String brandAriaLabel;
+  final String tagline;
+  final String seasonName;
+  final String mysteryName;
+  final String peekTooltip;
+  final VoidCallback onTapTodayPill;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = ChapelTokens.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    const ivory = Color(0xFFF6EFE2);
+    const warmBrass = Color(0xFFD5B16E);
+    final cardSurface = isDark ? const Color(0xFF1F2724) : const Color(0xFF162925);
+
+    if (compact) {
+      return Container(
+        decoration: BoxDecoration(
+          color: cardSurface,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: warmBrass.withValues(alpha: 0.28)),
+        ),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                EvangelizaeMark(
+                  size: 34,
+                  withBadgeBackground: false,
+                  semanticLabel: brandAriaLabel,
                 ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (context) => const AboutPage()),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text(
+                    'Evangelizae',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Source Serif 4',
+                      fontSize: 19,
+                      fontWeight: FontWeight.w600,
+                      color: ivory,
                     ),
-                    child: Text(l10n.homeSecondaryAction),
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _TodayLiturgicalPill(
+              seasonName: seasonName,
+              mysteryName: mysteryName,
+              semanticHint: peekTooltip,
+              onTap: onTapTodayPill,
+            ),
+          ],
+        ),
+      );
+    }
 
-                const SizedBox(height: 24),
-
-                // Today's liturgical context strip
-                ChapelPanel(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.homeTodaySeasonLabel, style: textTheme.bodySmall),
-                            const SizedBox(height: 2),
-                            Text(seasonName, style: textTheme.titleMedium),
-                          ],
-                        ),
-                      ),
-                      Container(width: 1, height: 34, color: tokens.rule),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.homeTodayMysteryLabel, style: textTheme.bodySmall),
-                            const SizedBox(height: 2),
-                            Text(mysteryName, style: textTheme.titleMedium),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.32 : 0.12),
+            offset: const Offset(0, 14),
+            blurRadius: 34,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: CustomPaint(
+          foregroundPainter: _PortalArchFramePainter(
+            archColor: warmBrass.withValues(alpha: 0.22),
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0, -0.25),
+                radius: 1.05,
+                colors: [
+                  const Color(0xFF243B35),
+                  cardSurface,
+                ],
+              ),
+              border: Border.all(color: tokens.seasonAccent.withValues(alpha: 0.35)),
+              borderRadius: BorderRadius.circular(28),
+            ),
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                EvangelizaeMark(
+                  size: 58,
+                  withBadgeBackground: false,
+                  semanticLabel: brandAriaLabel,
                 ),
-
-                const SizedBox(height: 28),
-
-                // St. John Damascene / Catechism §2559 quote
-                ChapelPanel(
-                  highlighted: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '“${l10n.homeQuote}”',
-                        style: textTheme.bodyLarge?.copyWith(
-                          fontFamily: 'Source Serif 4',
-                          fontStyle: FontStyle.italic,
-                          fontSize: 18,
-                          height: 1.65,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        l10n.homeQuoteSource,
-                        style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 28),
-                  child: ChapelRuleOrnament(),
-                ),
-
-                // Essential pillars
-                ChapelEyebrow(l10n.homeSectionEyebrow),
                 const SizedBox(height: 10),
-                Text(l10n.homeSectionTitle, style: textTheme.headlineMedium),
-                const SizedBox(height: 10),
+                const Text(
+                  'Evangelizae',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Source Serif 4',
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.3,
+                    height: 1.05,
+                    color: ivory,
+                  ),
+                ),
+                const SizedBox(height: 3),
                 Text(
-                  l10n.homeSectionBody,
-                  style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
+                  tagline,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Source Sans 3',
+                    fontSize: 13,
+                    letterSpacing: 0.3,
+                    color: ivory.withValues(alpha: 0.72),
+                  ),
                 ),
-                const SizedBox(height: 20),
-                _PillarCard(title: l10n.homeRosaryTitle, body: l10n.homeRosaryBody),
-                const SizedBox(height: 12),
-                _PillarCard(title: l10n.homeLiturgyTitle, body: l10n.homeLiturgyBody),
-                const SizedBox(height: 12),
-                _PillarCard(title: l10n.homePersonalTitle, body: l10n.homePersonalBody),
-                const SizedBox(height: 12),
-                _PillarCard(title: l10n.homeFreeTitle, body: l10n.homeFreeBody),
-
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 28),
-                  child: ChapelRuleOrnament(),
-                ),
-
-                // Three gestures
-                ChapelEyebrow(l10n.homeHowEyebrow),
-                const SizedBox(height: 10),
-                Text(l10n.homeHowTitle, style: textTheme.headlineMedium),
-                const SizedBox(height: 16),
-                _StepRow(number: '1', title: l10n.homeStep1Title, body: l10n.homeStep1Body),
-                const SizedBox(height: 12),
-                _StepRow(number: '2', title: l10n.homeStep2Title, body: l10n.homeStep2Body),
-                const SizedBox(height: 12),
-                _StepRow(number: '3', title: l10n.homeStep3Title, body: l10n.homeStep3Body),
-
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 28),
-                  child: ChapelRuleOrnament(),
-                ),
-
-                // Non-negotiable commitments
-                ChapelEyebrow(l10n.homeCommitmentsEyebrow, accent: true),
                 const SizedBox(height: 14),
-                ChapelPanel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _CommitmentLine(text: l10n.homeCommitFree),
-                      const SizedBox(height: 10),
-                      _CommitmentLine(text: l10n.homeCommitAds),
-                      const SizedBox(height: 10),
-                      _CommitmentLine(text: l10n.homeCommitData),
-                      const SizedBox(height: 10),
-                      _CommitmentLine(text: l10n.homeCommitRank),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 32),
-                Text(l10n.homeFinalTitle, style: textTheme.titleLarge),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.homeFinalBody,
-                  style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
-                ),
-                const SizedBox(height: 20),
-                if (!isOnboarded)
-                  ChapelPrimaryButton(
-                    label: l10n.homePrimaryAction,
-                    onPressed: () => _openOnboarding(context),
-                  ),
-                const SizedBox(height: 20),
-                Text(
-                  l10n.navigationFooterMission,
-                  style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                _TodayLiturgicalPill(
+                  seasonName: seasonName,
+                  mysteryName: mysteryName,
+                  semanticHint: peekTooltip,
+                  onTap: onTapTodayPill,
                 ),
               ],
             ),
@@ -298,33 +573,280 @@ class WelcomePage extends ConsumerWidget {
   }
 }
 
-class _PillarCard extends StatelessWidget {
-  const _PillarCard({required this.title, required this.body});
+class _TodayLiturgicalPill extends StatelessWidget {
+  const _TodayLiturgicalPill({
+    required this.seasonName,
+    required this.mysteryName,
+    required this.semanticHint,
+    required this.onTap,
+  });
 
-  final String title;
-  final String body;
+  final String seasonName;
+  final String mysteryName;
+  final String semanticHint;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final tokens = ChapelTokens.of(context);
-    return ChapelPanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: textTheme.titleMedium),
-          const SizedBox(height: 6),
-          Text(body, style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk)),
-        ],
+    const ivory = Color(0xFFF6EFE2);
+    const warmBrass = Color(0xFFD5B16E);
+
+    return Semantics(
+      button: true,
+      label: '$seasonName · $mysteryName. $semanticHint',
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.08),
+        shape: StadiumBorder(
+          side: BorderSide(color: warmBrass.withValues(alpha: 0.38)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: warmBrass,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: ExcludeSemantics(
+                      child: Text(
+                        '$seasonName · $mysteryName',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Source Sans 3',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: ivory,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  ExcludeSemantics(
+                    child: Icon(
+                      Icons.unfold_more_rounded,
+                      size: 17,
+                      color: ivory.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-class _StepRow extends StatelessWidget {
-  const _StepRow({required this.number, required this.title, required this.body});
+class _PortalArchFramePainter extends CustomPainter {
+  const _PortalArchFramePainter({required this.archColor});
 
-  final String number;
+  final Color archColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = archColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    final cx = size.width / 2;
+    final archWidth = (size.width * 0.64).clamp(140.0, 290.0);
+    final left = cx - archWidth / 2;
+    final right = cx + archWidth / 2;
+
+    final path = Path()
+      ..moveTo(left, size.height)
+      ..lineTo(left, size.height * 0.46)
+      ..cubicTo(left, size.height * 0.2, cx - archWidth * 0.18, 14, cx, 8)
+      ..cubicTo(cx + archWidth * 0.18, 14, right, size.height * 0.2, right, size.height * 0.46)
+      ..lineTo(right, size.height);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PortalArchFramePainter oldDelegate) =>
+      oldDelegate.archColor != archColor;
+}
+
+/// Ensures each pager card fits cleanly without overflow even under 1.6x OS
+/// font scaling or 320x568 viewports while avoiding nested Scrollables when
+/// content comfortably fits.
+class _SlideScrollGuard extends StatelessWidget {
+  const _SlideScrollGuard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 30).clamp(0.0, double.infinity),
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: child,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PresenceSlide extends StatelessWidget {
+  const _PresenceSlide({
+    required this.eyebrow,
+    required this.title,
+    required this.subtitle,
+    required this.compact,
+  });
+
+  final String eyebrow;
+  final String title;
+  final String subtitle;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = ChapelTokens.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ChapelEyebrow(eyebrow, accent: true),
+        SizedBox(height: compact ? 8 : 12),
+        Text(
+          title,
+          style: TextStyle(
+            fontFamily: 'Source Serif 4',
+            fontSize: compact ? 24 : 30,
+            fontWeight: const FontWeight(600),
+            letterSpacing: -0.5,
+            height: 1.12,
+            color: tokens.ink,
+          ),
+        ),
+        SizedBox(height: compact ? 8 : 12),
+        Text(
+          subtitle,
+          style: textTheme.bodyLarge?.copyWith(
+            fontSize: compact ? 15 : 16,
+            height: 1.55,
+            color: tokens.mutedInk,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CompanionSlide extends StatelessWidget {
+  const _CompanionSlide({
+    required this.rosaryTitle,
+    required this.rosaryBody,
+    required this.liturgyTitle,
+    required this.liturgyBody,
+    required this.personalTitle,
+    required this.personalBody,
+    required this.quote,
+    required this.quoteSource,
+  });
+
+  final String rosaryTitle;
+  final String rosaryBody;
+  final String liturgyTitle;
+  final String liturgyBody;
+  final String personalTitle;
+  final String personalBody;
+  final String quote;
+  final String quoteSource;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = ChapelTokens.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _CompactPillarRow(
+          icon: Icons.spa_outlined,
+          title: rosaryTitle,
+          body: rosaryBody,
+        ),
+        const SizedBox(height: 10),
+        _CompactPillarRow(
+          icon: Icons.menu_book_outlined,
+          title: liturgyTitle,
+          body: liturgyBody,
+        ),
+        const SizedBox(height: 10),
+        _CompactPillarRow(
+          icon: Icons.nightlight_outlined,
+          title: personalTitle,
+          body: personalBody,
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: tokens.paperRaised,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: tokens.rule),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '“$quote”',
+                style: textTheme.bodyMedium?.copyWith(
+                  fontFamily: 'Source Serif 4',
+                  fontStyle: FontStyle.italic,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                quoteSource,
+                style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk, fontSize: 11.5),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CompactPillarRow extends StatelessWidget {
+  const _CompactPillarRow({
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
+
+  final IconData icon;
   final String title;
   final String body;
 
@@ -332,34 +854,86 @@ class _StepRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = ChapelTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          width: 28,
-          height: 28,
-          alignment: Alignment.center,
+          width: 36,
+          height: 36,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
             color: tokens.paperDeep,
+            borderRadius: BorderRadius.circular(11),
             border: Border.all(color: tokens.rule),
           ),
-          child: Text(
-            number,
-            style: textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: tokens.seasonAccent,
-            ),
-          ),
+          child: Icon(icon, size: 18, color: tokens.oxblood),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(body, style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk)),
+              Text(
+                title,
+                style: textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                body,
+                style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk, height: 1.4),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CommitmentsSlide extends StatelessWidget {
+  const _CommitmentsSlide({
+    required this.eyebrow,
+    required this.commitFree,
+    required this.commitAds,
+    required this.commitData,
+    required this.commitRank,
+    required this.missionLabel,
+    required this.onOpenMission,
+  });
+
+  final String eyebrow;
+  final String commitFree;
+  final String commitAds;
+  final String commitData;
+  final String commitRank;
+  final String missionLabel;
+  final VoidCallback onOpenMission;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = ChapelTokens.of(context);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ChapelEyebrow(eyebrow, accent: true),
+        const SizedBox(height: 12),
+        ChapelPanel(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _CommitmentLine(text: commitFree, accent: tokens.seasonAccent),
+              const SizedBox(height: 10),
+              _CommitmentLine(text: commitAds, accent: tokens.seasonAccent),
+              const SizedBox(height: 10),
+              _CommitmentLine(text: commitData, accent: tokens.seasonAccent),
+              const SizedBox(height: 10),
+              _CommitmentLine(text: commitRank, accent: tokens.seasonAccent),
             ],
           ),
         ),
@@ -369,25 +943,83 @@ class _StepRow extends StatelessWidget {
 }
 
 class _CommitmentLine extends StatelessWidget {
-  const _CommitmentLine({required this.text});
+  const _CommitmentLine({required this.text, required this.accent});
 
   final String text;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = ChapelTokens.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 3),
-          child: Icon(Icons.check, size: 16, color: tokens.seasonAccent),
+          child: Icon(Icons.check_circle_outline, size: 17, color: accent),
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.35),
+          ),
         ),
       ],
+    );
+  }
+}
+
+/// Accessible 3-slide indicator control where tapping cycles through the 3
+/// intro cards (single 48dp hit target so it meets mobile tap-target guidelines
+/// without crowding narrow 320px screens).
+class _SlideDotsControl extends StatelessWidget {
+  const _SlideDotsControl({
+    required this.currentSlide,
+    required this.reduceMotion,
+    required this.onSelectSlide,
+  });
+
+  final int currentSlide;
+  final bool reduceMotion;
+  final ValueChanged<int> onSelectSlide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = ChapelTokens.of(context);
+
+    return Semantics(
+      button: true,
+      label: l10n.onboardingStepOf(currentSlide + 1, 3),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: () => onSelectSlide((currentSlide + 1) % 3),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 56, minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < 3; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  AnimatedContainer(
+                    duration:
+                        reduceMotion ? Duration.zero : const Duration(milliseconds: 160),
+                    curve: AppTheme.sacredCurve,
+                    width: currentSlide == i ? 22 : 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      color: currentSlide == i ? tokens.oxblood : tokens.rule,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

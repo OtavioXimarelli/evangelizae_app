@@ -116,7 +116,17 @@ class SanctuaryPage extends ConsumerWidget {
                     '${session.activeDevotion == DevotionType.rosario ? mysteryLabel(l10n, session.activeMysteryType) : devotionLabel(l10n, session.activeDevotion)} · ${l10n.sanctuaryStepProgress(session.currentStepIndex + 1, activeSequence.length)}',
                     style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: ((session.currentStepIndex + 1) / activeSequence.length).clamp(0.0, 1.0),
+                      minHeight: 5,
+                      backgroundColor: tokens.paperDeep,
+                      color: tokens.oxblood,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
                   ChapelPrimaryButton(
                     label: l10n.sanctuaryResumeAction,
                     onPressed: () => Navigator.of(context).push(
@@ -148,6 +158,32 @@ class SanctuaryPage extends ConsumerWidget {
                       color: stats.completedToday ? tokens.success : tokens.mutedInk,
                     ),
                   ),
+                  if (!session.isCompleted && session.intentions.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: tokens.paper,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: tokens.rule),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.bookmark_border, size: 16, color: tokens.seasonAccent),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l10n.mobileSanctuaryPreparedIntentions(session.intentions.length),
+                              style: textTheme.bodySmall?.copyWith(
+                                color: tokens.ink,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   ChapelPrimaryButton(
                     label: l10n.sanctuaryBeginAction,

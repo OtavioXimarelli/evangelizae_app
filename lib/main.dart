@@ -1,4 +1,5 @@
 import 'package:evangelizae_domain/evangelizae_domain.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,9 +97,24 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
         ThemePreference.light => ThemeMode.light,
         ThemePreference.dark => ThemeMode.dark,
       },
-      builder: (context, child) => PaperGrainOverlay(
-        child: child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) {
+        final tokens = ChapelTokens.of(context);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final overlayStyle = SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+          systemNavigationBarColor: tokens.paper,
+          systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          systemNavigationBarDividerColor: tokens.rule,
+        );
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: overlayStyle,
+          child: PaperGrainOverlay(
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
+      },
       localizationsDelegates: [
         ...GlobalMaterialLocalizations.delegates,
         AppLocalizations.delegate,

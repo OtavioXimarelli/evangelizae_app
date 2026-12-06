@@ -1,5 +1,4 @@
 import 'package:evangelizae_domain/evangelizae_domain.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,13 +10,11 @@ import '../onboarding/welcome_page.dart';
 import '../shared/chapel_page_scaffold.dart';
 import 'info_pages.dart';
 
-const String sourceRepositoryUrl = 'https://github.com/OtavioXimarelli/evangelizae_app';
-const String betaFeedbackUrl = 'https://github.com/OtavioXimarelli/evangelizae_app/issues/new';
-
 /// Settings tab: reading comfort (with live preview), theme, prayer window,
 /// optional name, internal & OS daily reminder, feather-light haptics (off by
-/// default), native JSON file export, complete local-data deletion, and
-/// mission/privacy/open-source/feedback links.
+/// default), native JSON file backup (save/share/restore), offline readiness,
+/// complete local-data deletion, and mission/privacy/open-source/feedback —
+/// all 100% in-app, zero browser redirects.
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
 
@@ -77,66 +74,41 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
-  Future<void> _exportJson() async {
-    final l10n = AppLocalizations.of(context);
+  /// Opens the native backup bottom sheet: pure OS file/share APIs, no
+  /// clipboard dump, no browser download dialog.
+  Future<void> _openBackupSheet() {
     final tokens = ChapelTokens.of(context);
-    final json = ref.read(dataOwnershipProvider).exportJson();
-    final dateKey = getDateKeyInTimeZone(ref.read(clockProvider)());
-    final filename = 'evangelizae-dados-$dateKey.json';
-    Clipboard.setData(ClipboardData(text: json)).ignore();
-
-    await showDialog<void>(
+    return showModalBottomSheet<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.settingsExport),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.settingsExportSuccess, style: Theme.of(dialogContext).textTheme.bodyMedium),
-              const SizedBox(height: 12),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 240),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: tokens.paperDeep,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: SingleChildScrollView(
-                    child: SelectableText(
-                      json,
-                      style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.commonClose),
-          ),
-          FilledButton.icon(
-            onPressed: () async {
-              await ref.read(mobileUxPlatformProvider).saveJsonExport(
-                    filename: filename,
-                    content: json,
-                  );
-              if (dialogContext.mounted) {
-                Navigator.of(dialogContext).pop();
-              }
-            },
-            icon: const Icon(Icons.download_outlined, size: 18),
-            label: Text(l10n.mobileExportSaveFile),
-          ),
-        ],
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: tokens.paper,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
+      builder: (sheetContext) => _BackupSheet(rootContext: context),
     );
+  }
+
+  /// Native OS Document Picker restore (`ACTION_OPEN_DOCUMENT` on Android /
+  /// `UIDocumentPickerViewController` on iOS) with schema validation.
+  Future<void> _importBackup() async {
+    final l10n = AppLocalizations.of(context);
+    final raw = await ref.read(mobileUxPlatformProvider).pickJsonImport();
+    if (raw == null || raw.trim().isEmpty || !mounted) return;
+    try {
+      ref.read(dataOwnershipProvider).restoreFromJson(raw);
+      _nameController.text = ref.read(preferencesProvider).firstName;
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.mobileImportSuccess)),
+      );
+    } on FormatException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.mobileImportInvalid)),
+      );
+    }
   }
 
   Future<void> _confirmDeleteAll() async {
@@ -178,6 +150,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final mobileUx = ref.watch(mobileUxProvider);
     final notifier = ref.read(preferencesProvider.notifier);
     final scale = readerScaleFactor(preferences.readerScale);
+    final offlineCoverageLabel =
+        ref.watch(offlineLiturgyCoverageProvider).value ??
+            ref.read(offlineLiturgyPackProvider).coverageLabel;
+    final cachedDayCount =
+        ref.watch(liturgyClientProvider).countUpcomingCachedDays(ref.watch(storeProvider));
 
     return ChapelPageScaffold(
       eyebrow: l10n.settingsEyebrow,
@@ -327,7 +304,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               children: [
                 ChapelSecondaryButton(
                   label: l10n.settingsExport,
-                  onPressed: _exportJson,
+                  icon: Icons.save_outlined,
+                  onPressed: _openBackupSheet,
+                ),
+                const SizedBox(height: 12),
+                ChapelSecondaryButton(
+                  label: l10n.mobileImportAction,
+                  icon: Icons.restore_outlined,
+                  onPressed: _importBackup,
                 ),
                 const SizedBox(height: 12),
                 ChapelSecondaryButton(
@@ -341,13 +325,25 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
           const SizedBox(height: 28),
 
-          // Institutional, source, feedback & onboarding links
+          // Offline readiness — what keeps working with no connection.
+          ChapelEyebrow(l10n.mobileSettingsOfflineTitle),
+          const SizedBox(height: 12),
+          ChapelPanel(
+            child: Text(
+              l10n.mobileSettingsOfflineBody(offlineCoverageLabel, cachedDayCount),
+              style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
+            ),
+          ),
+
+          const SizedBox(height: 28),
+
+          // Institutional, source, feedback & onboarding links — all in-app.
           ChapelPanel(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Column(
               children: [
                 ListTile(
-                  title: Text(l10n.settingsPublicHome),
+                  title: Text(l10n.mobileSettingsReopenWelcome),
                   trailing: Icon(Icons.chevron_right, color: tokens.mutedInk),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -387,17 +383,116 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 const Divider(height: 1),
                 ListTile(
                   title: Text(l10n.navigationSource),
-                  trailing: Icon(Icons.open_in_new, size: 18, color: tokens.mutedInk),
-                  onTap: () => ref.read(mobileUxPlatformProvider).openExternalUrl(sourceRepositoryUrl),
+                  trailing: Icon(Icons.chevron_right, color: tokens.mutedInk),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (context) => const OpenSourcePage()),
+                  ),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   title: Text(l10n.settingsFeedback),
-                  trailing: Icon(Icons.open_in_new, size: 18, color: tokens.mutedInk),
-                  onTap: () => ref.read(mobileUxPlatformProvider).openExternalUrl(betaFeedbackUrl),
+                  trailing: Icon(Icons.chevron_right, color: tokens.mutedInk),
+                  onTap: () => showNativeFeedbackSheet(context),
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Native backup bottom sheet: hands the full JSON export to pure OS file
+/// and share APIs (`ACTION_CREATE_DOCUMENT` / `UIDocumentPickerViewController`
+/// and `FileProvider` + `ACTION_SEND` / `UIActivityViewController`). No
+/// clipboard writes, no browser "download" dialog.
+class _BackupSheet extends ConsumerWidget {
+  const _BackupSheet({required this.rootContext});
+
+  /// The Settings tab's context, used to surface the post-action snackbar
+  /// after the sheet has already popped.
+  final BuildContext rootContext;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = ChapelTokens.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final json = ref.read(dataOwnershipProvider).exportJson();
+    final dateKey = getDateKeyInTimeZone(ref.read(clockProvider)());
+    final filename = 'evangelizae-dados-$dateKey.json';
+
+    Future<void> save() async {
+      final saved = await ref.read(mobileUxPlatformProvider).saveJsonExport(
+            filename: filename,
+            content: json,
+          );
+      if (!context.mounted) return;
+      Navigator.of(context).pop();
+      if (saved && rootContext.mounted) {
+        ScaffoldMessenger.of(rootContext).showSnackBar(
+          SnackBar(content: Text(l10n.mobileExportSavedSnack)),
+        );
+      }
+    }
+
+    Future<void> share() async {
+      await ref.read(mobileUxPlatformProvider).shareJsonExport(
+            filename: filename,
+            content: json,
+          );
+      if (context.mounted) Navigator.of(context).pop();
+    }
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        12,
+        20,
+        24 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: tokens.rule,
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: Text(l10n.mobileExportSheetTitle, style: textTheme.headlineMedium)),
+              IconButton(
+                tooltip: l10n.commonClose,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                onPressed: () => Navigator.of(context).pop(),
+                icon: Icon(Icons.close, color: tokens.mutedInk),
+              ),
+            ],
+          ),
+          Text(
+            l10n.mobileExportSheetBody,
+            style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+          ),
+          const SizedBox(height: 20),
+          ChapelPrimaryButton(
+            label: l10n.mobileExportSaveFile,
+            icon: Icons.save_outlined,
+            onPressed: save,
+          ),
+          const SizedBox(height: 12),
+          ChapelSecondaryButton(
+            label: l10n.mobileExportShareAction,
+            icon: Icons.ios_share_outlined,
+            onPressed: share,
           ),
         ],
       ),

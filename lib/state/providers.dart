@@ -2,6 +2,7 @@ import 'package:evangelizae_domain/evangelizae_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../platform/mobile_ux_platform.dart';
+import '../storage/offline_liturgy_pack.dart';
 
 /// The single clock every stateful action reads — overridable in tests so
 /// the liturgical day and timestamps are deterministic.
@@ -33,29 +34,61 @@ const apiBaseUrl = String.fromEnvironment(
   defaultValue: 'https://api.evangelizae.com',
 );
 
+final offlineLiturgyPackProvider = Provider<OfflineLiturgyPack>(
+  (ref) => OfflineLiturgyPack(),
+);
+
+/// Coverage label of the bundled offline liturgy pack (e.g. "2026–2027"),
+/// loaded lazily; falls back to the built-in default label when the asset
+/// is unavailable.
+final offlineLiturgyCoverageProvider = FutureProvider<String>((ref) async {
+  final pack = ref.watch(offlineLiturgyPackProvider);
+  await pack.ensureLoaded();
+  return pack.coverageLabel;
+});
+
 final liturgyClientProvider = Provider<LiturgyClient>(
-  (ref) => LiturgyClient(
-    apiBaseUrl: () => apiBaseUrl,
-    store: ref.watch(storeProvider),
-    now: ref.watch(clockProvider),
-  ),
+  (ref) {
+    final pack = ref.watch(offlineLiturgyPackProvider);
+    return LiturgyClient(
+      apiBaseUrl: () => apiBaseUrl,
+      store: ref.watch(storeProvider),
+      now: ref.watch(clockProvider),
+      offlinePackLookup: pack.lookup,
+    );
+  },
 );
 
 /// Today's daily liturgy resolved via [LiturgyClient] with honest freshness
-/// states (`LIVE`, `CACHED`, `EMBEDDED`) or an explicit failure.
+/// states (`LIVE`, `CACHED`, `EMBEDDED`) or an explicit failure. Also prunes
+/// stale >30-day cache keys and silently prefetches upcoming days when online.
 final dailyLiturgyProvider = AsyncNotifierProvider<DailyLiturgyNotifier, DailyLiturgy>(
   DailyLiturgyNotifier.new,
 );
 
 class DailyLiturgyNotifier extends AsyncNotifier<DailyLiturgy> {
   @override
-  Future<DailyLiturgy> build() => ref.watch(liturgyClientProvider).getDailyLiturgy();
+  Future<DailyLiturgy> build() async {
+    final client = ref.watch(liturgyClientProvider);
+    final store = ref.watch(storeProvider);
+    client.pruneStaleCache(store);
+    final result = await client.getDailyLiturgy();
+    if (result.source.freshness == LiturgyFreshness.live) {
+      client.prefetchUpcomingDays().ignore();
+    }
+    return result;
+  }
 
   Future<void> refresh({bool force = true}) async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
-      () => ref.read(liturgyClientProvider).getDailyLiturgy(force: force),
-    );
+    state = await AsyncValue.guard(() async {
+      final client = ref.read(liturgyClientProvider);
+      final result = await client.getDailyLiturgy(force: force);
+      if (result.source.freshness == LiturgyFreshness.live) {
+        client.prefetchUpcomingDays().ignore();
+      }
+      return result;
+    });
   }
 }
 
@@ -91,6 +124,9 @@ class PreferencesNotifier extends Notifier<Preferences> {
 
   void markRosaryGuideSeen() => change(dismissRosaryGuide);
 
+  void setRosaryGuideSeen(bool seen) =>
+      change((current) => current.copyWith(rosaryGuideSeen: seen));
+
   void dismissBeta() => change(dismissBetaNotice);
 }
 
@@ -108,6 +144,12 @@ class MobileUxNotifier extends Notifier<MobileUxPreferences> {
   }
 
   void setHapticsEnabled(bool enabled) => _save(state.copyWith(hapticsEnabled: enabled));
+
+  void setFamiliarity(PrayerFamiliarity familiarity) =>
+      _save(state.copyWith(familiarity: familiarity));
+
+  void setPreferredDevotion(DevotionType devotion) =>
+      _save(state.copyWith(preferredDevotion: devotion));
 
   void dismissFocusPrompt() => _save(state.copyWith(focusPromptDismissed: true));
 
@@ -215,6 +257,19 @@ class DataOwnership {
   final Ref _ref;
 
   String exportJson() => _ref.read(persistenceProvider).exportJson();
+
+  /// Restores a schema-validated Evangelizae backup ([exportJson] output)
+  /// into the local store and rehydrates the in-memory state from it.
+  /// Returns how many entries were restored; throws [FormatException] when
+  /// the payload is not a genuine Evangelizae export.
+  int restoreFromJson(String raw) {
+    final restored = _ref.read(persistenceProvider).importJson(raw);
+    _ref.invalidate(preferencesProvider);
+    _ref.invalidate(mobileUxProvider);
+    _ref.invalidate(prayerSessionProvider);
+    _ref.invalidate(dailyLiturgyProvider);
+    return restored;
+  }
 
   /// Removes every `evangelizae-*` key, cancels any scheduled OS reminder,
   /// and rehydrates the in-memory state from the now-empty store.

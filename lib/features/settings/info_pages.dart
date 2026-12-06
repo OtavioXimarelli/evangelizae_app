@@ -7,7 +7,9 @@ import '../../theme/chapel_tokens.dart';
 import '../onboarding/onboarding_page.dart';
 import '../shared/chapel_page_scaffold.dart';
 
-/// Mission / institutional page ("A missão"), verbatim from `app_pt.arb`.
+const String publicRepositoryIdentifier = 'github.com/OtavioXimarelli/evangelizae_app';
+
+/// Mission / institutional page ("A missão").
 class AboutPage extends ConsumerWidget {
   const AboutPage({super.key});
 
@@ -76,7 +78,7 @@ class AboutPage extends ConsumerWidget {
   }
 }
 
-/// Privacy posture page ("Privacidade"), verbatim from `app_pt.arb`.
+/// Native mobile privacy posture page ("Privacidade"), free of browser/cookie jargon.
 class PrivacyPage extends StatelessWidget {
   const PrivacyPage({super.key});
 
@@ -96,13 +98,246 @@ class PrivacyPage extends StatelessWidget {
           children: [
             Text(l10n.privacyIntro, style: textTheme.bodyLarge?.copyWith(color: tokens.mutedInk)),
             const SizedBox(height: 24),
-            _InfoSection(title: l10n.privacyLocalTitle, body: l10n.privacyLocalBody),
+            _InfoSection(title: l10n.privacyLocalTitle, body: l10n.mobilePrivacyLocalBody),
             const SizedBox(height: 12),
             _InfoSection(title: l10n.privacyLiturgyTitle, body: l10n.privacyLiturgyBody),
             const SizedBox(height: 12),
             _InfoSection(title: l10n.privacyTelemetryTitle, body: l10n.privacyTelemetryBody),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// In-app Open Source & Local Architecture screen (replaces browser redirect).
+class OpenSourcePage extends ConsumerStatefulWidget {
+  const OpenSourcePage({super.key});
+
+  @override
+  ConsumerState<OpenSourcePage> createState() => _OpenSourcePageState();
+}
+
+class _OpenSourcePageState extends ConsumerState<OpenSourcePage> {
+  String _version = '1.0.0+1';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVersion();
+  }
+
+  Future<void> _loadVersion() async {
+    final v = await ref.read(mobileUxPlatformProvider).getAppVersion();
+    if (mounted) {
+      setState(() => _version = v);
+    }
+  }
+
+  Future<void> _shareProjectInfo(AppLocalizations l10n) async {
+    await ref.read(mobileUxPlatformProvider).shareText(
+          subject: 'Evangelizae — ${l10n.navigationSource}',
+          text: 'Evangelizae ($_version) — $publicRepositoryIdentifier',
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = ChapelTokens.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.navigationSource)),
+      body: ChapelPageScaffold(
+        eyebrow: l10n.mobileOpenSourceEyebrow,
+        title: l10n.mobileOpenSourceTitle,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.mobileOpenSourceBody,
+              style: textTheme.bodyLarge?.copyWith(color: tokens.mutedInk),
+            ),
+            const SizedBox(height: 20),
+            _InfoSection(
+              title: l10n.mobileOpenSourceArchitectureTitle,
+              body: l10n.mobileOpenSourceArchitectureBody,
+            ),
+            const SizedBox(height: 12),
+            ChapelPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.mobileOpenSourceVersionLabel, style: textTheme.bodySmall),
+                  const SizedBox(height: 2),
+                  Text(_version, style: textTheme.titleMedium),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Divider(height: 1),
+                  ),
+                  Text(l10n.mobileOpenSourceRepoLabel, style: textTheme.bodySmall),
+                  const SizedBox(height: 2),
+                  SelectableText(
+                    publicRepositoryIdentifier,
+                    style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            ChapelSecondaryButton(
+              label: l10n.mobileOpenSourceShareAction,
+              icon: Icons.ios_share_outlined,
+              onPressed: () => _shareProjectInfo(l10n),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens a 100% native feedback composer bottom sheet that hands off to the
+/// OS Mail / Share Sheet without opening any browser or requiring an account.
+Future<void> showNativeFeedbackSheet(BuildContext context) {
+  final tokens = ChapelTokens.of(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: tokens.paper,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (context) => const _NativeFeedbackSheet(),
+  );
+}
+
+class _NativeFeedbackSheet extends ConsumerStatefulWidget {
+  const _NativeFeedbackSheet();
+
+  @override
+  ConsumerState<_NativeFeedbackSheet> createState() => _NativeFeedbackSheetState();
+}
+
+class _NativeFeedbackSheetState extends ConsumerState<_NativeFeedbackSheet> {
+  int _topicIndex = 0;
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit(AppLocalizations l10n) async {
+    final topic = switch (_topicIndex) {
+      0 => l10n.mobileFeedbackTopicSuggestion,
+      1 => l10n.mobileFeedbackTopicContent,
+      _ => l10n.mobileFeedbackTopicBug,
+    };
+    final platform = ref.read(mobileUxPlatformProvider);
+    final version = await platform.getAppVersion();
+    final rawMessage = _controller.text.trim();
+    final body = rawMessage.isEmpty
+        ? 'Evangelizae Mobile ($version)'
+        : '$rawMessage\n\n— Evangelizae Mobile ($version)';
+
+    final sent = await platform.sendNativeFeedback(
+      subject: '[Evangelizae · $topic]',
+      body: body,
+    );
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    if (sent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.mobileFeedbackSentSnack)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = ChapelTokens.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        12,
+        20,
+        24 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: tokens.rule,
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: Text(l10n.mobileFeedbackSheetTitle, style: textTheme.headlineMedium)),
+              IconButton(
+                tooltip: l10n.commonClose,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                onPressed: () => Navigator.of(context).pop(),
+                icon: Icon(Icons.close, color: tokens.mutedInk),
+              ),
+            ],
+          ),
+          Text(
+            l10n.mobileFeedbackSheetSubtitle,
+            style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+          ),
+          const SizedBox(height: 16),
+          Text(l10n.mobileFeedbackTopicLabel, style: textTheme.titleMedium),
+          const SizedBox(height: 10),
+          ChapelOptionGroup<int>(
+            options: [
+              ChapelOption(value: 0, label: l10n.mobileFeedbackTopicSuggestion),
+              ChapelOption(value: 1, label: l10n.mobileFeedbackTopicContent),
+              ChapelOption(value: 2, label: l10n.mobileFeedbackTopicBug),
+            ],
+            selected: _topicIndex,
+            onSelected: (value) => setState(() => _topicIndex = value),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _controller,
+            minLines: 3,
+            maxLines: 5,
+            decoration: InputDecoration(
+              hintText: l10n.mobileFeedbackMessagePlaceholder,
+              filled: true,
+              fillColor: tokens.paperRaised,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(color: tokens.rule),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(color: tokens.rule),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          ChapelPrimaryButton(
+            label: l10n.mobileFeedbackSendAction,
+            icon: Icons.mail_outline_rounded,
+            onPressed: () => _submit(l10n),
+          ),
+        ],
       ),
     );
   }

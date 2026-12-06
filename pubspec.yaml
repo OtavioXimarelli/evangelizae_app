@@ -88,6 +88,7 @@ flutter:
   assets:
     - assets/brand/evangelizae-icon-v5.svg
     - assets/brand/paper_grain.png
+    - assets/liturgy/offline_liturgy_pack.json
 
   fonts:
     # "modern chapel" typography (SIL OFL). Variable fonts: the engine

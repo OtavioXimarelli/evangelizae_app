@@ -126,7 +126,8 @@ class ChapelPanel extends StatelessWidget {
 }
 
 /// Shared quiet scaffold for top-level tab pages: eyebrow with its short
-/// rule, serif title, generous space, single-column measure (max 800px).
+/// rule, mobile-proportioned serif title, generous space, adaptive phone/tablet
+/// single-column measure.
 class ChapelPageScaffold extends StatelessWidget {
   const ChapelPageScaffold({
     super.key,
@@ -143,19 +144,32 @@ class ChapelPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = ChapelTokens.of(context);
+    final maxMeasure = MediaQuery.sizeOf(context).width < 700 ? 540.0 : 720.0;
+
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 800),
+          constraints: BoxConstraints(maxWidth: maxMeasure),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 32, 24, 96),
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 92),
             children: [
               ChapelEyebrow(eyebrow),
-              const SizedBox(height: 12),
-              Text(title, style: Theme.of(context).textTheme.displayMedium),
-              const SizedBox(height: 24),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                style: TextStyle(
+                  fontFamily: 'Source Serif 4',
+                  fontSize: 30,
+                  fontWeight: const FontWeight(600),
+                  letterSpacing: -0.5,
+                  height: 1.1,
+                  color: tokens.ink,
+                ),
+              ),
+              const SizedBox(height: 20),
               body,
-              if (footer != null) ...[const SizedBox(height: 32), footer!],
+              if (footer != null) ...[const SizedBox(height: 28), footer!],
             ],
           ),
         ),

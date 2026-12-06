@@ -1,0 +1,215 @@
+{
+  "format": "evangelizae-offline-liturgy-pack",
+  "version": 1,
+  "coverageLabel": "2026–2027",
+  "provider": "Referências: calendário litúrgico da Igreja no Brasil · texto bíblico: Bíblia Sagrada, Pe. António Pereira de Figueiredo (Vulgata, edição católica em domínio público)",
+  "generatedAt": "2026-12-06T12:00:00-03:00",
+  "entries": {
+    "2026-12-06": {
+      "date": "2026-12-06",
+      "title": "2º Domingo do Advento",
+      "color": "PURPLE",
+      "prayers": {},
+      "groups": [
+        {
+          "kind": "FIRST_READING",
+          "items": [
+            {
+              "title": "Primeira leitura",
+              "reference": "Is 40,1-5.9-11",
+              "text": "Consolai, consolai o meu povo, diz o vosso Deus. Falai ao coração de Jerusalém e dizei-lhe em brados que é já finda a sua malícia, que está perdoada a sua iniquidade, que recebeu da mão do Senhor o duplo por todos os seus pecados. Voz do que clama no deserto: Preparai o caminho do Senhor, endireitai na solidão as veredas do nosso Deus. Todo o vale será cheio, e todo o monte e outeiro serão abatidos; os caminhos tortos far-se-ão direitos, e os escabrosos, caminhos planos. E a glória do Senhor se manifestará, e toda a carne juntamente verá que a boca do Senhor o falou. Sobe sobre um alto monte, tu que evangelizas a Sião; levanta com força a tua voz, tu que evangelizas a Jerusalém; levanta-a, não queiras temer; dize às cidades de Judá: Eis aqui o vosso Deus. Eis que o Senhor Deus virá com fortaleza, e o seu braço dominará; eis que o seu galardão vem com ele, e a sua obra diante dele. Como pastor apascentará o seu rebanho; entre os seus braços ajuntará os cordeiros, e levá-los-á no seu seio; ele mesmo trará as ovelhas pejadas."
+            }
+          ]
+        },
+        {
+          "kind": "PSALM",
+          "items": [
+            {
+              "title": "Salmo responsorial",
+              "reference": "Sl 84(85),9ab-10.11-12.13-14",
+              "refrain": "Mostrai-nos, ó Senhor, a vossa misericórdia, e dai-nos a vossa salvação.",
+              "text": "Escutarei o que disser em mim o Senhor Deus, porque ele falará de paz ao seu povo e sobre os seus santos. Certamente está perto a sua salvação para os que o temem, para que habite a glória na nossa terra.\n\nA misericórdia e a verdade se encontraram; a justiça e a paz se oscularam. Da terra brotou a verdade, e a justiça olhou desde o céu.\n\nPorque o Senhor dará a benignidade, e a nossa terra dará o seu fruto. A justiça andará diante dele e porá no caminho os seus passos."
+            }
+          ]
+        },
+        {
+          "kind": "SECOND_READING",
+          "items": [
+            {
+              "title": "Segunda leitura",
+              "reference": "2Pd 3,8-14",
+              "text": "Mas uma só coisa não vos seja oculta, caríssimos: que um dia diante do Senhor é como mil anos, e mil anos como um dia. Não tarda o Senhor a cumprir a sua promessa, como alguns cuidam; mas usa de paciência por amor de vós, não querendo que alguns pereçam, mas que todos voltem à penitência. Virá, porém, como ladrão o dia do Senhor, no qual os céus passarão com grande ímpeto, e os elementos com o calor se dissolverão, e a terra e todas as obras que nela há serão abrasadas. Pois se todas estas coisas se hão de dissolver assim, quais vos convém ser em santas conversações e piedades, esperando e apressando-vos para a vinda do dia do Senhor, pelo qual os céus ardendo se dissolverão, e os elementos com o ardor do fogo se fundirão? Nós, porém, segundo as suas promessas, esperamos novos céus e nova terra, nos quais habita a justiça. Pelo que, caríssimos, esperando estas coisas, procurai com diligência ser por ele achados imaculados e irrepreensíveis em paz."
+            }
+          ]
+        },
+        {
+          "kind": "GOSPEL",
+          "items": [
+            {
+              "title": "Evangelho",
+              "reference": "Mc 1,1-8",
+              "text": "Princípio do Evangelho de Jesus Cristo, Filho de Deus. Assim como está escrito no profeta Isaías: “Eis que eu envio o meu anjo ante a tua face, o qual preparará o teu caminho diante de ti. Voz do que clama no deserto: Preparai o caminho do Senhor, endireitai as suas veredas”. Estava João no deserto batizando e pregando o batismo de penitência para remissão dos pecados. E saía a ter com ele toda a província da Judeia e todos os moradores de Jerusalém, e eram por ele batizados no rio Jordão, confessando os seus pecados. E andava João vestido de pelos de camelo, e trazia uma cinta de couro à roda de seus lombos, e comia gafanhotos e mel silvestre. E pregava, dizendo: “Mais forte do que eu vem após de mim aquele a quem eu não sou digno de desatar, prostrado, a correia dos sapatos. Eu batizei-vos com água, ele porém vos batizará com o Espírito Santo”."
+            }
+          ]
+        }
+      ],
+      "source": {
+        "provider": "Referências: calendário litúrgico da Igreja no Brasil · texto bíblico: Bíblia Sagrada, Pe. António Pereira de Figueiredo (Vulgata, edição católica em domínio público)",
+        "fetchedAt": "2026-12-06T00:00:00-03:00",
+        "freshness": "EMBEDDED"
+      }
+    },
+    "2026-12-07": {
+      "date": "2026-12-07",
+      "title": "Santo Ambrósio, bispo e doutor da Igreja, memória",
+      "color": "WHITE",
+      "prayers": {},
+      "groups": [
+        {
+          "kind": "FIRST_READING",
+          "items": [
+            {
+              "title": "Primeira leitura",
+              "reference": "Is 35,1-10",
+              "text": "Alegrar-se-á a terra deserta e sem caminho, e exultará a solidão e florescerá como o lírio. Germinando brotará e exultará alegre e louvando; dar-se-lhe-á a glória do Líbano, a formosura do Carmelo e de Sarom; eles verão a glória do Senhor e a majestade do nosso Deus. Confortai as mãos frouxas e roborai os joelhos debilitados. Dizei aos pusilânimes: Tende bom ânimo e não temais; eis que o vosso Deus trará a vingança da retribuição; Deus mesmo virá e vos salvará. Então se abrirão os olhos dos cegos e se desimpedirão os ouvidos dos surdos. Então saltará o coxo como o cervo, e será desatada a língua dos mudos, porque rebentaram águas no deserto e torrentes na solidão."
+            }
+          ]
+        },
+        {
+          "kind": "PSALM",
+          "items": [
+            {
+              "title": "Salmo responsorial",
+              "reference": "Sl 84(85),9ab-10.11-12.13-14",
+              "refrain": "Nosso Deus vem vindo e nos salvará!",
+              "text": "Escutarei o que disser em mim o Senhor Deus, porque ele falará de paz ao seu povo e sobre os seus santos.\n\nA misericórdia e a verdade se encontraram; a justiça e a paz se oscularam. Da terra brotou a verdade, e a justiça olhou desde o céu.\n\nPorque o Senhor dará a benignidade, e a nossa terra dará o seu fruto. A justiça andará diante dele e porá no caminho os seus passos."
+            }
+          ]
+        },
+        {
+          "kind": "GOSPEL",
+          "items": [
+            {
+              "title": "Evangelho",
+              "reference": "Lc 5,17-26",
+              "text": "E aconteceu que, num daqueles dias, estava ele ensinando, e estavam ali sentados uns fariseus e doutores da Lei, que tinham vindo de todas as aldeias da Galileia, e da Judeia, e de Jerusalém; e a virtude do Senhor estava ali para os curar. E eis que uns homens, trazendo num leito um homem que estava paralítico, buscavam modo de o introduzir e o pôr diante dele. E, não achando por onde o introduzir por causa da multidão, subiram sobre o telhado e, por entre as telhas, o desceram com o leito ao meio, diante de Jesus. Cuja fé como ele viu, disse: “Homem, os teus pecados te são perdoados”. E começaram a arrazoar os escribas e os fariseus, dizendo: “Quem é este que fala blasfêmias? Quem pode perdoar pecados, senão só Deus?” Conhecendo, porém, Jesus os seus pensamentos, respondeu e disse-lhes: “Que pensais em vossos corações? Qual é mais fácil dizer: ‘Os teus pecados te são perdoados’, ou dizer: ‘Levanta-te e anda’? Ora, para que saibais que o Filho do homem tem sobre a terra poder de perdoar pecados” — disse ao paralítico: “Eu te digo a ti: levanta-te, toma o teu leito e vai para tua casa”. E levantando-se imediatamente à vista deles, tomou o leito em que jazia e foi para sua casa, glorificando a Deus. E o pasmo se apoderou de todos, e glorificavam a Deus; e ficaram cheios de temor, dizendo: “Hoje vimos maravilhas”."
+            }
+          ]
+        }
+      ],
+      "source": {
+        "provider": "Referências: calendário litúrgico da Igreja no Brasil · texto bíblico: Bíblia Sagrada, Pe. António Pereira de Figueiredo (Vulgata, edição católica em domínio público)",
+        "fetchedAt": "2026-12-06T00:00:00-03:00",
+        "freshness": "EMBEDDED"
+      }
+    },
+    "2026-12-08": {
+      "date": "2026-12-08",
+      "title": "Imaculada Conceição da Bem-Aventurada Virgem Maria, solenidade",
+      "color": "WHITE",
+      "prayers": {},
+      "groups": [
+        {
+          "kind": "FIRST_READING",
+          "items": [
+            {
+              "title": "Primeira leitura",
+              "reference": "Gn 3,9-15.20",
+              "text": "E chamou o Senhor Deus a Adão e disse-lhe: “Onde estás?” E ele disse: “Ouvi a tua voz no paraíso e temi, porque estava nu, e escondi-me”. Ao qual disse o Senhor: “E quem te mostrou que estavas nu, senão o teres comido da árvore de que eu te tinha ordenado que não comesses?” E disse Adão: “A mulher que me deste por companheira deu-me da árvore, e eu comi”. E disse o Senhor Deus à mulher: “Por que fizeste isto?” A qual respondeu: “A serpente enganou-me, e eu comi”. Então disse o Senhor Deus à serpente: “Porquanto fizeste isto, maldita és entre todos os animais e feras da terra; sobre o teu peito andarás e terra comerás todos os dias da tua vida. Porei inimizades entre ti e a mulher, entre a tua descendência e a sua descendência; ela te pisará a cabeça, e tu armarás traições ao seu calcanhar”. E Adão pôs à sua mulher o nome de Eva, porquanto era a mãe de todos os viventes."
+            }
+          ]
+        },
+        {
+          "kind": "PSALM",
+          "items": [
+            {
+              "title": "Salmo responsorial",
+              "reference": "Sl 97(98),1.2-3ab.3cd-4",
+              "refrain": "Cantai ao Senhor Deus um canto novo, porque ele fez prodígios!",
+              "text": "Cantai ao Senhor um cântico novo, porque fez maravilhas; a sua destra e o seu santo braço lhe deram a salvação.\n\nO Senhor fez notória a sua salvação; diante dos olhos das gentes revelou a sua justiça. Lembrou-se da sua misericórdia e da sua verdade para com a casa de Israel.\n\nTodos os termos da terra viram a salvação do nosso Deus. Jubilai a Deus, toda a terra; cantai, exultai e salmodiai."
+            }
+          ]
+        },
+        {
+          "kind": "SECOND_READING",
+          "items": [
+            {
+              "title": "Segunda leitura",
+              "reference": "Ef 1,3-6.11-12",
+              "text": "Bendito seja Deus e Pai de nosso Senhor Jesus Cristo, que nos abençoou com toda a bênção espiritual nos bens celestiais em Cristo; assim como nos escolheu nele antes da fundação do mundo, para que fôssemos santos e imaculados na sua presença pela caridade; o qual nos predestinou para sermos adotados como filhos seus por Jesus Cristo para ele mesmo, segundo o beneplácito da sua vontade, para louvor da glória da sua graça, pela qual nos fez agradáveis a si em seu amado Filho. Nele também nós fomos chamados por sorte, predestinados segundo o propósito daquele que obra todas as coisas segundo o conselho da sua vontade, a fim de que sejamos para louvor da sua glória, nós os que antes esperávamos em Cristo."
+            }
+          ]
+        },
+        {
+          "kind": "GOSPEL",
+          "items": [
+            {
+              "title": "Evangelho",
+              "reference": "Lc 1,26-38",
+              "text": "Naquele tempo, foi enviado por Deus o anjo Gabriel a uma cidade da Galileia chamada Nazaré, a uma virgem desposada com um varão que se chamava José, da casa de Davi; e o nome da virgem era Maria. E, entrando o anjo onde ela estava, disse: “Ave, cheia de graça; o Senhor é contigo; bendita és tu entre as mulheres”. Quando ela o ouviu, turbou-se com as suas palavras e discorria pensativa que saudação seria esta. E o anjo lhe disse: “Não temas, Maria, porque achaste graça diante de Deus. Eis que conceberás no teu ventre e darás à luz um filho, e pôr-lhe-ás o nome de Jesus. Este será grande e será chamado Filho do Altíssimo, e o Senhor Deus lhe dará o trono de Davi seu pai, e reinará eternamente na casa de Jacó, e o seu reino não terá fim”. Mas Maria disse ao anjo: “Como se fará isto, pois eu não conheço varão?” E respondendo o anjo, disse-lhe: “O Espírito Santo descerá sobre ti, e a virtude do Altíssimo te cobrirá com a sua sombra; e por isso o Santo que nascer de ti será chamado Filho de Deus. E eis que também Isabel, tua prima, concebeu um filho na sua velhice, e este é o sexto mês daquela que é chamada estéril; porque a Deus nada é impossível”. Então disse Maria: “Eis aqui a escrava do Senhor; faça-se em mim segundo a tua palavra”. E o anjo ausentou-se dela."
+            }
+          ]
+        }
+      ],
+      "source": {
+        "provider": "Referências: calendário litúrgico da Igreja no Brasil · texto bíblico: Bíblia Sagrada, Pe. António Pereira de Figueiredo (Vulgata, edição católica em domínio público)",
+        "fetchedAt": "2026-12-06T00:00:00-03:00",
+        "freshness": "EMBEDDED"
+      }
+    },
+    "2026-12-25": {
+      "date": "2026-12-25",
+      "title": "Natal de Nosso Senhor Jesus Cristo, solenidade",
+      "color": "WHITE",
+      "prayers": {},
+      "groups": [
+        {
+          "kind": "FIRST_READING",
+          "items": [
+            {
+              "title": "Primeira leitura",
+              "reference": "Is 52,7-10",
+              "text": "Quão formosos são sobre os montes os pés do que anuncia e prega a paz, do que anuncia o bem, do que prega a salvação, dizendo a Sião: Reinjará o teu Deus! Eis a voz das tuas sentinelas: levantaram a voz e juntamente louvarão, porque olho a olho verão quando o Senhor converter a Sião. Folgai e louvai juntamente, desertos de Jerusalém, porque o Senhor consolou o seu povo e remiu a Jerusalém. O Senhor descobriu o seu santo braço aos olhos de todas as gentes, e verão todos os confins da terra a salvação do nosso Deus."
+            }
+          ]
+        },
+        {
+          "kind": "PSALM",
+          "items": [
+            {
+              "title": "Salmo responsorial",
+              "reference": "Sl 97(98),1.2-3ab.3cd-4.5-6",
+              "refrain": "Os confins do universo contemplaram a salvação do nosso Deus.",
+              "text": "Cantai ao Senhor um cântico novo, porque fez maravilhas; a sua destra e o seu santo braço lhe deram a salvação.\n\nO Senhor fez notória a sua salvação; diante dos olhos das gentes revelou a sua justiça. Lembrou-se da sua misericórdia e da sua verdade para com a casa de Israel.\n\nTodos os termos da terra viram a salvação do nosso Deus. Jubilai a Deus, toda a terra; cantai, exultai e salmodiai.\n\nCantai ao Senhor com a cítara, com a cítara e com voz de salmo; com trombetas dúcteis e som de buzina, jubilai na presença do Rei Senhor."
+            }
+          ]
+        },
+        {
+          "kind": "SECOND_READING",
+          "items": [
+            {
+              "title": "Segunda leitura",
+              "reference": "Hb 1,1-6",
+              "text": "Havendo Deus antigamente falado muitas vezes e de muitas maneiras aos pais pelos profetas, ultimamente, nestes dias, nos falou a nós pelo Filho, a quem constituiu herdeiro de tudo, por quem fez também os séculos; o qual, sendo o resplendor da sua glória e a figura da sua substância, e sustentando tudo com a palavra da sua virtude, depois de haver feito a purificação dos pecados, está sentado à destra da Majestade no mais alto dos céus; sendo feito tanto mais excelente que os anjos, quanto herdou mais excelente nome do que eles. Porque a qual dos anjos disse jamais: “Tu és meu Filho, eu te gerei hoje”? E outra vez: “Eu serei para ele Pai, e ele será para mim Filho”? E quando outra vez introduz o Primogênito no mundo, diz: “E adorem-no todos os anjos de Deus”."
+            }
+          ]
+        },
+        {
+          "kind": "GOSPEL",
+          "items": [
+            {
+              "title": "Evangelho",
+              "reference": "Jo 1,1-18",
+              "text": "No princípio era o Verbo, e o Verbo estava com Deus, e o Verbo era Deus. Este estava no princípio com Deus. Todas as coisas foram feitas por ele, e nada do que foi feito se fez sem ele. Nele estava a vida, e a vida era a luz dos homens; e a luz resplandece nas trevas, e as trevas não a compreenderam. Houve um homem enviado por Deus, cujo nome era João. Este veio por testemunha, para dar testemunho da luz, a fim de que todos cressem por meio dele. Ele não era a luz, mas veio para que desse testemunho da luz. Era a luz verdadeira, que alumia a todo o homem que vem a este mundo. Estava no mundo, e o mundo foi feito por ele, e o mundo não o conheceu. Veio para o que era seu, e os seus não o receberam. Mas a todos quantos o receberam deu-lhes o poder de serem feitos filhos de Deus, aos que creem no seu nome; os quais não nasceram do sangue, nem da vontade da carne, nem da vontade do varão, mas de Deus. E o Verbo se fez carne e habitou entre nós; e nós vimos a sua glória, glória como do Unigênito do Pai, cheio de graça e de verdade."
+            }
+          ]
+        }
+      ],
+      "source": {
+        "provider": "Referências: calendário litúrgico da Igreja no Brasil · texto bíblico: Bíblia Sagrada, Pe. António Pereira de Figueiredo (Vulgata, edição católica em domínio público)",
+        "fetchedAt": "2026-12-06T00:00:00-03:00",
+        "freshness": "EMBEDDED"
+      }
+    }
+  }
+}

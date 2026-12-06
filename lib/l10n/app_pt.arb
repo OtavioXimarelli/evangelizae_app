@@ -527,5 +527,129 @@
   "mobileFocusActiveBadge": "Modo Não Perturbar ativo",
   "mobileImmersiveLabel": "Ocultar barras do sistema durante a oração",
   "mobileHistoryOpen": "Abrir histórico privado",
-  "mobileExportSaveFile": "Salvar arquivo .json"
+  "mobileExportSaveFile": "Salvar arquivo .json",
+  "mobileWelcomePeekMysteries": "Ver os 5 mistérios de hoje",
+  "mobileWelcomeHideMysteries": "Ocultar os mistérios de hoje",
+  "mobileOnboardingLocalBadge": "Guardado apenas neste aparelho · Sem conta",
+  "mobileOnboardingGreetingPreviewLabel": "Prévia do seu santuário",
+  "mobileOnboardingFamiliarityLabel": "Como é sua caminhada com o Rosário hoje?",
+  "mobileOnboardingFamiliarityHint": "Isso adapta apenas as orientações iniciais. Todos os recursos continuam abertos.",
+  "mobileOnboardingFamiliarityBeginnerTitle": "Estou começando ou conhecendo agora",
+  "mobileOnboardingFamiliarityBeginnerBody": "Quero seguir passo a passo, com todas as orações escritas na tela e breves explicações.",
+  "mobileOnboardingFamiliarityReturningTitle": "Estou retomando o hábito aos poucos",
+  "mobileOnboardingFamiliarityReturningBody": "Já conheço a oração e busco um espaço silencioso para retomar com constância.",
+  "mobileOnboardingFamiliarityRegularTitle": "Já rezo com frequência",
+  "mobileOnboardingFamiliarityRegularBody": "Conheço bem a estrutura, aprecio o latim opcional ou outras devoções tradicionais.",
+  "mobileOnboardingStep2LiturgicalTitle": "A Igreja reza em um só ritmo.",
+  "mobileOnboardingStep2LiturgicalSubtitle": "A cada dia, o Evangelizae acompanha o tempo litúrgico e destaca os mistérios correspondentes. Toque nos números para contemplar os mistérios de hoje.",
+  "mobileOnboardingDecadeTapHint": "Toque em uma dezena de 1 a 5",
+  "mobileOnboardingDevotionLabel": "Devoção preferida para começar",
+  "mobileOnboardingDevotionHint": "O Santo Rosário e outras duas devoções tradicionais estão completas e disponíveis sem conexão.",
+  "mobileOnboardingStep3RehearsalTitle": "Experimente o gesto da oração.",
+  "mobileOnboardingStep3RehearsalSubtitle": "Toque nas contas ou no botão abaixo para sentir como o aplicativo guia cada dezena em silêncio.",
+  "mobileOnboardingStep3BeginnerNote": "Não é preciso saber nenhuma oração de cor: cada passo exibe o texto completo, do Sinal da Cruz à Salve-Rainha.",
+  "mobileOnboardingRehearsalNode1Badge": "1 · Contemplação",
+  "mobileOnboardingRehearsalNode2Badge": "2 · Conta de Ave-Maria",
+  "mobileOnboardingRehearsalNode3Badge": "3 · Pausa tranquila",
+  "mobileOnboardingRehearsalAdvance": "Avançar conta de ensaio",
+  "mobileOnboardingRehearsalReset": "Voltar à 1ª conta",
+  "mobileOnboardingRehearsalDoneBadge": "Ensaio concluído",
+  "mobileOnboardingRehearsalLangPt": "Português",
+  "mobileOnboardingRehearsalLangLa": "Latim",
+  "mobileOnboardingRehearsalPauseTitle": "A vida chamou no meio da dezena?",
+  "mobileOnboardingRehearsalPauseBody": "Basta fechar ou tocar em Pausar. Cada conta fica salva neste aparelho para você retomar de onde parou.",
+  "mobileOnboardingRehearsalSimulatePause": "Simular pausa na conta 12",
+  "mobileOnboardingRehearsalSimulateResume": "Voltar à demonstração",
+  "mobileOnboardingHapticsTrialHint": "Ative para sentir agora o toque sutil usado apenas na abertura de cada mistério.",
+  "mobileOnboardingStep4ComfortTitle": "Prepare a luz, a leitura e o silêncio.",
+  "mobileOnboardingStep4ComfortSubtitle": "Escolha a aparência da capela e o tamanho de letra que descansa os seus olhos, de dia ou à noite.",
+  "mobileOnboardingSpecimenPrayerTab": "Oração",
+  "mobileOnboardingSpecimenGospelTab": "Palavra",
+  "mobileOnboardingSpecimenGospelQuote": "«Permanecei em mim, e eu permanecerei em vós. Como o ramo não pode dar fruto por si mesmo, se não permanecer na videira, assim também vós.» — João 15, 4",
+  "mobileOnboardingSilenceTitle": "Território de silêncio",
+  "mobileOnboardingSilenceBody": "Durante o Rosário, as barras do sistema se recolhem e a tela permanece acesa para você rezar sem pressa.",
+  "mobileOnboardingStep5RhythmTitle": "Qual é o seu momento de oração?",
+  "mobileOnboardingStep5RhythmSubtitle": "Um horário reservado ajuda a fidelidade cotidiana — sem cobranças quando o dia apertar.",
+  "mobileOnboardingMorningSubtitle": "Consagrar as primeiras horas · sugere 07:00",
+  "mobileOnboardingAfternoonSubtitle": "Uma pausa serena no meio do dia · sugere 12:30",
+  "mobileOnboardingEveningSubtitle": "Recolher o coração antes do descanso · sugere 20:30",
+  "mobileOnboardingReminderPreviewLabel": "Como o convite aparece",
+  "mobileOnboardingStep6IntentionTitle": "Traga uma intenção ao seu santuário.",
+  "mobileOnboardingStep6IntentionSubtitle": "Antes de entrar, você pode confiar até cinco intenções particulares para sua próxima oração. Elas nunca saem deste aparelho.",
+  "mobileOnboardingIntentionChipFamily": "Pela minha família",
+  "mobileOnboardingIntentionChipChurch": "Pela Santa Igreja",
+  "mobileOnboardingIntentionChipSick": "Por quem está enfermo",
+  "mobileOnboardingIntentionChipPeace": "Pela paz no mundo",
+  "mobileOnboardingIntentionChipThanks": "Em ação de graças",
+  "mobileOnboardingSummaryEyebrow": "Resumo da preparação",
+  "mobileOnboardingSummaryReady": "Seu santuário está pronto para acolher sua oração.",
+  "mobileOnboardingSummaryIntentionsCount": "{count, plural, =0 {Nenhuma intenção registrada agora} one {{count} intenção guardada para rezar} other {{count} intenções guardadas para rezar}}",
+  "@mobileOnboardingSummaryIntentionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileOnboardingPrayNowWithIntentions": "Rezar o Rosário agora",
+  "mobileSanctuaryPreparedIntentions": "{count, plural, one {{count} intenção guardada para esta oração} other {{count} intenções guardadas para esta oração}}",
+  "@mobileSanctuaryPreparedIntentions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileSettingsReopenWelcome": "Rever tela de boas-vindas",
+  "mobilePrivacyLocalBody": "Você pode salvar um arquivo de cópia (.json), restaurá-lo ou apagar tudo em Ajustes. Desinstalar o aplicativo também remove todos os dados deste aparelho.",
+  "mobileExportSheetTitle": "Cópia de segurança local",
+  "mobileExportSheetBody": "Guarde seus dados em um arquivo .json nas pastas do aparelho ou compartilhe pelos aplicativos nativos do sistema.",
+  "mobileExportSavedSnack": "Cópia .json salva no aparelho.",
+  "mobileExportShareAction": "Compartilhar arquivo .json",
+  "mobileImportAction": "Restaurar cópia .json do aparelho",
+  "mobileImportSuccess": "Dados locais restaurados com sucesso.",
+  "mobileImportInvalid": "O arquivo selecionado não é uma cópia válida do Evangelizae.",
+  "mobileOpenSourceEyebrow": "Transparência e licença",
+  "mobileOpenSourceTitle": "Código aberto a serviço da Igreja.",
+  "mobileOpenSourceBody": "O Evangelizae é um projeto católico gratuito e de código aberto. Nenhuma oração, intenção ou histórico sai deste aparelho, e nenhum rastreador comercial existe no binário.",
+  "mobileOpenSourceArchitectureTitle": "Arquitetura nativa local",
+  "mobileOpenSourceArchitectureBody": "Motor canônico do Santo Rosário (73 passos), cálculo do dia litúrgico em America/Sao_Paulo, liturgia offline com fontes identificadas e armazenamento privado local em Isar.",
+  "mobileOpenSourceVersionLabel": "Versão instalada",
+  "mobileOpenSourceRepoLabel": "Identificador público do código",
+  "mobileOpenSourceShareAction": "Compartilhar informações do projeto",
+  "mobileFeedbackSheetTitle": "Enviar feedback",
+  "mobileFeedbackSheetSubtitle": "Escreva sua mensagem aqui mesmo e envie pelo aplicativo nativo de e-mail ou compartilhamento do seu aparelho — sem navegador e sem criar conta.",
+  "mobileFeedbackTopicLabel": "Assunto",
+  "mobileFeedbackTopicSuggestion": "Sugestão",
+  "mobileFeedbackTopicContent": "Texto ou liturgia",
+  "mobileFeedbackTopicBug": "Problema técnico",
+  "mobileFeedbackMessagePlaceholder": "Conte com detalhes o que observou ou o que ajudaria sua oração…",
+  "mobileFeedbackSendAction": "Continuar no aplicativo do sistema",
+  "mobileFeedbackSentSnack": "Encaminhado para o aplicativo do sistema.",
+  "mobileLiturgySectionsLabel": "Seções da celebração",
+  "mobileLiturgyShareGospel": "Compartilhar Evangelho",
+  "mobileLiturgyPrayBridgeEyebrow": "Continuar em oração",
+  "mobileLiturgyPrayBridgeTitle": "Levar a Palavra de hoje ao Rosário",
+  "mobileLiturgyPrayBridgeBody": "Após a leitura orante do Evangelho, recolha o coração nas dezenas dos mistérios de hoje.",
+  "mobileLiturgyOfflinePackNotice": "Modo sem conexão — exibindo o pacote anual integrado para {date}, com referências do calendário litúrgico no Brasil e texto católico em domínio público (Pe. António Pereira de Figueiredo, Vulgata).",
+  "@mobileLiturgyOfflinePackNotice": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileLiturgySyncOnlineAction": "Atualizar pela internet",
+  "mobileSettingsOfflineTitle": "Disponibilidade sem conexão",
+  "mobileSettingsOfflineBody": "Santo Rosário, Terço de São José e Coroa das Lágrimas funcionam 100% offline. A liturgia conta com pacote anual integrado ({range}) e {cachedCount, plural, =0 {nenhum dia extra em cache recente} one {{cachedCount} dia sincronizado em cache} other {{cachedCount} dias sincronizados em cache}}.",
+  "@mobileSettingsOfflineBody": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "cachedCount": {
+        "type": "int"
+      }
+    }
+  }
 }

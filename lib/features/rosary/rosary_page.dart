@@ -73,6 +73,7 @@ class RosaryPage extends ConsumerWidget {
     final todayMystery = getDayContext(now).mystery;
     final session = ref.watch(prayerSessionProvider);
     final rosaryGuideSeen = ref.watch(preferencesProvider.select((p) => p.rosaryGuideSeen));
+    final preferredDevotion = ref.watch(mobileUxProvider.select((ux) => ux.preferredDevotion));
 
     final hasInProgress = session.sessionStartedAt != null && !session.isCompleted;
     final activeSequence = hasInProgress
@@ -269,6 +270,7 @@ class RosaryPage extends ConsumerWidget {
             title: l10n.rosaryDevotionSaoJose,
             description: l10n.rosaryDevotionSaoJoseDescription,
             actionLabel: l10n.rosaryPrayDevotionAction,
+            highlighted: preferredDevotion == DevotionType.saoJose,
             onStart: () => _startSession(context, ref, devotion: DevotionType.saoJose),
           ),
           const SizedBox(height: 12),
@@ -276,6 +278,7 @@ class RosaryPage extends ConsumerWidget {
             title: l10n.rosaryDevotionLagrimas,
             description: l10n.rosaryDevotionLagrimasDescription,
             actionLabel: l10n.rosaryPrayDevotionAction,
+            highlighted: preferredDevotion == DevotionType.lagrimas,
             onStart: () => _startSession(context, ref, devotion: DevotionType.lagrimas),
           ),
 
@@ -300,17 +303,20 @@ class _DevotionCard extends StatelessWidget {
     required this.description,
     required this.actionLabel,
     required this.onStart,
+    this.highlighted = false,
   });
 
   final String title;
   final String description;
   final String actionLabel;
   final VoidCallback onStart;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return ChapelPanel(
+      highlighted: highlighted,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
