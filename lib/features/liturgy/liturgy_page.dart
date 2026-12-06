@@ -272,17 +272,17 @@ class _LiturgyContentState extends State<_LiturgyContent> {
                     children: [
                       Row(
                         children: [
-                          Text(
-                            _formatIsoDate(liturgy.date),
-                            style: textTheme.bodySmall?.copyWith(
-                              color: tokens.mutedInk,
-                              fontWeight: FontWeight.w600,
+                          Expanded(
+                            child: Text(
+                              _formatIsoDate(liturgy.date),
+                              style: textTheme.bodySmall?.copyWith(
+                                color: tokens.mutedInk,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                          const Spacer(),
                           IconButton(
                             tooltip: l10n.liturgyRetry,
-                            visualDensity: VisualDensity.compact,
                             onPressed: widget.onRefresh,
                             icon: Icon(Icons.refresh, size: 20, color: tokens.mutedInk),
                           ),
@@ -502,9 +502,9 @@ class _SectionJumpPill extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Center(
                 child: Text(
                   label,

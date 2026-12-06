@@ -257,76 +257,103 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Quiet top bar
+                      // Quiet top bar (collapses to 2 rows on narrow screens / large OS text scales)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-                        child: Row(
-                          children: [
-                            IconButton(
-                              tooltip: l10n.navigationLeavePrayer,
-                              onPressed: _confirmExit,
-                              icon: Icon(Icons.close, color: tokens.mutedInk),
-                            ),
-                            TextButton(
-                              onPressed: _pauseAndSave,
-                              style: TextButton.styleFrom(
-                                foregroundColor: tokens.mutedInk,
-                                padding: const EdgeInsets.symmetric(horizontal: 8),
-                                minimumSize: const Size(48, 40),
-                              ),
-                              child: Text(l10n.rosaryPauseAction),
-                            ),
-                            Expanded(
-                              child: Column(
-                                children: [
-                                  Text(
-                                    contextSubtitle,
-                                    style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                        child: LayoutBuilder(
+                          builder: (context, barConstraints) {
+                            final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                            final compactBar = barConstraints.maxWidth < 400 || textScale > 1.25;
+                            final progressBlock = Column(
+                              children: [
+                                Text(
+                                  contextSubtitle,
+                                  style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  l10n.rosaryProgress(step.stepNumber, step.totalSteps),
+                                  style: textTheme.labelLarge?.copyWith(fontSize: 13),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            );
+
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Row(
+                                  children: [
+                                    IconButton(
+                                      tooltip: l10n.navigationLeavePrayer,
+                                      onPressed: _confirmExit,
+                                      icon: Icon(Icons.close, color: tokens.mutedInk),
+                                    ),
+                                    Flexible(
+                                      child: TextButton(
+                                        onPressed: _pauseAndSave,
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: tokens.mutedInk,
+                                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                                          minimumSize: const Size(48, 48),
+                                        ),
+                                        child: Text(
+                                          l10n.rosaryPauseAction,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                    if (!compactBar)
+                                      Expanded(child: progressBlock)
+                                    else
+                                      const Spacer(),
+                                    IconButton(
+                                      tooltip: l10n.rosaryIntentionsTitle,
+                                      onPressed: () => showRosaryIntentionsSheet(context),
+                                      icon: Badge(
+                                        isLabelVisible: session.intentions.isNotEmpty,
+                                        label: Text('${session.intentions.length}'),
+                                        backgroundColor: tokens.seasonAccent,
+                                        child: Icon(Icons.favorite_border, color: tokens.mutedInk),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: l10n.rosaryMapTitle,
+                                      onPressed: () => showRosaryMapSheet(
+                                        context: context,
+                                        devotion: session.activeDevotion,
+                                        steps: steps,
+                                        currentStepIndex: safeIndex,
+                                        furthestStepIndex: session.furthestStepIndex,
+                                        onJumpTo: (index) {
+                                          ref.read(prayerSessionProvider.notifier).jumpTo(index);
+                                          _scrollToTop();
+                                        },
+                                      ),
+                                      icon: Icon(Icons.map_outlined, color: tokens.mutedInk),
+                                    ),
+                                    IconButton(
+                                      tooltip: l10n.rosaryOptionsTitle,
+                                      onPressed: () => showRosaryOptionsSheet(
+                                        context: context,
+                                        immersiveChrome: _immersiveChrome,
+                                        onImmersiveChanged: _setImmersive,
+                                      ),
+                                      icon: Icon(Icons.tune_outlined, color: tokens.mutedInk),
+                                    ),
+                                  ],
+                                ),
+                                if (compactBar)
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                                    child: progressBlock,
                                   ),
-                                  Text(
-                                    l10n.rosaryProgress(step.stepNumber, step.totalSteps),
-                                    style: textTheme.labelLarge?.copyWith(fontSize: 13),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: l10n.rosaryIntentionsTitle,
-                              onPressed: () => showRosaryIntentionsSheet(context),
-                              icon: Badge(
-                                isLabelVisible: session.intentions.isNotEmpty,
-                                label: Text('${session.intentions.length}'),
-                                backgroundColor: tokens.seasonAccent,
-                                child: Icon(Icons.favorite_border, color: tokens.mutedInk),
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: l10n.rosaryMapTitle,
-                              onPressed: () => showRosaryMapSheet(
-                                context: context,
-                                devotion: session.activeDevotion,
-                                steps: steps,
-                                currentStepIndex: safeIndex,
-                                furthestStepIndex: session.furthestStepIndex,
-                                onJumpTo: (index) {
-                                  ref.read(prayerSessionProvider.notifier).jumpTo(index);
-                                  _scrollToTop();
-                                },
-                              ),
-                              icon: Icon(Icons.map_outlined, color: tokens.mutedInk),
-                            ),
-                            IconButton(
-                              tooltip: l10n.rosaryOptionsTitle,
-                              onPressed: () => showRosaryOptionsSheet(
-                                context: context,
-                                immersiveChrome: _immersiveChrome,
-                                onImmersiveChanged: _setImmersive,
-                              ),
-                              icon: Icon(Icons.tune_outlined, color: tokens.mutedInk),
-                            ),
-                          ],
+                              ],
+                            );
+                          },
                         ),
                       ),
                       LinearProgressIndicator(
@@ -527,22 +554,48 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                           color: tokens.paper,
                           border: Border(top: BorderSide(color: tokens.rule)),
                         ),
-                        child: Row(
-                          children: [
-                            ChapelSecondaryButton(
-                              label: l10n.rosaryPrevious,
-                              onPressed: isFirst ? null : _previousStep,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: ChapelPrimaryButton(
-                                label: primaryActionLabel,
-                                onPressed: isLast
-                                    ? _confirmFinish
-                                    : () => _advanceStep(steps, safeIndex),
-                              ),
-                            ),
-                          ],
+                        child: LayoutBuilder(
+                          builder: (context, bottomConstraints) {
+                            final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                            final stackVertically =
+                                bottomConstraints.maxWidth < 340 && textScale > 1.25;
+                            if (stackVertically) {
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  ChapelPrimaryButton(
+                                    label: primaryActionLabel,
+                                    onPressed: isLast
+                                        ? _confirmFinish
+                                        : () => _advanceStep(steps, safeIndex),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  ChapelSecondaryButton(
+                                    label: l10n.rosaryPrevious,
+                                    onPressed: isFirst ? null : _previousStep,
+                                  ),
+                                ],
+                              );
+                            }
+                            return Row(
+                              children: [
+                                ChapelSecondaryButton(
+                                  label: l10n.rosaryPrevious,
+                                  onPressed: isFirst ? null : _previousStep,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: ChapelPrimaryButton(
+                                    label: primaryActionLabel,
+                                    onPressed: isLast
+                                        ? _confirmFinish
+                                        : () => _advanceStep(steps, safeIndex),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ),
                     ],

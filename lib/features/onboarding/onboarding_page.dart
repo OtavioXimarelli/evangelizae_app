@@ -186,14 +186,16 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 20, 16, 8),
-                  child: Row(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 16, 8),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 4,
                     children: [
-                      Expanded(
-                        child: ChapelEyebrow(
-                          '${l10n.onboardingEyebrow} · ${l10n.onboardingStepOf(_step + 1, 3)}',
-                          accent: true,
-                        ),
+                      ChapelEyebrow(
+                        l10n.onboardingStepOf(_step + 1, 3),
+                        accent: true,
                       ),
                       TextButton(
                         onPressed: _skip,

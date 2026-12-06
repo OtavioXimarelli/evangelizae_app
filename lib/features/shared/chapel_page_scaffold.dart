@@ -52,6 +52,7 @@ class ChapelEyebrow extends StatelessWidget {
     final tokens = ChapelTokens.of(context);
     final ruleColor = (accent ? tokens.seasonAccent : tokens.mutedInk).withValues(alpha: 0.62);
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(width: 20, height: 1, color: ruleColor),
         const SizedBox(width: 8),
