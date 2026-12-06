@@ -1,10 +1,14 @@
 import Flutter
 import UIKit
+import UniformTypeIdentifiers
 import UserNotifications
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, UIDocumentPickerDelegate {
   private let reminderIdentifier = "evangelizae-daily-reminder"
+  private let feedbackEmail = "contato@evangelizae.com"
+  private var pendingImportResult: FlutterResult?
+  private var pendingExportResult: FlutterResult?
 
   override func application(
     _ application: UIApplication,
@@ -63,46 +67,167 @@ import UserNotifications
         center.removeDeliveredNotifications(withIdentifiers: [self.reminderIdentifier])
         result(nil)
 
-      case "openExternalUrl":
-        let args = call.arguments as? [String: Any]
-        guard let raw = args?["url"] as? String, let url = URL(string: raw) else {
-          result(false)
-          return
-        }
-        DispatchQueue.main.async {
-          UIApplication.shared.open(url, options: [:]) { opened in
-            result(opened)
-          }
-        }
-
       case "saveJsonExport":
         let args = call.arguments as? [String: Any]
         let filename = (args?["filename"] as? String) ?? "evangelizae-export.json"
         let content = (args?["content"] as? String) ?? ""
-        let fileUrl = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
-        do {
-          try content.write(to: fileUrl, atomically: true, encoding: .utf8)
-          DispatchQueue.main.async {
-            let rootVc = UIApplication.shared.connectedScenes
-              .compactMap { $0 as? UIWindowScene }
-              .flatMap { $0.windows }
-              .first { $0.isKeyWindow }?.rootViewController
-            guard let presenter = rootVc else {
-              result(false)
-              return
-            }
-            let activityVc = UIActivityViewController(activityItems: [fileUrl], applicationActivities: nil)
-            activityVc.popoverPresentationController?.sourceView = presenter.view
-            presenter.present(activityVc, animated: true) {
-              result(true)
-            }
-          }
-        } catch {
+        self.exportJsonFile(filename: filename, content: content, useDocumentPicker: true, result: result)
+
+      case "shareJsonExport":
+        let args = call.arguments as? [String: Any]
+        let filename = (args?["filename"] as? String) ?? "evangelizae-export.json"
+        let content = (args?["content"] as? String) ?? ""
+        self.exportJsonFile(filename: filename, content: content, useDocumentPicker: false, result: result)
+
+      case "pickJsonImport":
+        self.pickJsonFile(result: result)
+
+      case "shareText":
+        let args = call.arguments as? [String: Any]
+        let text = (args?["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !text.isEmpty else {
           result(false)
+          return
         }
+        self.presentShareSheet(items: [text], result: result)
+
+      case "sendNativeFeedback":
+        let args = call.arguments as? [String: Any]
+        let subject = (args?["subject"] as? String) ?? "Evangelizae Feedback"
+        let body = (args?["body"] as? String) ?? ""
+        self.dispatchNativeFeedback(subject: subject, body: body, result: result)
+
+      case "getAppVersion":
+        let shortVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        let buildNumber = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        result("\(shortVersion)+\(buildNumber)")
 
       default:
         result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func keyRootViewController() -> UIViewController? {
+    return UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap { $0.windows }
+      .first { $0.isKeyWindow }?.rootViewController
+  }
+
+  private func exportJsonFile(
+    filename: String,
+    content: String,
+    useDocumentPicker: Bool,
+    result: @escaping FlutterResult
+  ) {
+    let safeName = filename.replacingOccurrences(
+      of: "[^A-Za-z0-9._-]",
+      with: "_",
+      options: .regularExpression
+    )
+    let fileUrl = FileManager.default.temporaryDirectory.appendingPathComponent(safeName)
+    do {
+      try content.write(to: fileUrl, atomically: true, encoding: .utf8)
+      DispatchQueue.main.async {
+        guard let presenter = self.keyRootViewController() else {
+          result(false)
+          return
+        }
+        if useDocumentPicker {
+          self.pendingExportResult = result
+          let picker = UIDocumentPickerViewController(forExporting: [fileUrl], asCopy: true)
+          picker.delegate = self
+          presenter.present(picker, animated: true)
+        } else {
+          self.presentShareSheet(items: [fileUrl], result: result)
+        }
+      }
+    } catch {
+      result(false)
+    }
+  }
+
+  private func pickJsonFile(result: @escaping FlutterResult) {
+    DispatchQueue.main.async {
+      guard let presenter = self.keyRootViewController() else {
+        result(nil)
+        return
+      }
+      self.pendingImportResult = result
+      let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .plainText], asCopy: true)
+      picker.allowsMultipleSelection = false
+      picker.delegate = self
+      presenter.present(picker, animated: true)
+    }
+  }
+
+  func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    if let exportResult = pendingExportResult {
+      pendingExportResult = nil
+      exportResult(!urls.isEmpty)
+      return
+    }
+    guard let importResult = pendingImportResult else { return }
+    pendingImportResult = nil
+    guard let url = urls.first else {
+      importResult(nil)
+      return
+    }
+    let accessed = url.startAccessingSecurityScopedResource()
+    defer {
+      if accessed {
+        url.stopAccessingSecurityScopedResource()
+      }
+    }
+    let content = try? String(contentsOf: url, encoding: .utf8)
+    importResult(content)
+  }
+
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    if let exportResult = pendingExportResult {
+      pendingExportResult = nil
+      exportResult(false)
+    }
+    if let importResult = pendingImportResult {
+      pendingImportResult = nil
+      importResult(nil)
+    }
+  }
+
+  private func presentShareSheet(items: [Any], result: @escaping FlutterResult) {
+    DispatchQueue.main.async {
+      guard let presenter = self.keyRootViewController() else {
+        result(false)
+        return
+      }
+      let activityVc = UIActivityViewController(activityItems: items, applicationActivities: nil)
+      activityVc.popoverPresentationController?.sourceView = presenter.view
+      presenter.present(activityVc, animated: true) {
+        result(true)
+      }
+    }
+  }
+
+  private func dispatchNativeFeedback(subject: String, body: String, result: @escaping FlutterResult) {
+    var components = URLComponents()
+    components.scheme = "mailto"
+    components.path = feedbackEmail
+    components.queryItems = [
+      URLQueryItem(name: "subject", value: subject),
+      URLQueryItem(name: "body", value: body),
+    ]
+    DispatchQueue.main.async {
+      if let mailUrl = components.url, UIApplication.shared.canOpenURL(mailUrl) {
+        UIApplication.shared.open(mailUrl, options: [:]) { opened in
+          if opened {
+            result(true)
+          } else {
+            self.presentShareSheet(items: ["\(subject)\n\n\(body)"], result: result)
+          }
+        }
+      } else {
+        self.presentShareSheet(items: ["\(subject)\n\n\(body)"], result: result)
       }
     }
   }
