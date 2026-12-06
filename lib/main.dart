@@ -139,7 +139,9 @@ class _AppShellState extends State<AppShell> {
           RosaryPage(
             onReturnToSanctuary: () => setState(() => _selectedIndex = 0),
           ),
-          const LiturgyPage(),
+          LiturgyPage(
+            onOpenRosary: () => setState(() => _selectedIndex = 1),
+          ),
           const SettingsPage(),
         ],
       ),
