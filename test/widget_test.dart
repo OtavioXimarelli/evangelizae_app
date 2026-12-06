@@ -24,6 +24,7 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   int openedDndCount = 0;
   int featherTickCount = 0;
   int cancelReminderCount = 0;
+  final List<String> openedUrls = <String>[];
   ({int hour, int minute, String title, String body})? lastScheduledReminder;
 
   @override
@@ -64,6 +65,12 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   @override
   Future<void> featherTick() async {
     featherTickCount += 1;
+  }
+
+  @override
+  Future<bool> openExternalUrl(String url) async {
+    openedUrls.add(url);
+    return true;
   }
 }
 
