@@ -55,8 +55,11 @@ flutter test                                  # app
 - [x] Phase 4 — mobile UX: focus/DND opt-in, sacred prayer chrome +
       back-guard, opt-in daily OS reminder (plain text, no badges),
       feather-light haptics off by default.
-- [ ] Phase 5 — release gates: a11y, real-device offline, pastoral
-      review, store assets.
+- [x] Phase 5 — release engineering: automated a11y + `320px`/dynamic-type
+      gates, `evangelizae-icon-v5` launcher/adaptive/splash assets,
+      `com.evangelizae.app` identity, native JSON file export (human
+      pastoral review and real-device TalkBack/VoiceOver sign-off remain
+      pre-submission gates per `MOBILE_PORT_GUIDE.md` §12).
 
 Decisions on record: **Isar** (behind a `KeyValueStore` interface that
 keeps web-compatible keys/envelopes), **Riverpod**, embedded liturgy
