@@ -25,6 +25,7 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   int featherTickCount = 0;
   int cancelReminderCount = 0;
   final List<String> openedUrls = <String>[];
+  ({String filename, String content})? lastSavedExport;
   ({int hour, int minute, String title, String body})? lastScheduledReminder;
 
   @override
@@ -70,6 +71,12 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   @override
   Future<bool> openExternalUrl(String url) async {
     openedUrls.add(url);
+    return true;
+  }
+
+  @override
+  Future<bool> saveJsonExport({required String filename, required String content}) async {
+    lastSavedExport = (filename: filename, content: content);
     return true;
   }
 }
