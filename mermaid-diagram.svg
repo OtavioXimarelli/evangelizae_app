@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1608.9759999999999 794.0999999999999" width="1608.9759999999999" height="794.0999999999999" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="Domain" data-label="evangelizae_domain (Pure Dart · 100% Offline)">
+  <rect x="766.8235" y="40" width="569.2339999999999" height="215.60000000000002" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="766.8235" y="40" width="569.2339999999999" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="778.8235" y="54" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">evangelizae_domain (Pure Dart · 100% Offline)</text>
+</g>
+<g class="subgraph" data-id="AppUI" data-label="Flutter App UI (Modern Chapel Craft)">
+  <rect x="40" y="640.3" width="1528.9759999999999" height="113.80000000000001" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="40" y="640.3" width="1528.9759999999999" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="52" y="654.3" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Flutter App UI (Modern Chapel Craft)</text>
+</g>
+<g class="subgraph" data-id="NativeOS" data-label="Native OS Widgets &amp; Deep Links (evangelizae://*)">
+  <rect x="641.3205" y="398.20000000000005" width="762.635" height="113.80000000000001" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="641.3205" y="398.20000000000005" width="762.635" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="653.3205" y="412.20000000000005" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">Native OS Widgets &amp; Deep Links (evangelizae://*)</text>
+</g>
+<polyline class="edge" data-from="IB" data-to="BOOK" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="880.1215,137.8 880.1215,161.8 674.4425,161.8 674.4425,688.525" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MUX" data-to="PRAY" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1162.7385,137.8 1162.7385,149.8 1360.089,149.8 1360.089,688.525" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SNAP" data-to="AND" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="MethodChannel sync
+on state change" points="965.9028333333333,239.60000000000002 965.9028333333333,297.6 952.04475,297.6 952.04475,380.20000000000005 827.607,380.20000000000005 827.6069999999999,442.20000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SNAP" data-to="IOS" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Shared App Group JSON
++ WidgetCenter reload" points="1056.9501666666665,239.60000000000002 1056.9501666666665,297.6 1082.48675,297.6 1082.48675,380.20000000000005 1206.9245,380.20000000000005 1206.9244999999999,442.20000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AND" data-to="AppUI" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="evangelizae://pray · liturgy · intentions" points="827.6070000000001,496.00000000000006 827.607,554 914.9647500000001,554 914.9647500000001,622.3 1012.26575,622.3 1012.26575,640.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="IOS" data-to="AppUI" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="evangelizae://pray · liturgy · intentions" points="1206.9245,496.00000000000006 1206.9245,554 1119.56675,554 1119.56675,622.3 1022.26575,622.3 1022.26575,640.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="IB" data-to="SNAP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="880.1215,137.8 880.1215,161.8 965.9028333333333,161.8 965.9028333333333,185.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MUX" data-to="SNAP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1162.7385,137.8 1162.7385,149.8 1056.9501666666665,149.8 1056.9501666666665,185.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="SNAP" data-to="AND" data-label="MethodChannel sync
+on state change">
+  <rect x="893.04475" y="304.6" width="117.44200000000004" height="44.6" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="951.76575" y="326.90000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)"><tspan x="951.76575" dy="-3.3000000000000007">MethodChannel sync</tspan><tspan x="951.76575" dy="14.3">on state change</tspan></text>
+</g>
+<g class="edge-label" data-from="SNAP" data-to="IOS" data-label="Shared App Group JSON
++ WidgetCenter reload">
+  <rect x="1014.4867499999999" y="304.6" width="135.856" height="44.6" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1082.41475" y="326.90000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)"><tspan x="1082.41475" dy="-3.3000000000000007">Shared App Group JSON</tspan><tspan x="1082.41475" dy="14.3">+ WidgetCenter reload</tspan></text>
+</g>
+<g class="edge-label" data-from="AND" data-to="AppUI" data-label="evangelizae://pray · liturgy · intentions">
+  <rect x="814.4647500000001" y="561" width="200.602" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="914.7657500000001" y="576.15" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">evangelizae://pray · liturgy · intentions</text>
+</g>
+<g class="edge-label" data-from="IOS" data-to="AppUI" data-label="evangelizae://pray · liturgy · intentions">
+  <rect x="1019.0667500000001" y="561" width="200.602" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1119.3677500000001" y="576.15" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">evangelizae://pray · liturgy · intentions</text>
+</g>
+<g class="node" data-id="IB" data-label="IntentionsBookState
+(evangelizae-intentions v1)" data-shape="rectangle">
+  <rect x="782.8235" y="84" width="194.59599999999998" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="880.1215" y="110.9" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="880.1215" dy="-3.9000000000000012">IntentionsBookState</tspan><tspan x="880.1215" dy="16.900000000000002">(evangelizae-intentions v1)</tspan></text>
+</g>
+<g class="node" data-id="MUX" data-label="MobileUxPreferences v3
+(familiarity · preferredDevotion · widgetPalette)" data-shape="rectangle">
+  <rect x="1005.4195" y="84" width="314.638" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1162.7385" y="110.9" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1162.7385" dy="-3.9000000000000012">MobileUxPreferences v3</tspan><tspan x="1162.7385" dy="16.900000000000002">(familiarity · preferredDevotion · widgetPalette)</tspan></text>
+</g>
+<g class="node" data-id="SNAP" data-label="HomeWidgetSnapshot
+(Today + 7-Day Rolling Offline Schedule)" data-shape="rectangle">
+  <rect x="874.8555" y="185.8" width="273.14199999999994" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1011.4265" y="212.70000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1011.4265" dy="-3.9000000000000012">HomeWidgetSnapshot</tspan><tspan x="1011.4265" dy="16.900000000000002">(Today + 7-Day Rolling Offline Schedule)</tspan></text>
+</g>
+<g class="node" data-id="HERO" data-label="Deep Chapel Green Sanctuary Hero
+(Greeting · Vestment · Prayer Window Rhythm)" data-shape="rectangle">
+  <rect x="826.787" y="688.525" width="312.415" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="982.9945" y="715.425" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="982.9945" dy="-3.9000000000000012">Deep Chapel Green Sanctuary Hero</tspan><tspan x="982.9945" dy="16.900000000000002">(Greeting · Vestment · Prayer Window Rhythm)</tspan></text>
+</g>
+<g class="node" data-id="PRAY" data-label="Adaptive 1-Tap Prayer Card
+(Mystery Fruit · Familiarity Guidance · Preferred Devotion)" data-shape="rectangle">
+  <rect x="1167.202" y="688.525" width="385.77399999999983" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1360.089" y="715.425" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1360.089" dy="-3.9000000000000012">Adaptive 1-Tap Prayer Card</tspan><tspan x="1360.089" dy="16.900000000000002">(Mystery Fruit · Familiarity Guidance · Preferred Devotion)</tspan></text>
+</g>
+<g class="node" data-id="BOOK" data-label="Caderno de Intenções Card &amp; Sheet
+(Pinned &amp; Persistent Intentions)" data-shape="rectangle">
+  <rect x="550.098" y="688.525" width="248.689" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="674.4425" y="715.425" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="674.4425" dy="-3.9000000000000012">Caderno de Intenções Card &amp; Sheet</tspan><tspan x="674.4425" dy="16.900000000000002">(Pinned &amp; Persistent Intentions)</tspan></text>
+</g>
+<g class="node" data-id="GOSPEL" data-label="Editorial Gospel Verse Card
+(Opening Scripture Excerpt)" data-shape="rectangle">
+  <rect x="315.64599999999996" y="688.525" width="206.452" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="418.87199999999996" y="715.425" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="418.87199999999996" dy="-3.9000000000000012">Editorial Gospel Verse Card</tspan><tspan x="418.87199999999996" dy="16.900000000000002">(Opening Scripture Excerpt)</tspan></text>
+</g>
+<g class="node" data-id="NAV" data-label="Custom Vector Chapel Nav Icons" data-shape="rectangle">
+  <rect x="56" y="688.525" width="231.64599999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="171.82299999999998" y="706.975" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Custom Vector Chapel Nav Icons</text>
+</g>
+<g class="node" data-id="AND" data-label="Android AppWidgetProvider (Kotlin + RemoteViews)
+4 Resizable Widgets · Light/Dark/Chapel Palettes" data-shape="rectangle">
+  <rect x="657.3205" y="442.20000000000005" width="340.57300000000004" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="827.6070000000001" y="469.1" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="827.6070000000001" dy="-3.9000000000000012">Android AppWidgetProvider (Kotlin + RemoteViews)</tspan><tspan x="827.6070000000001" dy="16.900000000000002">4 Resizable Widgets · Light/Dark/Chapel Palettes</tspan></text>
+</g>
+<g class="node" data-id="IOS" data-label="iOS WidgetKit Extension (SwiftUI + App Group)
+Small/Medium/Large + Lock Screen Rectangular/Inline" data-shape="rectangle">
+  <rect x="1025.8935000000001" y="442.20000000000005" width="362.0619999999999" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1206.9245" y="469.1" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1206.9245" dy="-3.9000000000000012">iOS WidgetKit Extension (SwiftUI + App Group)</tspan><tspan x="1206.9245" dy="16.900000000000002">Small/Medium/Large + Lock Screen Rectangular/Inline</tspan></text>
+</g>
+</svg>
