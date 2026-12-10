@@ -16,6 +16,8 @@ import 'embedded_liturgy.dart';
 import 'liturgical_date.dart';
 import 'liturgy_dtos.dart';
 import 'persistence_service.dart' show EnumerableStore;
+import 'prayer_state.dart' show jsIsoString;
+import 'storage_contract.dart' show StorageKeys;
 
 /// Minimal localStorage-like interface the client persists through. The
 /// app layer implements it (Isar-backed). Keeping the string-in/string-out
@@ -29,6 +31,20 @@ abstract class KeyValueStore {
 /// Optional callback injected by the mobile app to resolve a bundled offline
 /// liturgy pack entry (`assets/liturgy/offline_liturgy_pack.json`) by ISO date.
 typedef OfflineLiturgyLookup = FutureOr<DailyLiturgy?> Function(String date);
+
+/// Metadata persisted under [StorageKeys.liturgySyncMeta] tracking when the
+/// 7-day rolling liturgy cache was last synchronized.
+class LiturgySyncMeta {
+  const LiturgySyncMeta({
+    required this.lastSyncAt,
+    required this.syncedDays,
+  });
+
+  final String? lastSyncAt;
+  final int syncedDays;
+
+  static const empty = LiturgySyncMeta(lastSyncAt: null, syncedDays: 0);
+}
 
 class LiturgyException implements Exception {
   const LiturgyException(this.code);
@@ -61,6 +77,8 @@ class LiturgyClient {
   static const String liturgyPath = '/liturgy/today';
   static const String liturgyWindowPath = '/liturgy/window';
   static const Duration defaultTimeout = Duration(seconds: 12);
+  static const int weeklyWindowDays = 7;
+  static const int defaultKeepPastDays = 7;
 
   final String Function() _apiBaseUrl;
   final KeyValueStore _store;
@@ -95,7 +113,7 @@ class LiturgyClient {
   /// Option 1 — Quietly prefetches and caches the upcoming [days] window from
   /// `/liturgy/window` whenever online. Silently returns `0` if offline or if
   /// the server has not enabled the rolling window endpoint yet (`404`).
-  Future<int> prefetchUpcomingDays({int days = 14}) async {
+  Future<int> prefetchUpcomingDays({int days = weeklyWindowDays}) async {
     if (days <= 0) return 0;
     final baseUrl = _apiBaseUrl().trim();
     if (baseUrl.isEmpty) return 0;
@@ -135,7 +153,7 @@ class LiturgyClient {
 
   /// Removes cached liturgy entries older than [keepPastDays] before today in
   /// `America/Sao_Paulo` so local device storage stays bounded.
-  int pruneStaleCache(EnumerableStore enumerable, {int keepPastDays = 30}) {
+  int pruneStaleCache(EnumerableStore enumerable, {int keepPastDays = defaultKeepPastDays}) {
     final todayCal = getCalendarDateInTimeZone(_now());
     final cutoff = todayCal.subtract(Duration(days: keepPastDays));
     final cutoffKey =
@@ -170,6 +188,94 @@ class LiturgyClient {
       }
     }
     return count;
+  }
+
+  /// Reads the persisted 7-day rolling liturgy sync metadata from [_store].
+  LiturgySyncMeta readSyncMeta() {
+    try {
+      final raw = _store.getItem(StorageKeys.liturgySyncMeta);
+      if (raw == null) return LiturgySyncMeta.empty;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return LiturgySyncMeta.empty;
+      final lastSyncAt = decoded['lastSyncAt'] is String ? decoded['lastSyncAt'] as String : null;
+      final syncedDays = decoded['syncedDays'] is int ? decoded['syncedDays'] as int : 0;
+      return LiturgySyncMeta(lastSyncAt: lastSyncAt, syncedDays: syncedDays);
+    } catch (_) {
+      return LiturgySyncMeta.empty;
+    }
+  }
+
+  void _writeSyncMeta(LiturgySyncMeta meta) {
+    try {
+      _store.setItem(
+        StorageKeys.liturgySyncMeta,
+        jsonEncode({
+          'lastSyncAt': meta.lastSyncAt,
+          'syncedDays': meta.syncedDays,
+        }),
+      );
+    } catch (_) {
+      return;
+    }
+  }
+
+  /// Counts how many days in `[today .. today + windowDays - 1]` (in
+  /// `America/Sao_Paulo`) have a validated liturgy entry cached in [_store].
+  int countCachedInWindow({int windowDays = weeklyWindowDays}) {
+    if (windowDays <= 0) return 0;
+    final todayCal = getCalendarDateInTimeZone(_now());
+    var count = 0;
+    for (var offset = 0; offset < windowDays; offset += 1) {
+      final dateKey = getDateKeyFromLocalDate(todayCal.add(Duration(days: offset)));
+      if (_readCache(dateKey) != null) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  /// Returns `true` when the 7-day rolling liturgy cache is due for a sync:
+  /// - never synced or invalid `lastSyncAt`,
+  /// - `>= windowDays` calendar days have elapsed in `America/Sao_Paulo`, or
+  /// - today's reading is missing from cache.
+  bool shouldSyncWeeklyWindow({int windowDays = weeklyWindowDays}) {
+    final meta = readSyncMeta();
+    if (meta.lastSyncAt == null) return true;
+    final lastSyncInstant = DateTime.tryParse(meta.lastSyncAt!);
+    if (lastSyncInstant == null) return true;
+    final todayKey = getLocalDateKey(_now());
+    final daysSinceSync = calendarDayDifference(
+      getLocalDateKey(lastSyncInstant),
+      todayKey,
+    );
+    if (daysSinceSync >= windowDays) return true;
+    if (_readCache(todayKey) == null) return true;
+    return false;
+  }
+
+  /// Fetches and caches the upcoming [days] window from `/liturgy/window`,
+  /// falling back to `/liturgy/today` when the window endpoint is unavailable
+  /// (e.g. `404`). Updates [StorageKeys.liturgySyncMeta] only when at least one
+  /// day is stored; if offline or failing, leaves existing metadata untouched.
+  Future<int> syncWeeklyWindow({int days = weeklyWindowDays}) async {
+    var written = await prefetchUpcomingDays(days: days);
+    if (written == 0) {
+      try {
+        await _fetchDailyLiturgy(getDateKeyInTimeZone(_now()));
+        written = 1;
+      } catch (_) {
+        written = 0;
+      }
+    }
+    if (written > 0) {
+      _writeSyncMeta(
+        LiturgySyncMeta(
+          lastSyncAt: jsIsoString(_now()),
+          syncedDays: written,
+        ),
+      );
+    }
+    return written;
   }
 
   /// Removes today's cached entry, forcing the next request to hit the API.

@@ -1,9 +1,75 @@
+import 'dart:convert';
+
 import 'package:evangelizae_app/features/liturgy/liturgy_page.dart';
+import 'package:evangelizae_app/main.dart';
+import 'package:evangelizae_app/state/providers.dart';
 import 'package:evangelizae_domain/evangelizae_domain.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'widget_test.dart' show FakeMobileUxPlatform, appOver, onboardedStore;
+
+class _FakeWeeklyLiturgyClient extends LiturgyClient {
+  _FakeWeeklyLiturgyClient({
+    required this.backingStore,
+    required this.fixedNow,
+  }) : super(
+          apiBaseUrl: () => '',
+          store: backingStore,
+          now: () => fixedNow,
+        );
+
+  final EnumerableStore backingStore;
+  final DateTime fixedNow;
+
+  @override
+  Future<int> syncWeeklyWindow({int days = LiturgyClient.weeklyWindowDays}) async {
+    final todayCal = getCalendarDateInTimeZone(fixedNow);
+    for (var offset = 0; offset < days; offset += 1) {
+      final dateKey = getDateKeyFromLocalDate(todayCal.add(Duration(days: offset)));
+      final entry = DailyLiturgy(
+        date: dateKey,
+        title: 'Liturgia de $dateKey',
+        color: LiturgicalColor.green,
+        collect: null,
+        offerings: null,
+        communion: null,
+        groups: const [
+          LiturgyGroup(
+            kind: ReadingKind.gospel,
+            items: [
+              LiturgyReading(
+                title: 'Evangelho',
+                reference: 'Jo 1,1',
+                text: 'No princípio era o Verbo.',
+              ),
+            ],
+          ),
+        ],
+        source: LiturgySource(
+          provider: 'Edições CNBB',
+          fetchedAt: '${dateKey}T08:00:00.000Z',
+          freshness: LiturgyFreshness.live,
+        ),
+      );
+      backingStore.setItem('${LiturgyClient.cachePrefix}$dateKey', jsonEncode(entry.toJson()));
+    }
+    backingStore.setItem(
+      StorageKeys.liturgySyncMeta,
+      jsonEncode({
+        'lastSyncAt': jsIsoString(fixedNow),
+        'syncedDays': days,
+      }),
+    );
+    return days;
+  }
+}
+
+class _StubEmbeddedLiturgyNotifier extends DailyLiturgyNotifier {
+  @override
+  Future<DailyLiturgy> build() async => getEmbeddedDailyLiturgy('2026-08-25')!;
+}
 
 DailyLiturgy _liturgyWithReflection() {
   final base = getEmbeddedDailyLiturgy('2026-08-25')!;
@@ -91,5 +157,51 @@ void main() {
     await tester.tap(find.text('Abrir o Rosário'));
     await tester.pumpAndSettle();
     expect(find.text('Rezar os mistérios de hoje'), findsOneWidget);
+  });
+
+  testWidgets('Settings displays 7-day offline liturgy status and syncs next 7 days on tap',
+      (tester) async {
+    final fixedNow = DateTime.parse('2026-08-25T14:00:00Z');
+    final store = onboardedStore(firstName: 'Ana');
+    final fakeClient = _FakeWeeklyLiturgyClient(backingStore: store, fixedNow: fixedNow);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storeProvider.overrideWithValue(store),
+          clockProvider.overrideWithValue(() => fixedNow),
+          mobileUxPlatformProvider.overrideWithValue(FakeMobileUxPlatform()),
+          liturgyClientProvider.overrideWithValue(fakeClient),
+          dailyLiturgyProvider.overrideWith(_StubEmbeddedLiturgyNotifier.new),
+        ],
+        child: const EvangelizaeApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Sincronizar próximos 7 dias'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Liturgia em cache para os próximos 0 de 7 dias.'), findsOneWidget);
+    expect(find.text('Ainda não sincronizada neste aparelho.'), findsOneWidget);
+
+    await tester.tap(find.text('Sincronizar próximos 7 dias'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Liturgia em cache para os próximos 7 de 7 dias.'), findsOneWidget);
+    expect(find.textContaining('Última sincronização:'), findsOneWidget);
+    expect(find.text('7 dias de liturgia salvos neste aparelho.'), findsOneWidget);
+  });
+
+  test('apiBaseUrl defaults to /api/v1 and resolveApiBaseUrl normalizes bare hosts', () {
+    expect(apiBaseUrl, 'https://api.evangelizae.com/api/v1');
+    expect(resolveApiBaseUrl('https://api.evangelizae.com'), 'https://api.evangelizae.com/api/v1');
+    expect(resolveApiBaseUrl('https://api.evangelizae.com/'), 'https://api.evangelizae.com/api/v1');
+    expect(resolveApiBaseUrl('http://10.0.2.2:8080'), 'http://10.0.2.2:8080/api/v1');
+    expect(resolveApiBaseUrl('https://api.evangelizae.com/api/v1'), 'https://api.evangelizae.com/api/v1');
+    expect(resolveApiBaseUrl(''), '');
   });
 }
