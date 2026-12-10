@@ -141,6 +141,29 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
+  String _formatSyncTimestamp(String iso) {
+    final parsed = DateTime.tryParse(iso);
+    if (parsed == null) return iso;
+    final parts = getDatePartsInTimeZone(parsed);
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${two(parts.day)}/${two(parts.month)}/${parts.year} ${two(parts.hour)}:${two(parts.minute)}';
+  }
+
+  Future<void> _syncWeeklyLiturgy() async {
+    final l10n = AppLocalizations.of(context);
+    final written = await ref.read(liturgySyncProvider.notifier).syncNow();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          written > 0
+              ? l10n.mobileSettingsLiturgySyncSuccess(written)
+              : l10n.mobileSettingsLiturgySyncFailed,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -150,11 +173,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final mobileUx = ref.watch(mobileUxProvider);
     final notifier = ref.read(preferencesProvider.notifier);
     final scale = readerScaleFactor(preferences.readerScale);
-    final offlineCoverageLabel =
-        ref.watch(offlineLiturgyCoverageProvider).value ??
-            ref.read(offlineLiturgyPackProvider).coverageLabel;
-    final cachedDayCount =
-        ref.watch(liturgyClientProvider).countUpcomingCachedDays(ref.watch(storeProvider));
+    final syncState = ref.watch(liturgySyncProvider);
 
     return ChapelPageScaffold(
       eyebrow: l10n.settingsEyebrow,
@@ -329,9 +348,39 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ChapelEyebrow(l10n.mobileSettingsOfflineTitle),
           const SizedBox(height: 12),
           ChapelPanel(
-            child: Text(
-              l10n.mobileSettingsOfflineBody(offlineCoverageLabel, cachedDayCount),
-              style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.mobileSettingsLiturgyWeeklyStatus(
+                    syncState.cachedWindowDays,
+                    syncState.windowDays,
+                  ),
+                  style: textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  syncState.lastSyncAt != null
+                      ? l10n.mobileSettingsLiturgyLastSync(
+                          _formatSyncTimestamp(syncState.lastSyncAt!),
+                        )
+                      : l10n.mobileSettingsLiturgyNeverSynced,
+                  style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  l10n.mobileSettingsLiturgySyncHint,
+                  style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                ),
+                const SizedBox(height: 16),
+                ChapelSecondaryButton(
+                  label: syncState.isSyncing
+                      ? l10n.mobileSettingsLiturgySyncing
+                      : l10n.mobileSettingsLiturgySyncAction,
+                  icon: Icons.sync_rounded,
+                  onPressed: syncState.isSyncing ? null : _syncWeeklyLiturgy,
+                ),
+              ],
             ),
           ),
 

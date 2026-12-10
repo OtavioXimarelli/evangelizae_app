@@ -432,17 +432,18 @@ void main() {
     );
     expect(find.text('Cópia .json salva no aparelho.'), findsOneWidget);
 
-    // Offline readiness card reflects the bundled pack honestly.
+    // Offline readiness card reflects the 7-day rolling liturgy cache honestly.
     final settingsScrollable = find
         .descendant(of: find.byType(SettingsPage), matching: find.byType(Scrollable))
         .first;
     await tester.scrollUntilVisible(
-      find.textContaining('funcionam 100% offline'),
+      find.textContaining('Liturgia em cache para os próximos'),
       200,
       scrollable: settingsScrollable,
     );
     await tester.pumpAndSettle();
     expect(find.text('DISPONIBILIDADE SEM CONEXÃO'), findsOneWidget);
+    expect(find.text('Sincronizar próximos 7 dias'), findsOneWidget);
   });
 
   testWidgets('settings backup sheet shares the .json file through the OS share sheet', (tester) async {

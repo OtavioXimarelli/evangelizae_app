@@ -26,13 +26,27 @@ final mobileUxPlatformProvider = Provider<MobileUxPlatform>(
 
 /// Base URL of the `evangelizae-v1` API. Defaults to production; override
 /// at build time for staging/local backends:
-/// `flutter run --dart-define=EVANGELIZAE_API_BASE_URL=http://10.0.2.2:8080`.
+/// `flutter run --dart-define=EVANGELIZAE_API_BASE_URL=http://10.0.2.2:8080/api/v1`.
 /// An empty override means "not configured": the client then reports
 /// `LITURGY_API_URL_MISSING` and falls back honestly (cache → embedded).
 const apiBaseUrl = String.fromEnvironment(
   'EVANGELIZAE_API_BASE_URL',
-  defaultValue: 'https://api.evangelizae.com',
+  defaultValue: 'https://api.evangelizae.com/api/v1',
 );
+
+/// Normalizes a configured API base URL so bare hosts (e.g.
+/// `https://api.evangelizae.com` or `http://10.0.2.2:8080`) automatically
+/// resolve to `/api/v1`, while preserving an empty string (`not configured`)
+/// and any explicit non-root path.
+String resolveApiBaseUrl(String raw) {
+  final trimmed = raw.trim().replaceAll(RegExp(r'/+$'), '');
+  if (trimmed.isEmpty) return '';
+  final uri = Uri.tryParse(trimmed);
+  if (uri != null && (uri.path.isEmpty || uri.path == '/')) {
+    return '$trimmed/api/v1';
+  }
+  return trimmed;
+}
 
 final offlineLiturgyPackProvider = Provider<OfflineLiturgyPack>(
   (ref) => OfflineLiturgyPack(),
@@ -51,7 +65,7 @@ final liturgyClientProvider = Provider<LiturgyClient>(
   (ref) {
     final pack = ref.watch(offlineLiturgyPackProvider);
     return LiturgyClient(
-      apiBaseUrl: () => apiBaseUrl,
+      apiBaseUrl: () => resolveApiBaseUrl(apiBaseUrl),
       store: ref.watch(storeProvider),
       now: ref.watch(clockProvider),
       offlinePackLookup: pack.lookup,
@@ -59,9 +73,94 @@ final liturgyClientProvider = Provider<LiturgyClient>(
   },
 );
 
+/// Status of the local 7-day rolling liturgy cache (`evangelizae-liturgy-v3-*`
+/// and `evangelizae-liturgy-sync-v1`).
+class LiturgySyncState {
+  const LiturgySyncState({
+    required this.cachedWindowDays,
+    required this.windowDays,
+    required this.lastSyncAt,
+    required this.isSyncing,
+  });
+
+  final int cachedWindowDays;
+  final int windowDays;
+  final String? lastSyncAt;
+  final bool isSyncing;
+
+  LiturgySyncState copyWith({
+    int? cachedWindowDays,
+    int? windowDays,
+    String? lastSyncAt,
+    bool clearLastSyncAt = false,
+    bool? isSyncing,
+  }) {
+    return LiturgySyncState(
+      cachedWindowDays: cachedWindowDays ?? this.cachedWindowDays,
+      windowDays: windowDays ?? this.windowDays,
+      lastSyncAt: clearLastSyncAt ? null : (lastSyncAt ?? this.lastSyncAt),
+      isSyncing: isSyncing ?? this.isSyncing,
+    );
+  }
+}
+
+/// Manages 7-day rolling liturgy cache status and background/manual syncing.
+/// `build()` is strictly synchronous against local storage (no network calls).
+final liturgySyncProvider = NotifierProvider<LiturgySyncNotifier, LiturgySyncState>(
+  LiturgySyncNotifier.new,
+);
+
+class LiturgySyncNotifier extends Notifier<LiturgySyncState> {
+  @override
+  LiturgySyncState build() {
+    final client = ref.watch(liturgyClientProvider);
+    final meta = client.readSyncMeta();
+    return LiturgySyncState(
+      cachedWindowDays: client.countCachedInWindow(),
+      windowDays: LiturgyClient.weeklyWindowDays,
+      lastSyncAt: meta.lastSyncAt,
+      isSyncing: false,
+    );
+  }
+
+  void refreshStatus() {
+    final client = ref.read(liturgyClientProvider);
+    final meta = client.readSyncMeta();
+    state = LiturgySyncState(
+      cachedWindowDays: client.countCachedInWindow(),
+      windowDays: LiturgyClient.weeklyWindowDays,
+      lastSyncAt: meta.lastSyncAt,
+      isSyncing: false,
+    );
+  }
+
+  Future<int> syncNow({bool onlyIfDue = false}) async {
+    final client = ref.read(liturgyClientProvider);
+    final store = ref.read(storeProvider);
+    if (state.isSyncing || (onlyIfDue && !client.shouldSyncWeeklyWindow())) {
+      return 0;
+    }
+    state = state.copyWith(isSyncing: true);
+    client.pruneStaleCache(store);
+    final written = await client.syncWeeklyWindow();
+    if (!ref.mounted) return written;
+    final meta = client.readSyncMeta();
+    state = LiturgySyncState(
+      cachedWindowDays: client.countCachedInWindow(),
+      windowDays: LiturgyClient.weeklyWindowDays,
+      lastSyncAt: meta.lastSyncAt,
+      isSyncing: false,
+    );
+    if (written > 0 && !onlyIfDue) {
+      ref.invalidate(dailyLiturgyProvider);
+    }
+    return written;
+  }
+}
+
 /// Today's daily liturgy resolved via [LiturgyClient] with honest freshness
 /// states (`LIVE`, `CACHED`, `EMBEDDED`) or an explicit failure. Also prunes
-/// stale >30-day cache keys and silently prefetches upcoming days when online.
+/// stale >7-day cache keys and silently syncs the 7-day rolling window when due.
 final dailyLiturgyProvider = AsyncNotifierProvider<DailyLiturgyNotifier, DailyLiturgy>(
   DailyLiturgyNotifier.new,
 );
@@ -73,8 +172,12 @@ class DailyLiturgyNotifier extends AsyncNotifier<DailyLiturgy> {
     final store = ref.watch(storeProvider);
     client.pruneStaleCache(store);
     final result = await client.getDailyLiturgy();
-    if (result.source.freshness == LiturgyFreshness.live) {
-      client.prefetchUpcomingDays().ignore();
+    if (client.shouldSyncWeeklyWindow()) {
+      Future<void>.microtask(() {
+        if (ref.mounted) {
+          ref.read(liturgySyncProvider.notifier).syncNow(onlyIfDue: true);
+        }
+      });
     }
     return result;
   }
@@ -84,8 +187,13 @@ class DailyLiturgyNotifier extends AsyncNotifier<DailyLiturgy> {
     state = await AsyncValue.guard(() async {
       final client = ref.read(liturgyClientProvider);
       final result = await client.getDailyLiturgy(force: force);
-      if (result.source.freshness == LiturgyFreshness.live) {
-        client.prefetchUpcomingDays().ignore();
+      if (result.source.freshness == LiturgyFreshness.live ||
+          client.shouldSyncWeeklyWindow()) {
+        Future<void>.microtask(() {
+          if (ref.mounted) {
+            ref.read(liturgySyncProvider.notifier).syncNow(onlyIfDue: false);
+          }
+        });
       }
       return result;
     });
@@ -268,6 +376,7 @@ class DataOwnership {
     _ref.invalidate(mobileUxProvider);
     _ref.invalidate(prayerSessionProvider);
     _ref.invalidate(dailyLiturgyProvider);
+    _ref.invalidate(liturgySyncProvider);
     return restored;
   }
 
@@ -280,5 +389,6 @@ class DataOwnership {
     _ref.invalidate(mobileUxProvider);
     _ref.invalidate(prayerSessionProvider);
     _ref.invalidate(dailyLiturgyProvider);
+    _ref.invalidate(liturgySyncProvider);
   }
 }

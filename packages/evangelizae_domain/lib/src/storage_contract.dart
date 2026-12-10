@@ -20,6 +20,10 @@
 ///   their own `evangelizae-mobile-ux` v2 envelope (migrated losslessly from
 ///   v1) so the web's `evangelizae-preferences` v4 schema stays 100%
 ///   untouched while export and deletion (`evangelizae-*`) include it.
+/// - Weekly liturgy sync metadata (`evangelizae-liturgy-sync-v1`) tracks the
+///   7-day rolling liturgy cache timestamp under the `evangelizae-*` prefix
+///   so `PersistenceService.exportJson()`, `importJson()`, and `deleteAll()`
+///   cover it automatically.
 library;
 
 import 'liturgical_date.dart';
@@ -43,6 +47,10 @@ class StorageKeys {
 
   /// Per-date validated liturgy cache: raw `DailyLiturgy` JSON.
   static const String liturgyCachePrefix = 'evangelizae-liturgy-v3-';
+
+  /// Metadata for the 7-day rolling offline liturgy sync:
+  /// `{"lastSyncAt": "<ISO-8601>", "syncedDays": <int>}`.
+  static const String liturgySyncMeta = 'evangelizae-liturgy-sync-v1';
 
   /// Mobile-only UX settings (`MobileUxPreferences`), envelope
   /// `{state: {...}, version: 2}` (migrates cleanly from v1).
