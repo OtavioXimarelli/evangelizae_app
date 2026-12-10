@@ -651,5 +651,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "mobileSettingsLiturgyWeeklyStatus": "Liturgia em cache para os próximos {cachedCount} de {windowDays} dias.",
+  "@mobileSettingsLiturgyWeeklyStatus": {
+    "placeholders": {
+      "cachedCount": {
+        "type": "int"
+      },
+      "windowDays": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileSettingsLiturgyLastSync": "Última sincronização: {formatted}",
+  "@mobileSettingsLiturgyLastSync": {
+    "placeholders": {
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileSettingsLiturgyNeverSynced": "Ainda não sincronizada neste aparelho.",
+  "mobileSettingsLiturgySyncHint": "O aplicativo verifica a API automaticamente a cada 7 dias enquanto houver conexão, mantendo a liturgia salva no aparelho.",
+  "mobileSettingsLiturgySyncAction": "Sincronizar próximos 7 dias",
+  "mobileSettingsLiturgySyncing": "Sincronizando…",
+  "mobileSettingsLiturgySyncSuccess": "{count, plural, one {{count} dia de liturgia salvo neste aparelho.} other {{count} dias de liturgia salvos neste aparelho.}}",
+  "@mobileSettingsLiturgySyncSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileSettingsLiturgySyncFailed": "Não foi possível sincronizar agora. Os dias já salvos continuam disponíveis."
 }
