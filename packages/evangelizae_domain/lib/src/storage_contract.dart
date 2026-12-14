@@ -16,10 +16,14 @@
 ///   has a single writer, so it is not ported. Single-field updates
 ///    otherwise behave identically.
 /// - Mobile-only UX toggles (`hapticsEnabled`, `osReminderEnabled`,
-///   `focusPromptDismissed`, `familiarity`, `preferredDevotion`) live under
-///   their own `evangelizae-mobile-ux` v2 envelope (migrated losslessly from
-///   v1) so the web's `evangelizae-preferences` v4 schema stays 100%
-///   untouched while export and deletion (`evangelizae-*`) include it.
+///   `focusPromptDismissed`, `familiarity`, `preferredDevotion`,
+///   `widgetPalette`) live under their own `evangelizae-mobile-ux` v3
+///   envelope (migrated losslessly from v1/v2) so the web's
+///   `evangelizae-preferences` v4 schema stays 100% untouched while export
+///   and deletion (`evangelizae-*`) include it.
+/// - Persistent *Caderno de Intenções* (`evangelizae-intentions` v1) lives
+///   under the `evangelizae-*` prefix so export, import, and total deletion
+///   cover it automatically.
 /// - Weekly liturgy sync metadata (`evangelizae-liturgy-sync-v1`) tracks the
 ///   7-day rolling liturgy cache timestamp under the `evangelizae-*` prefix
 ///   so `PersistenceService.exportJson()`, `importJson()`, and `deleteAll()`
@@ -53,9 +57,14 @@ class StorageKeys {
   static const String liturgySyncMeta = 'evangelizae-liturgy-sync-v1';
 
   /// Mobile-only UX settings (`MobileUxPreferences`), envelope
-  /// `{state: {...}, version: 2}` (migrates cleanly from v1).
+  /// `{state: {...}, version: 3}` (migrates cleanly from v1/v2).
   static const String mobileUx = 'evangelizae-mobile-ux';
-  static const int mobileUxVersion = 2;
+  static const int mobileUxVersion = 3;
+
+  /// Persistent intention book (`IntentionsBookState`), envelope
+  /// `{state: {...}, version: 1}`.
+  static const String intentionsBook = 'evangelizae-intentions';
+  static const int intentionsBookVersion = 1;
 }
 
 class PersistEnvelope {
@@ -323,12 +332,15 @@ Preferences preferencesFromEnvelope(Object? raw) {
 }
 
 Map<String, Object?> migrateMobileUx(Map<String, Object?> persisted, int version) {
-  if (version >= 2) return persisted;
-  return {
-    ...persisted,
-    'familiarity': persisted['familiarity'] ?? 'unset',
-    'preferredDevotion': persisted['preferredDevotion'] ?? 'rosario',
-  };
+  final result = Map<String, Object?>.from(persisted);
+  if (version < 2) {
+    result['familiarity'] = result['familiarity'] ?? 'unset';
+    result['preferredDevotion'] = result['preferredDevotion'] ?? 'rosario';
+  }
+  if (version < 3) {
+    result['widgetPalette'] = result['widgetPalette'] ?? 'chapelGreen';
+  }
+  return result;
 }
 
 Map<String, Object?> mobileUxToJson(MobileUxPreferences ux) => <String, Object?>{
@@ -337,12 +349,20 @@ Map<String, Object?> mobileUxToJson(MobileUxPreferences ux) => <String, Object?>
       'focusPromptDismissed': ux.focusPromptDismissed,
       'familiarity': prayerFamiliarityNames[ux.familiarity],
       'preferredDevotion': devotionTypeNames[ux.preferredDevotion],
+      'widgetPalette': widgetPaletteNames[ux.widgetPalette],
     };
 
 MobileUxPreferences mobileUxFromEnvelope(Object? raw) {
   final envelope = PersistEnvelope.fromJson(raw);
   if (envelope == null) return MobileUxPreferences.initial;
   final state = migrateMobileUx(envelope.state, envelope.version ?? 0);
+  final paletteName = state['widgetPalette'];
+  final palette = widgetPaletteNames.entries
+      .firstWhere(
+        (entry) => entry.value == paletteName,
+        orElse: () => const MapEntry(WidgetPalette.chapelGreen, 'chapelGreen'),
+      )
+      .key;
   return MobileUxPreferences(
     hapticsEnabled: _jsBoolean(state['hapticsEnabled']),
     osReminderEnabled: _jsBoolean(state['osReminderEnabled']),
@@ -359,5 +379,6 @@ MobileUxPreferences mobileUxFromEnvelope(Object? raw) {
           orElse: () => const MapEntry(DevotionType.rosario, 'rosario'),
         )
         .key,
+    widgetPalette: palette,
   );
 }

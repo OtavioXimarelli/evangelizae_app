@@ -42,7 +42,7 @@ class OfflineLiturgyPack {
     final map = _entries;
     if (map != null && map.containsKey(date)) {
       final raw = map[date];
-      if (isDailyLiturgy(raw, date)) {
+      if (isEmbeddedDailyLiturgy(raw, date) || isDailyLiturgy(raw, date)) {
         return dailyLiturgyFromJson(raw);
       }
     }

@@ -102,6 +102,18 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
 
   @override
   Future<String> getAppVersion() async => appVersion;
+
+  @override
+  Future<void> syncHomeWidgetSnapshot(String json) async {}
+
+  @override
+  Future<void> clearHomeWidgetSnapshot() async {}
+
+  @override
+  Future<String?> getInitialDeepLink() async => null;
+
+  @override
+  Stream<String?> deepLinkStream() => const Stream.empty();
 }
 
 /// Builds a [MemoryStore] pre-seeded as an already-onboarded user.
@@ -189,8 +201,8 @@ void main() {
     expect(find.text('Iniciar o Rosário'), findsOneWidget);
     expect(find.text('Início'), findsWidgets);
 
-    // Begin action switches to the Rosary tab.
-    await tester.tap(find.text('Iniciar o Rosário'));
+    // Rosary tab lists the available devotions.
+    await tester.tap(find.text('Rosário'));
     await tester.pumpAndSettle();
     expect(find.text('Rezar os mistérios de hoje'), findsOneWidget);
     expect(find.text('Terço de São José'), findsOneWidget);

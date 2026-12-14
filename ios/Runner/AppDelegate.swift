@@ -2,11 +2,57 @@ import Flutter
 import UIKit
 import UniformTypeIdentifiers
 import UserNotifications
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
+
+final class DeepLinkRelay: NSObject, FlutterStreamHandler {
+  static let shared = DeepLinkRelay()
+
+  private var initialUrl: String?
+  private var pendingEventUrl: String?
+  private var eventSink: FlutterEventSink?
+
+  func handleIncoming(_ url: URL) {
+    let raw = url.absoluteString
+    if initialUrl == nil {
+      initialUrl = raw
+    }
+    if let sink = eventSink {
+      sink(raw)
+    } else {
+      pendingEventUrl = raw
+    }
+  }
+
+  func consumeInitial() -> String? {
+    let url = initialUrl
+    initialUrl = nil
+    pendingEventUrl = nil
+    return url
+  }
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+    eventSink = events
+    if let pending = pendingEventUrl {
+      pendingEventUrl = nil
+      events(pending)
+    }
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    eventSink = nil
+    return nil
+  }
+}
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, UIDocumentPickerDelegate {
   private let reminderIdentifier = "evangelizae-daily-reminder"
   private let feedbackEmail = "contato@evangelizae.com"
+  private let widgetAppGroup = "group.com.evangelizae.app"
+  private let widgetSnapshotKey = "snapshot"
   private var pendingImportResult: FlutterResult?
   private var pendingExportResult: FlutterResult?
 
@@ -14,15 +60,34 @@ import UserNotifications
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    if let url = launchOptions?[.url] as? URL {
+      DeepLinkRelay.shared.handleIncoming(url)
+    }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  override func application(
+    _ app: UIApplication,
+    open url: URL,
+    options: [UIApplication.OpenURLOptionsKey: Any] = [:]
+  ) -> Bool {
+    DeepLinkRelay.shared.handleIncoming(url)
+    return super.application(app, open: url, options: options)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
+    let messenger = engineBridge.applicationRegistrar.messenger()
+    let deepLinkChannel = FlutterEventChannel(
+      name: "com.evangelizae.app/deep_links",
+      binaryMessenger: messenger
+    )
+    deepLinkChannel.setStreamHandler(DeepLinkRelay.shared)
+
     let channel = FlutterMethodChannel(
       name: "com.evangelizae.app/mobile_ux",
-      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+      binaryMessenger: messenger
     )
 
     channel.setMethodCallHandler { [weak self] call, result in
@@ -96,6 +161,25 @@ import UserNotifications
         let subject = (args?["subject"] as? String) ?? "Evangelizae Feedback"
         let body = (args?["body"] as? String) ?? ""
         self.dispatchNativeFeedback(subject: subject, body: body, result: result)
+
+      case "syncHomeWidgetSnapshot":
+        let args = call.arguments as? [String: Any]
+        let json = args?["json"] as? String ?? ""
+        if let defaults = UserDefaults(suiteName: self.widgetAppGroup) {
+          defaults.set(json, forKey: self.widgetSnapshotKey)
+        }
+        self.reloadWidgets()
+        result(nil)
+
+      case "clearHomeWidgetSnapshot":
+        if let defaults = UserDefaults(suiteName: self.widgetAppGroup) {
+          defaults.removeObject(forKey: self.widgetSnapshotKey)
+        }
+        self.reloadWidgets()
+        result(nil)
+
+      case "getInitialDeepLink":
+        result(DeepLinkRelay.shared.consumeInitial())
 
       case "getAppVersion":
         let shortVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
@@ -264,5 +348,13 @@ import UserNotifications
         result(nil)
       }
     }
+  }
+
+  private func reloadWidgets() {
+    #if canImport(WidgetKit)
+    if #available(iOS 14.0, *) {
+      WidgetCenter.shared.reloadAllTimelines()
+    }
+    #endif
   }
 }

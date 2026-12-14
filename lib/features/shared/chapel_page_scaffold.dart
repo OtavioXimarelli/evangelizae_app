@@ -151,26 +151,29 @@ class ChapelPageScaffold extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxMeasure),
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 92),
-            children: [
-              ChapelEyebrow(eyebrow),
-              const SizedBox(height: 10),
-              Text(
-                title,
-                style: TextStyle(
-                  fontFamily: 'Source Serif 4',
-                  fontSize: 30,
-                  fontWeight: const FontWeight(600),
-                  letterSpacing: -0.5,
-                  height: 1.1,
-                  color: tokens.ink,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(alignment: Alignment.centerLeft, child: ChapelEyebrow(eyebrow)),
+                const SizedBox(height: 10),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontFamily: 'Source Serif 4',
+                    fontSize: 30,
+                    fontWeight: const FontWeight(600),
+                    letterSpacing: -0.5,
+                    height: 1.1,
+                    color: tokens.ink,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              body,
-              if (footer != null) ...[const SizedBox(height: 28), footer!],
-            ],
+                const SizedBox(height: 20),
+                body,
+                if (footer != null) ...[const SizedBox(height: 28), footer!],
+              ],
+            ),
           ),
         ),
       ),

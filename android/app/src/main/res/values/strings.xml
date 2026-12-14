@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_description">Capela Diária — atalho para rezar</string>
+    <string name="widget_capela_diaria_label">Capela Diária</string>
+    <string name="widget_capela_diaria_description">Saudação, mistério de hoje, andamento da oração e atalho para rezar.</string>
+    <string name="widget_misterio_dia_label">Mistério &amp; Tempo Litúrgico</string>
+    <string name="widget_misterio_dia_description">Tempo litúrgico e mistério ou devoção de hoje em formato compacto.</string>
+    <string name="widget_evangelho_dia_label">Evangelho do Dia</string>
+    <string name="widget_evangelho_dia_description">Título da celebração, referência e trecho inicial do Evangelho de hoje.</string>
+    <string name="widget_ritmo_intencao_label">Ritmo Silencioso &amp; Intenção</string>
+    <string name="widget_ritmo_intencao_description">Marcação silenciosa dos últimos sete dias e sua intenção fixada.</string>
+</resources>

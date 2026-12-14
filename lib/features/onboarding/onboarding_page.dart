@@ -95,6 +95,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final notifier = ref.read(preferencesProvider.notifier);
     notifier.setFirstName(_nameController.text);
     notifier.finishOnboarding();
+    ref.read(intentionsBookProvider.notifier).commitDrafts(
+          ref.read(prayerSessionProvider).intentions,
+        );
     widget.onFinished?.call();
   }
 
@@ -103,10 +106,17 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final preferredDevotion = ref.read(mobileUxProvider).preferredDevotion;
     prefsNotifier.setFirstName(_nameController.text);
     prefsNotifier.finishOnboarding();
+    ref.read(intentionsBookProvider.notifier).commitDrafts(
+          ref.read(prayerSessionProvider).intentions,
+        );
 
     // Starts the preferred devotion while carrying over any pre-session
-    // intentions offered in Stage 6.
-    ref.read(prayerSessionProvider.notifier).start(devotion: preferredDevotion);
+    // intentions offered in Stage 6, but never wipes an in-progress session.
+    final session = ref.read(prayerSessionProvider);
+    final hasInProgress = session.sessionStartedAt != null && !session.isCompleted;
+    if (!hasInProgress) {
+      ref.read(prayerSessionProvider.notifier).start(devotion: preferredDevotion);
+    }
 
     if (widget.onStartPrayerAfterFinish != null) {
       widget.onFinished?.call();
@@ -130,6 +140,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       notifier.setFirstName(trimmed);
     }
     notifier.finishOnboarding();
+    final drafts = ref.read(prayerSessionProvider).intentions;
+    if (drafts.isNotEmpty) {
+      ref.read(intentionsBookProvider.notifier).commitDrafts(drafts);
+    }
     widget.onFinished?.call();
   }
 

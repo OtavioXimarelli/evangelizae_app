@@ -29,6 +29,11 @@ abstract class MobileUxPlatform {
   Future<bool> shareText({required String text, String? subject});
   Future<bool> sendNativeFeedback({required String subject, required String body});
   Future<String> getAppVersion();
+
+  Future<void> syncHomeWidgetSnapshot(String json) async {}
+  Future<void> clearHomeWidgetSnapshot() async {}
+  Future<String?> getInitialDeepLink() async => null;
+  Stream<String?> deepLinkStream() => const Stream.empty();
 }
 
 class MethodChannelMobileUxPlatform implements MobileUxPlatform {
@@ -197,6 +202,49 @@ class MethodChannelMobileUxPlatform implements MobileUxPlatform {
       return false;
     } on PlatformException {
       return false;
+    }
+  }
+
+  @override
+  Future<void> syncHomeWidgetSnapshot(String json) async {
+    try {
+      await _channel.invokeMethod<void>('syncHomeWidgetSnapshot', {'json': json});
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      return;
+    }
+  }
+
+  @override
+  Future<void> clearHomeWidgetSnapshot() async {
+    try {
+      await _channel.invokeMethod<void>('clearHomeWidgetSnapshot');
+    } on MissingPluginException {
+      return;
+    }
+    // Platform failures propagate so callers can report honestly.
+  }
+
+  static const _deepLinkChannel = EventChannel('com.evangelizae.app/deep_links');
+
+  @override
+  Future<String?> getInitialDeepLink() async {
+    try {
+      return await _channel.invokeMethod<String>('getInitialDeepLink');
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  @override
+  Stream<String?> deepLinkStream() {
+    try {
+      return _deepLinkChannel.receiveBroadcastStream().map((e) => e as String?);
+    } on MissingPluginException {
+      return const Stream.empty();
     }
   }
 

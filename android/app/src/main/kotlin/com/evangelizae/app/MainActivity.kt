@@ -13,7 +13,9 @@ import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.EventChannel
 import java.io.File
+import com.evangelizae.app.widgets.WidgetRefreshManager
 
 class MainActivity : FlutterActivity() {
     private var pendingPermissionResult: MethodChannel.Result? = null
@@ -21,8 +23,30 @@ class MainActivity : FlutterActivity() {
     private var pendingExportContent: String? = null
     private var pendingImportResult: MethodChannel.Result? = null
 
+    private var deepLinkSink: EventChannel.EventSink? = null
+    private var pendingDeepLink: String? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val uri = intent.data?.toString()
+        if (uri != null) {
+            deepLinkSink?.success(uri) ?: run { pendingDeepLink = uri }
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.evangelizae.app/deep_links")
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    deepLinkSink = events
+                    pendingDeepLink?.let { events?.success(it); pendingDeepLink = null }
+                }
+                override fun onCancel(arguments: Any?) {
+                    deepLinkSink = null
+                }
+            })
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             CHANNEL_NAME,
@@ -166,6 +190,26 @@ class MainActivity : FlutterActivity() {
                     val subject = call.argument<String>("subject")?.trim().orEmpty()
                     val body = call.argument<String>("body")?.trim().orEmpty()
                     result.success(dispatchNativeFeedback(subject, body))
+                }
+
+                "syncHomeWidgetSnapshot" -> {
+                    val json = call.argument<String>("json") ?: ""
+                    getSharedPreferences("evangelizae_widget", Context.MODE_PRIVATE)
+                        .edit().putString("snapshot", json).apply()
+                    WidgetRefreshManager.updateAllWidgets(this)
+                    result.success(null)
+                }
+
+                "clearHomeWidgetSnapshot" -> {
+                    getSharedPreferences("evangelizae_widget", Context.MODE_PRIVATE)
+                        .edit().remove("snapshot").apply()
+                    WidgetRefreshManager.updateAllWidgets(this)
+                    result.success(null)
+                }
+
+                "getInitialDeepLink" -> {
+                    val uri = intent?.data?.toString()
+                    result.success(uri)
                 }
 
                 "getAppVersion" -> {

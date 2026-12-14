@@ -38,10 +38,18 @@ class _RosaryIntentionsSheetState extends ConsumerState<_RosaryIntentionsSheet> 
   }
 
   void _submit() {
+    final l10n = AppLocalizations.of(context);
     final text = _controller.text.trim();
     if (text.isEmpty) return;
     ref.read(prayerSessionProvider.notifier).addIntentionText(text);
-    _controller.clear();
+    final added = ref.read(intentionsBookProvider.notifier).add(text);
+    if (!added && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.mobileIntentionsBookFullSnack)),
+      );
+    } else {
+      _controller.clear();
+    }
   }
 
   @override
@@ -50,9 +58,14 @@ class _RosaryIntentionsSheetState extends ConsumerState<_RosaryIntentionsSheet> 
     final tokens = ChapelTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
     final intentions = ref.watch(prayerSessionProvider.select((s) => s.intentions));
+    final book = ref.watch(intentionsBookProvider);
     final canAddMore = intentions.length < 5;
+    final bookSuggestions = [
+      for (final entry in book.intentions)
+        if (!intentions.contains(entry.text)) entry,
+    ];
 
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         24,
         20,
@@ -68,6 +81,7 @@ class _RosaryIntentionsSheetState extends ConsumerState<_RosaryIntentionsSheet> 
               Expanded(child: Text(l10n.rosaryIntentionsTitle, style: textTheme.titleLarge)),
               IconButton(
                 tooltip: l10n.commonClose,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: () => Navigator.of(context).pop(),
                 icon: Icon(Icons.close, color: tokens.mutedInk),
               ),
@@ -91,7 +105,9 @@ class _RosaryIntentionsSheetState extends ConsumerState<_RosaryIntentionsSheet> 
                       Expanded(child: Text(intentions[i], style: textTheme.bodyMedium)),
                       IconButton(
                         tooltip: l10n.rosaryRemoveIntention(i + 1),
-                        onPressed: () => ref.read(prayerSessionProvider.notifier).removeIntentionAt(i),
+                        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                        onPressed: () =>
+                            ref.read(prayerSessionProvider.notifier).removeIntentionAt(i),
                         icon: Icon(Icons.close, size: 18, color: tokens.mutedInk),
                       ),
                     ],
@@ -99,6 +115,32 @@ class _RosaryIntentionsSheetState extends ConsumerState<_RosaryIntentionsSheet> 
                 ),
               ),
             const SizedBox(height: 8),
+          ],
+          if (canAddMore && bookSuggestions.isNotEmpty) ...[
+            Text(
+              l10n.mobileIntentionsBookFromBookLabel,
+              style: textTheme.labelSmall?.copyWith(color: tokens.mutedInk),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final entry in bookSuggestions.take(5))
+                  ActionChip(
+                    avatar: Icon(Icons.add, size: 16, color: tokens.seasonAccent),
+                    label: Text(
+                      entry.text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    onPressed: () =>
+                        ref.read(prayerSessionProvider.notifier).addIntentionText(entry.text),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
           ],
           if (canAddMore) ...[
             TextField(

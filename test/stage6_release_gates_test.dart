@@ -144,6 +144,16 @@ void main() {
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 
+        // Caderno de Intenções sheet
+        await tester.ensureVisible(find.text('Abrir caderno'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Abrir caderno'));
+        await tester.pumpAndSettle();
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await tester.tap(find.byTooltip('Fechar'));
+        await tester.pumpAndSettle();
+
         // Rosary Gate
         await tester.tap(find.text('Rosário'));
         await tester.pumpAndSettle();
@@ -211,6 +221,17 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('Abrir caderno'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abrir caderno'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Pela paz no mundo');
+    await tester.tap(find.text('Adicionar ao caderno'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('Fechar'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Rosário'));
     await tester.pumpAndSettle();

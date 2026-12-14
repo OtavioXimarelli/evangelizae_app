@@ -18,6 +18,7 @@ library;
 
 import 'dart:convert';
 
+import 'intentions_book.dart';
 import 'liturgy_client.dart';
 import 'mobile_ux.dart';
 import 'preferences.dart';
@@ -119,6 +120,25 @@ class PersistenceService {
         StorageKeys.mobileUxVersion,
       );
 
+  // -- Intentions book ------------------------------------------------------
+  IntentionsBookState loadIntentionsBook() {
+    final raw = _readJson(StorageKeys.intentionsBook);
+    try {
+      final state = intentionsBookFromEnvelope(raw);
+      if (_needsWriteBack(raw, StorageKeys.intentionsBookVersion)) saveIntentionsBook(state);
+      return state;
+    } catch (_) {
+      // Lenient local recovery: keep valid entries, do not crash or wipe.
+      return recoverIntentionsBook(raw);
+    }
+  }
+
+  void saveIntentionsBook(IntentionsBookState state) => _writeEnvelope(
+        StorageKeys.intentionsBook,
+        intentionsBookToJson(state),
+        StorageKeys.intentionsBookVersion,
+      );
+
   // -- Data ownership ------------------------------------------------------
 
   /// Everything Evangelizae keeps on this device, keyed by contract key.
@@ -160,6 +180,19 @@ class PersistenceService {
     }
     final data = decoded['data'];
     if (data is! Map) throw const FormatException('missing export data');
+
+    // Preflight known value schemas before writing any entries, so a
+    // malformed payload cannot produce a partial restore.
+    for (final entry in data.entries) {
+      final key = entry.key;
+      if (key is! String || !key.startsWith(appKeyPrefix)) continue;
+      final value = entry.value;
+      if (value == null) continue;
+      if (!_isValidPersistedValue(key, value)) {
+        throw const FormatException('invalid persisted value schema');
+      }
+    }
+
     var restored = 0;
     for (final entry in data.entries) {
       final key = entry.key;
@@ -196,5 +229,29 @@ class PersistenceService {
 
   void _writeEnvelope(String key, Map<String, Object?> state, int version) {
     _store.setItem(key, jsonEncode(PersistEnvelope(state: state, version: version).toJson()));
+  }
+
+  bool _isValidPersistedValue(String key, Object? value) {
+    try {
+      if (key == StorageKeys.intentionsBook) {
+        intentionsBookFromEnvelope(value);
+        return true;
+      }
+      if (key == StorageKeys.mobileUx) {
+        mobileUxFromEnvelope(value);
+        return true;
+      }
+      if (key == StorageKeys.preferences) {
+        preferencesFromEnvelope(value);
+        return true;
+      }
+      if (key == StorageKeys.prayerSession) {
+        prayerSessionFromEnvelope(value, _now());
+        return true;
+      }
+    } catch (_) {
+      return false;
+    }
+    return true;
   }
 }

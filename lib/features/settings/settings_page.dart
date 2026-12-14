@@ -133,7 +133,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    await ref.read(dataOwnershipProvider).deleteAll();
+    try {
+      await ref.read(dataOwnershipProvider).deleteAll();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.mobileSettingsClearErrorSnack)),
+      );
+      return;
+    }
     _nameController.clear();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -307,6 +315,75 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   subtitle: Text(l10n.mobileHapticsHint, style: textTheme.bodySmall),
                   value: mobileUx.hapticsEnabled,
                   onChanged: (value) => ref.read(mobileUxProvider.notifier).setHapticsEnabled(value),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 28),
+
+          // Personalization & Widgets
+          ChapelEyebrow(l10n.mobileSettingsPersonalizationTitle),
+          const SizedBox(height: 12),
+          ChapelPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.mobileOnboardingDevotionLabel, style: textTheme.titleMedium),
+                const SizedBox(height: 8),
+                ChapelOptionGroup<DevotionType>(
+                  options: [
+                    ChapelOption(value: DevotionType.rosario, label: l10n.rosaryDevotionRosario),
+                    ChapelOption(value: DevotionType.saoJose, label: l10n.rosaryDevotionSaoJose),
+                    ChapelOption(value: DevotionType.lagrimas, label: l10n.rosaryDevotionLagrimas),
+                  ],
+                  selected: mobileUx.preferredDevotion,
+                  onSelected: (d) =>
+                      ref.read(mobileUxProvider.notifier).setPreferredDevotion(d),
+                ),
+                const SizedBox(height: 20),
+                Text(l10n.mobileOnboardingFamiliarityLabel, style: textTheme.titleMedium),
+                const SizedBox(height: 8),
+                ChapelOptionGroup<PrayerFamiliarity>(
+                  options: [
+                    ChapelOption(
+                      value: PrayerFamiliarity.beginner,
+                      label: l10n.mobileOnboardingFamiliarityBeginnerTitle,
+                    ),
+                    ChapelOption(
+                      value: PrayerFamiliarity.returning,
+                      label: l10n.mobileOnboardingFamiliarityReturningTitle,
+                    ),
+                    ChapelOption(
+                      value: PrayerFamiliarity.regular,
+                      label: l10n.mobileOnboardingFamiliarityRegularTitle,
+                    ),
+                  ],
+                  selected: mobileUx.familiarity == PrayerFamiliarity.unset
+                      ? PrayerFamiliarity.beginner
+                      : mobileUx.familiarity,
+                  onSelected: (f) => ref.read(mobileUxProvider.notifier).setFamiliarity(f),
+                ),
+                const SizedBox(height: 20),
+                Text(l10n.mobileSettingsWidgetPaletteLabel, style: textTheme.titleMedium),
+                const SizedBox(height: 8),
+                ChapelOptionGroup<WidgetPalette>(
+                  options: [
+                    ChapelOption(
+                      value: WidgetPalette.chapelGreen,
+                      label: l10n.mobileSettingsWidgetPaletteChapelGreen,
+                    ),
+                    ChapelOption(
+                      value: WidgetPalette.warmPaper,
+                      label: l10n.mobileSettingsWidgetPaletteWarmPaper,
+                    ),
+                    ChapelOption(
+                      value: WidgetPalette.systemAuto,
+                      label: l10n.mobileSettingsWidgetPaletteAuto,
+                    ),
+                  ],
+                  selected: mobileUx.widgetPalette,
+                  onSelected: (p) => ref.read(mobileUxProvider.notifier).setWidgetPalette(p),
                 ),
               ],
             ),

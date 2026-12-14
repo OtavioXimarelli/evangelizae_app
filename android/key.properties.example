@@ -1,0 +1,7 @@
+# Copy this file to `android/key.properties` for local signed release builds.
+# Never commit `android/key.properties` or any `.jks` / `.keystore` file.
+# See `STORE_READINESS.md` for keystore generation and CI secret instructions.
+storeFile=/path/to/evangelizae-release.jks
+storePassword=CHANGE_ME
+keyAlias=evangelizae
+keyPassword=CHANGE_ME

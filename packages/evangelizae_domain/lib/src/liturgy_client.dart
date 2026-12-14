@@ -190,6 +190,31 @@ class LiturgyClient {
     return count;
   }
 
+  /// Resolves an offline daily liturgy without network access:
+  /// validated per-date cache → injected offline pack → built-in embedded
+  /// entries → null.
+  Future<DailyLiturgy?> getOfflineDailyLiturgy(String date) async {
+    final cached = _readCache(date);
+    if (cached != null) return cached;
+    if (_offlinePackLookup != null) {
+      final fromPack = await _offlinePackLookup(date);
+      if (fromPack != null) return fromPack;
+    }
+    return getEmbeddedDailyLiturgy(date);
+  }
+
+  /// Synchronous variant of [getOfflineDailyLiturgy] when no async pack
+  /// lookup is needed.
+  DailyLiturgy? getOfflineDailyLiturgySync(String date) {
+    final cached = _readCache(date);
+    if (cached != null) return cached;
+    return getEmbeddedDailyLiturgy(date);
+  }
+
+  /// Alias.
+  Future<DailyLiturgy?> resolveOfflineDailyLiturgy(String date) =>
+      getOfflineDailyLiturgy(date);
+
   /// Reads the persisted 7-day rolling liturgy sync metadata from [_store].
   LiturgySyncMeta readSyncMeta() {
     try {

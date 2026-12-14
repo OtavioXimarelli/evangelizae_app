@@ -259,6 +259,9 @@ class MobileUxNotifier extends Notifier<MobileUxPreferences> {
   void setPreferredDevotion(DevotionType devotion) =>
       _save(state.copyWith(preferredDevotion: devotion));
 
+  void setWidgetPalette(WidgetPalette palette) =>
+      _save(state.copyWith(widgetPalette: palette));
+
   void dismissFocusPrompt() => _save(state.copyWith(focusPromptDismissed: true));
 
   /// Enables or disables the single daily OS notification reminder.
@@ -336,8 +339,16 @@ class PrayerSessionNotifier extends Notifier<PrayerSessionState> {
     ref.read(persistenceProvider).savePrayerSession(next);
   }
 
-  void start({DevotionType? devotion, MysteryType? mysteryType}) =>
-      _commit(initRosary(state, devotion: devotion, mysteryType: mysteryType, now: _now));
+  void start({DevotionType? devotion, MysteryType? mysteryType}) {
+    var next = initRosary(state, devotion: devotion, mysteryType: mysteryType, now: _now);
+    if (next.intentions.isEmpty) {
+      final seeded = seedSessionIntentions(ref.read(intentionsBookProvider));
+      for (final text in seeded) {
+        next = addIntention(next, text);
+      }
+    }
+    _commit(next);
+  }
 
   void advance(int totalSteps) => _commit(advanceStep(state, totalSteps, now: _now));
 
@@ -354,6 +365,81 @@ class PrayerSessionNotifier extends Notifier<PrayerSessionState> {
   void complete() => _commit(completeRosary(state, now: _now));
 
   void discard() => _commit(discardSession(state, _now));
+}
+
+/// Persistent intention book (Caderno de Intenções), hydrated synchronously
+/// from the store and written back on every change.
+final intentionsBookProvider =
+    NotifierProvider<IntentionsBookNotifier, IntentionsBookState>(IntentionsBookNotifier.new);
+
+class IntentionsBookNotifier extends Notifier<IntentionsBookState> {
+  int _idCounter = 0;
+
+  @override
+  IntentionsBookState build() => ref.watch(persistenceProvider).loadIntentionsBook();
+
+  DateTime get _now => ref.read(clockProvider)();
+
+  void _commit(IntentionsBookState next) {
+    if (identical(next, state)) return;
+    state = next;
+    ref.read(persistenceProvider).saveIntentionsBook(next);
+  }
+
+  String _newId() => 'intention-${_now.microsecondsSinceEpoch}-${_idCounter++}';
+
+  String _nowIso() => jsIsoString(_now);
+
+  bool add(String text) {
+    final next = addPersonalIntention(state, text, id: _newId(), createdAt: _nowIso());
+    if (identical(next, state)) return false;
+    _commit(next);
+    return true;
+  }
+
+  bool addIntention(String text) => add(text);
+
+  bool addEntry(String text) => add(text);
+
+  bool create(String text) => add(text);
+
+  void edit(Object? target, String text) =>
+      _commit(editPersonalIntention(state, target, text));
+
+  void editIntention(Object? target, String text) => edit(target, text);
+
+  void update(Object? target, String text) => edit(target, text);
+
+  void updateIntention(Object? target, String text) => edit(target, text);
+
+  void remove(Object? target) => _commit(removePersonalIntention(state, target));
+
+  void removeIntention(Object? target) => remove(target);
+
+  void delete(Object? target) => remove(target);
+
+  void deleteIntention(Object? target) => remove(target);
+
+  void pin(Object? target) => _commit(pinPersonalIntention(state, target));
+
+  void pinIntention(Object? target) => pin(target);
+
+  void unpin([Object? target]) => _commit(unpinPersonalIntention(state, target));
+
+  void unpinIntention([Object? target]) => unpin(target);
+
+  void commitDrafts(List<String> texts) {
+    var next = state;
+    for (final raw in texts) {
+      final text = raw.trim();
+      if (text.isEmpty) continue;
+      if (next.intentions.any((i) => i.text == text)) continue;
+      next = addPersonalIntention(next, text, id: _newId(), createdAt: _nowIso());
+    }
+    _commit(next);
+  }
+
+  void commitIntentions(List<String> texts) => commitDrafts(texts);
 }
 
 /// Data ownership actions (Settings): JSON export and complete deletion.
@@ -375,19 +461,24 @@ class DataOwnership {
     _ref.invalidate(preferencesProvider);
     _ref.invalidate(mobileUxProvider);
     _ref.invalidate(prayerSessionProvider);
+    _ref.invalidate(intentionsBookProvider);
     _ref.invalidate(dailyLiturgyProvider);
     _ref.invalidate(liturgySyncProvider);
     return restored;
   }
 
   /// Removes every `evangelizae-*` key, cancels any scheduled OS reminder,
-  /// and rehydrates the in-memory state from the now-empty store.
+  /// clears the native widget snapshot, and rehydrates the in-memory state.
+  /// A failure to clear the native snapshot propagates so the caller does not
+  /// report success while personal data remains on the home screen.
   Future<void> deleteAll() async {
     await _ref.read(mobileUxPlatformProvider).cancelDailyReminder();
+    await _ref.read(mobileUxPlatformProvider).clearHomeWidgetSnapshot();
     _ref.read(persistenceProvider).deleteAll();
     _ref.invalidate(preferencesProvider);
     _ref.invalidate(mobileUxProvider);
     _ref.invalidate(prayerSessionProvider);
+    _ref.invalidate(intentionsBookProvider);
     _ref.invalidate(dailyLiturgyProvider);
     _ref.invalidate(liturgySyncProvider);
   }

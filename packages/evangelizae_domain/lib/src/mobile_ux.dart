@@ -10,6 +10,15 @@ import 'rosary_engine.dart';
 /// during local onboarding to tailor guidance without creating an account.
 enum PrayerFamiliarity { unset, beginner, returning, regular }
 
+/// Widget color palette selectable in Settings.
+enum WidgetPalette { chapelGreen, warmPaper, systemAuto }
+
+const widgetPaletteNames = {
+  WidgetPalette.chapelGreen: 'chapelGreen',
+  WidgetPalette.warmPaper: 'warmPaper',
+  WidgetPalette.systemAuto: 'systemAuto',
+};
+
 const prayerFamiliarityNames = {
   PrayerFamiliarity.unset: 'unset',
   PrayerFamiliarity.beginner: 'beginner',
@@ -24,6 +33,7 @@ class MobileUxPreferences {
     required this.focusPromptDismissed,
     this.familiarity = PrayerFamiliarity.unset,
     this.preferredDevotion = DevotionType.rosario,
+    this.widgetPalette = WidgetPalette.chapelGreen,
   });
 
   /// Feather-light tick on mystery/completion boundaries. Off by default (§6.5).
@@ -42,12 +52,16 @@ class MobileUxPreferences {
   /// Preferred starting devotion highlighted during onboarding (`v2`).
   final DevotionType preferredDevotion;
 
+  /// Widget color palette (`v3`).
+  final WidgetPalette widgetPalette;
+
   static const initial = MobileUxPreferences(
     hapticsEnabled: false,
     osReminderEnabled: false,
     focusPromptDismissed: false,
     familiarity: PrayerFamiliarity.unset,
     preferredDevotion: DevotionType.rosario,
+    widgetPalette: WidgetPalette.chapelGreen,
   );
 
   MobileUxPreferences copyWith({
@@ -56,6 +70,7 @@ class MobileUxPreferences {
     bool? focusPromptDismissed,
     PrayerFamiliarity? familiarity,
     DevotionType? preferredDevotion,
+    WidgetPalette? widgetPalette,
   }) {
     return MobileUxPreferences(
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
@@ -63,6 +78,7 @@ class MobileUxPreferences {
       focusPromptDismissed: focusPromptDismissed ?? this.focusPromptDismissed,
       familiarity: familiarity ?? this.familiarity,
       preferredDevotion: preferredDevotion ?? this.preferredDevotion,
+      widgetPalette: widgetPalette ?? this.widgetPalette,
     );
   }
 }

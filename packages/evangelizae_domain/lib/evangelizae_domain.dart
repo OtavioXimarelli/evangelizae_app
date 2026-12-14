@@ -8,9 +8,11 @@
 library;
 
 export 'src/day_context.dart';
+export 'src/home_widget_snapshot.dart';
 export 'src/devotions/lagrimas.dart';
 export 'src/devotions/sao_jose.dart';
 export 'src/embedded_liturgy.dart';
+export 'src/intentions_book.dart';
 export 'src/liturgical_date.dart';
 export 'src/liturgy_client.dart';
 export 'src/liturgy_dtos.dart';

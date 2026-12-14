@@ -80,6 +80,7 @@ void main() {
         .items
         .first
         .reference!;
+    final excerpt = extractGospelExcerpt(liturgy)!;
 
     await tester.pumpWidget(appOver(onboardedStore()));
     await tester.pumpAndSettle();
@@ -88,6 +89,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(liturgy.title), findsWidgets);
     expect(find.text('Evangelho: $gospel'), findsOneWidget);
+    expect(find.textContaining(excerpt.substring(0, 24)), findsOneWidget);
+  });
+
+  testWidgets('Sanctuary shows Deep Chapel Green hero rhythm whisper and Caderno summary',
+      (tester) async {
+    final store = onboardedStore(firstName: 'Ana');
+    final service = PersistenceService(store: store);
+    var book = addPersonalIntention(IntentionsBookState.empty, 'Pela minha família', id: 'i1');
+    service.saveIntentionsBook(book);
+
+    await tester.pumpWidget(appOver(store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bom dia, Ana.'), findsOneWidget);
+    expect(find.text('Seu momento da manhã aguarda você em silêncio.'), findsOneWidget);
+    expect(find.text('Caderno de Intenções'), findsOneWidget);
+    expect(find.text('Pela minha família'), findsOneWidget);
   });
 
   testWidgets('beta notice is dismissible and the dismissal persists', (tester) async {

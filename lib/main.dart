@@ -1,6 +1,15 @@
 import 'package:evangelizae_domain/evangelizae_domain.dart';
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'navigation/deep_link_coordinator.dart';
+import 'state/home_widget_sync.dart';
+import 'state/home_widget_snapshot_adapter.dart';
+import 'state/providers.dart';
 import 'package:isar_community/isar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -8,14 +17,16 @@ import 'package:path_provider/path_provider.dart';
 import 'features/liturgy/liturgy_page.dart';
 import 'features/onboarding/welcome_page.dart';
 import 'features/rosary/rosary_page.dart';
+import 'features/rosary/prayer_launcher.dart';
 import 'features/rosary/rosary_prayer_screen.dart';
+import 'features/sanctuary/intentions_book_sheet.dart';
 import 'features/sanctuary/sanctuary_page.dart';
 import 'features/settings/settings_page.dart';
+import 'features/shared/chapel_icons.dart';
 import 'features/shared/paper_grain.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/app_localizations_pt.dart';
 import 'platform/mobile_ux_platform.dart';
-import 'state/providers.dart';
 import 'storage/isar_store.dart';
 import 'storage/store_entry.dart';
 import 'theme/app_theme.dart';
@@ -70,6 +81,84 @@ class EvangelizaeApp extends ConsumerStatefulWidget {
 
 class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
+  final _deepLinkCoordinator = DeepLinkCoordinator();
+  final _shellTabIndex = ValueNotifier<int>(0);
+  bool _pendingDeepLinkScheduled = false;
+  HomeWidgetSyncCoordinator? _widgetCoordinator;
+
+  @override
+  void initState() {
+    super.initState();
+    final platform = ref.read(mobileUxPlatformProvider);
+    platform.getInitialDeepLink().then(_handleDeepLink);
+    _deepLinkSubscription = platform.deepLinkStream().listen(
+      _handleDeepLink,
+      onError: (_) {},
+    );
+    _widgetCoordinator = HomeWidgetSyncCoordinator(
+      ref,
+      () async => jsonEncode((await buildHomeWidgetSnapshotFromRef(ref)).toJson()),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _widgetCoordinator?.requestSync(immediate: true));
+  }
+
+  StreamSubscription<String?>? _deepLinkSubscription;
+
+  @override
+  void dispose() {
+    _deepLinkSubscription?.cancel();
+    _widgetCoordinator?.dispose();
+    super.dispose();
+  }
+
+  void _handleDeepLink(String? raw) {
+    final route = DeepLinkCoordinator.normalize(raw);
+    if (route == null) return;
+    final isOnboarded = ref.read(preferencesProvider).onboardedAt != null;
+    if (!isOnboarded) {
+      _deepLinkCoordinator.hold(route);
+      return;
+    }
+    _routeDeepLink(route);
+  }
+
+  void _routeDeepLink(String route) {
+    void dispatch() {
+      final navigator = _navigatorKey.currentState;
+      if (navigator == null) return;
+
+      switch (route) {
+        case 'pray':
+          final ctx = navigator.overlay?.context;
+          if (ctx != null) PrayerLauncher.launch(ctx);
+          break;
+        case 'sanctuary':
+          navigator.popUntil((r) => r.isFirst);
+          _shellTabIndex.value = 0;
+          break;
+        case 'liturgy':
+          navigator.popUntil((r) => r.isFirst);
+          _shellTabIndex.value = 2;
+          break;
+        case 'intentions':
+          navigator.popUntil((r) => r.isFirst);
+          _shellTabIndex.value = 0;
+          final c = navigator.overlay?.context;
+          if (c != null) showIntentionsBookSheet(c);
+          break;
+      }
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle &&
+        _navigatorKey.currentState != null) {
+      dispatch();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => dispatch());
+      WidgetsBinding.instance.ensureVisualUpdate();
+    }
+  }
+
+
 
   void _openDirectRosaryAfterOnboarding() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -81,10 +170,32 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<PrayerSessionState>(prayerSessionProvider, (prev, next) {
+      final immediate = prev == null ||
+          prev.sessionStartedAt != next.sessionStartedAt ||
+          prev.isCompleted != next.isCompleted ||
+          prev.activeDevotion != next.activeDevotion ||
+          prev.activeMysteryType != next.activeMysteryType;
+      _widgetCoordinator?.requestSync(immediate: immediate);
+    });
+    ref.listen<MobileUxPreferences>(mobileUxProvider, (_, _) => _widgetCoordinator?.requestSync(immediate: true));
+    ref.listen<Preferences>(preferencesProvider, (_, _) => _widgetCoordinator?.requestSync(immediate: true));
+    ref.listen<IntentionsBookState>(intentionsBookProvider, (_, _) => _widgetCoordinator?.requestSync(immediate: true));
+    ref.listen<AsyncValue<DailyLiturgy>>(dailyLiturgyProvider, (_, _) => _widgetCoordinator?.requestSync(immediate: true));
+
     // Season accent overrides brass on accents and ornament only (§6.4).
     final season = getDayContext(ref.watch(clockProvider)()).season;
     final theme = ref.watch(preferencesProvider.select((preferences) => preferences.theme));
     final isOnboarded = ref.watch(preferencesProvider.select((preferences) => preferences.onboardedAt != null));
+
+    if (isOnboarded && _deepLinkCoordinator.pending != null && !_pendingDeepLinkScheduled) {
+      _pendingDeepLinkScheduled = true;
+      final route = _deepLinkCoordinator.consume()!;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _routeDeepLink(route);
+        _pendingDeepLinkScheduled = false;
+      });
+    }
 
     return MaterialApp(
       navigatorKey: _navigatorKey,
@@ -122,7 +233,13 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('pt'),
       home: isOnboarded
-          ? const AppShell()
+          ? AppShell(
+              tabIndex: _shellTabIndex,
+              onOpenBook: () {
+                final ctx = _navigatorKey.currentState?.overlay?.context;
+                if (ctx != null) showIntentionsBookSheet(ctx);
+              },
+            )
           : WelcomePage(onStartDirectRosaryFromRoot: _openDirectRosaryAfterOnboarding),
     );
   }
@@ -131,7 +248,14 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
 /// Minimal navigation (§7.3): Santuário, Rosário, Liturgia, Ajustes.
 /// The sanctuary is home; no hamburger menus hiding prayer.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  const AppShell({
+    super.key,
+    required this.tabIndex,
+    this.onOpenBook,
+  });
+
+  final ValueNotifier<int> tabIndex;
+  final VoidCallback? onOpenBook;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -139,6 +263,26 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.tabIndex.value.clamp(0, 3);
+    widget.tabIndex.addListener(_onTabChanged);
+  }
+
+  void _onTabChanged() {
+    final next = widget.tabIndex.value.clamp(0, 3);
+    if (next != _selectedIndex && mounted) {
+      setState(() => _selectedIndex = next);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.tabIndex.removeListener(_onTabChanged);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -170,26 +314,29 @@ class _AppShellState extends State<AppShell> {
           ),
           child: NavigationBar(
             selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+            onDestinationSelected: (index) {
+              setState(() => _selectedIndex = index);
+              widget.tabIndex.value = index;
+            },
             destinations: [
               NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
+                icon: const ChapelArchIcon(selected: false),
+                selectedIcon: const ChapelArchIcon(selected: true),
                 label: l10n.navigationHome,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.spa_outlined),
-                selectedIcon: const Icon(Icons.spa),
+                icon: const ChapelRosaryIcon(selected: false),
+                selectedIcon: const ChapelRosaryIcon(selected: true),
                 label: l10n.navigationRosary,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.menu_book_outlined),
-                selectedIcon: const Icon(Icons.menu_book),
+                icon: const ChapelCodexIcon(selected: false),
+                selectedIcon: const ChapelCodexIcon(selected: true),
                 label: l10n.navigationLiturgy,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.tune_outlined),
-                selectedIcon: const Icon(Icons.tune),
+                icon: const ChapelSlidersIcon(selected: false),
+                selectedIcon: const ChapelSlidersIcon(selected: true),
                 label: l10n.navigationSettings,
               ),
             ],

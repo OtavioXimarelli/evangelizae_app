@@ -683,5 +683,65 @@
       }
     }
   },
-  "mobileSettingsLiturgySyncFailed": "Não foi possível sincronizar agora. Os dias já salvos continuam disponíveis."
+  "mobileSettingsLiturgySyncFailed": "Não foi possível sincronizar agora. Os dias já salvos continuam disponíveis.",
+  "mobileSanctuaryRhythmMorning": "Seu momento da manhã aguarda você em silêncio.",
+  "mobileSanctuaryRhythmAfternoon": "Uma pausa serena no meio do dia para recolher o coração.",
+  "mobileSanctuaryRhythmEvening": "Recolha o dia em paz antes do descanso.",
+  "mobileSanctuaryRhythmCompleted": "Sua oração de hoje já repousa no santuário.",
+  "mobileSanctuaryBrowseDevotions": "Ver todos os mistérios e devoções",
+  "mobileSanctuaryFirstMysteryPreview": "1º Mistério: {name}",
+  "@mobileSanctuaryFirstMysteryPreview": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileSanctuaryMysteryFruit": "Fruto espiritual: {fruit}",
+  "@mobileSanctuaryMysteryFruit": {
+    "placeholders": {
+      "fruit": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileSanctuaryBeginnerGuidePill": "Como rezar passo a passo",
+  "mobileSanctuaryReturningWhisper": "Sem pressa — retome no seu ritmo.",
+  "mobileSanctuaryBeginDevotionTitle": "Rezar {devotion}",
+  "@mobileSanctuaryBeginDevotionTitle": {
+    "placeholders": {
+      "devotion": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileSanctuaryBeginDevotionAction": "Começar oração",
+  "mobileIntentionsBookTitle": "Caderno de Intenções",
+  "mobileIntentionsBookEyebrow": "Intenções guardadas",
+  "mobileIntentionsBookEmptyBody": "Guarde intenções particulares neste aparelho para levá-las às suas orações.",
+  "mobileIntentionsBookOpenAction": "Abrir caderno",
+  "mobileIntentionsBookPinnedLabel": "Intenção fixada",
+  "mobileIntentionsBookCountSummary": "{count, plural, =0 {Nenhuma intenção salva.} one {{count} intenção guardada neste aparelho} other {{count} intenções guardadas neste aparelho}}",
+  "@mobileIntentionsBookCountSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileIntentionsBookAddHint": "Escreva uma intenção pessoal…",
+  "mobileIntentionsBookAddAction": "Adicionar ao caderno",
+  "mobileIntentionsBookFullSnack": "O caderno atingiu o limite de 12 intenções.",
+  "mobileIntentionsBookEditTitle": "Editar intenção",
+  "mobileIntentionsBookPinTooltip": "Fixar intenção",
+  "mobileIntentionsBookUnpinTooltip": "Desfixar intenção",
+  "mobileIntentionsBookEditTooltip": "Editar intenção",
+  "mobileIntentionsBookRemoveTooltip": "Remover intenção",
+  "mobileIntentionsBookFromBookLabel": "Do seu caderno",
+  "mobileSettingsPersonalizationTitle": "Personalização",
+  "mobileSettingsWidgetPaletteLabel": "Paleta dos widgets",
+  "mobileSettingsWidgetPaletteChapelGreen": "Capela Verde",
+  "mobileSettingsWidgetPaletteWarmPaper": "Papel Marfim",
+  "mobileSettingsWidgetPaletteAuto": "Automático",
+  "mobileSettingsClearErrorSnack": "Não foi possível apagar tudo. Tente novamente."
 }

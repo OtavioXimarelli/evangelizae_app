@@ -83,6 +83,36 @@ void main() {
 
       final persistedRaw = jsonDecode(store.getItem(StorageKeys.mobileUx)!) as Map<String, Object?>;
       expect(persistedRaw['version'], StorageKeys.mobileUxVersion);
+      expect(migrated.widgetPalette, WidgetPalette.chapelGreen);
+    });
+
+    test('migrates v2 to v3 defaulting widgetPalette to chapelGreen and round-trips warmPaper', () {
+      final store = MemoryStore({
+        StorageKeys.mobileUx: jsonEncode({
+          'state': {
+            'hapticsEnabled': true,
+            'osReminderEnabled': true,
+            'focusPromptDismissed': false,
+            'familiarity': 'returning',
+            'preferredDevotion': 'lagrimas',
+          },
+          'version': 2,
+        }),
+      });
+
+      final service = PersistenceService(store: store);
+      final migrated = service.loadMobileUx();
+      expect(migrated.familiarity, PrayerFamiliarity.returning);
+      expect(migrated.preferredDevotion, DevotionType.lagrimas);
+      expect(migrated.widgetPalette, WidgetPalette.chapelGreen);
+
+      service.saveMobileUx(migrated.copyWith(widgetPalette: WidgetPalette.warmPaper));
+      final exported = service.exportJson();
+      service.deleteAll();
+      expect(service.loadMobileUx().widgetPalette, WidgetPalette.chapelGreen);
+
+      service.importJson(exported);
+      expect(service.loadMobileUx().widgetPalette, WidgetPalette.warmPaper);
     });
   });
 

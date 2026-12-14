@@ -219,8 +219,6 @@ void main() {
     await tester.pumpAndSettle();
     // Because "Já rezo com frequência" was chosen, the first-time guide banner is hidden.
     expect(find.text('Primeira vez rezando o Rosário?'), findsNothing);
-    await tester.tap(find.text('Rezar os mistérios de hoje'));
-    await tester.pumpAndSettle();
     expect(find.text('Passo 1 de 73'), findsOneWidget);
 
     final persistedSession = PersistenceService(store: store).loadPrayerSession();

@@ -34,18 +34,85 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="evangelizae" android:host="pray"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="evangelizae" android:host="sanctuary"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="evangelizae" android:host="liturgy"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="evangelizae" android:host="intentions"/>
+            </intent-filter>
         </activity>
+        <receiver
+            android:name=".widgets.CapelaDiariaWidgetProvider"
+            android:label="@string/widget_capela_diaria_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_capela_diaria_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.MisterioDiaWidgetProvider"
+            android:label="@string/widget_misterio_dia_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_misterio_dia_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.EvangelhoDiaWidgetProvider"
+            android:label="@string/widget_evangelho_dia_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_evangelho_dia_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.RitmoIntencaoWidgetProvider"
+            android:label="@string/widget_ritmo_intencao_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_ritmo_intencao_info" />
+        </receiver>
         <receiver
             android:name=".ReminderReceiver"
             android:exported="false" />
-        <!-- Survives reboot & app update (Phase D §1): re-arms the saved
-             reminder from native SharedPreferences without opening the app. -->
+        <!-- Survives reboot, update & date/timezone rollover: re-arms the saved
+             reminder and refreshes all home-screen widgets without opening the app. -->
         <receiver
             android:name=".BootReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.DATE_CHANGED"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="android.intent.action.TIME_CHANGED"/>
             </intent-filter>
         </receiver>
         <provider

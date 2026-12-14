@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_chapel"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <TextView
+        android:id="@+id/ritmo_eyebrow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="RITMO SILENCIOSO · ÚLTIMOS 7 DIAS"
+        android:textAllCaps="true"
+        android:textColor="#E7D4A7"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView android:id="@+id/ritmo_dot_0" android:layout_width="16dp" android:layout_height="16dp" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+            <TextView android:id="@+id/ritmo_day_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="S" android:textColor="#C8C0B2" android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView android:id="@+id/ritmo_dot_1" android:layout_width="16dp" android:layout_height="16dp" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+            <TextView android:id="@+id/ritmo_day_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="T" android:textColor="#C8C0B2" android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView android:id="@+id/ritmo_dot_2" android:layout_width="16dp" android:layout_height="16dp" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+            <TextView android:id="@+id/ritmo_day_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Q" android:textColor="#C8C0B2" android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView android:id="@+id/ritmo_dot_3" android:layout_width="16dp" android:layout_height="16dp" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+            <TextView android:id="@+id/ritmo_day_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Q" android:textColor="#C8C0B2" android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView android:id="@+id/ritmo_dot_4" android:layout_width="16dp" android:layout_height="16dp" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+            <TextView android:id="@+id/ritmo_day_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="S" android:textColor="#C8C0B2" android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView android:id="@+id/ritmo_dot_5" android:layout_width="16dp" android:layout_height="16dp" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+            <TextView android:id="@+id/ritmo_day_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="S" android:textColor="#C8C0B2" android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView android:id="@+id/ritmo_dot_6" android:layout_width="16dp" android:layout_height="16dp" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+            <TextView android:id="@+id/ritmo_day_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="D" android:textColor="#C8C0B2" android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ritmo_intention"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="serif"
+        android:maxLines="2"
+        android:text="Fixe uma intenção no seu caderno."
+        android:textColor="#F6EFE2"
+        android:textSize="13sp"
+        android:textStyle="italic" />
+</LinearLayout>

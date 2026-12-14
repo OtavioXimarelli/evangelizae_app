@@ -67,6 +67,9 @@ All new state stays strictly on-device under the `evangelizae-*` key prefix so J
 3. **7-Day Offline `HomeWidgetSnapshot` Builder (`home_widget_snapshot.dart`):**
    - Pure-Dart serializer generating both **current live state** (greeting, active session `step/total`, `completedToday`, quiet 7-day `S T Q Q S S D` marks, pinned intention, widget palette) and a **pre-computed 7-day rolling liturgical & Mystery table** (`America/Sao_Paulo`, including celebration title, vestment color, Mystery/preferred devotion, and Gospel reference + opening verse excerpt from cache or [offline_liturgy_pack.dart](file:///home/ximarelli/Work/EvangelizaeApp/evangelizae_app/lib/storage/offline_liturgy_pack.dart)).
    - Because 7 days are pre-computed in the snapshot, OS widgets roll over accurately at midnight **100% offline** even if the user hasn't opened the app in days.
+   - Pass localized season, mystery, and devotion labels plus time-of-day greeting from the Flutter adapter (`home_widget_snapshot_adapter.dart`) with pure-Dart Portuguese defaults, and include the first mystery's spiritual fruit (`mysteryFruit`) for widget display.
+4. **Session Intention Seeding (`intentions_book.dart`, `providers.dart`):**
+   - Provide `seedSessionIntentions(IntentionsBookState, {int limit = 5})` (pinned intention first, then remaining entries up to 5) so starting a fresh prayer session seeds saved *Caderno de Intenções* entries automatically without overwriting onboarding drafts.
 
 ---
 
@@ -85,6 +88,8 @@ All new state stays strictly on-device under the `evangelizae-*` key prefix so J
    - Replace generic Material `home` / `spa` / `menu_book` / `tune` icons with custom-drawn `CustomPainter` vector icons matching [sacred_ornament.dart](file:///home/ximarelli/Work/EvangelizaeApp/evangelizae_app/lib/features/shared/sacred_ornament.dart): *Capela* (pointed arch & cross), *Rosário* (bead loop & pendant cross), *Lecionário* (open codex & ribbon), and *Ajustes* (architectural brass sliders).
 6. **Direct Personalization & Widget Controls in Settings ([settings_page.dart](file:///home/ximarelli/Work/EvangelizaeApp/evangelizae_app/lib/features/settings/settings_page.dart)):**
    - Let users adjust `preferredDevotion`, `familiarity`, and **Home-Screen Widget Palette** (*Capela Verde*, *Papel Marfim*, *Automático*) directly in *Ajustes* without redoing all 6 onboarding stages.
+7. **Strict L10n ARB Contract ([app_pt.arb](file:///home/ximarelli/Work/EvangelizaeApp/evangelizae_app/lib/l10n/app_pt.arb)):**
+   - Add dedicated `mobile*` ARB keys (and regenerate via `flutter gen-l10n`) for all new Sanctuary, Settings, *Caderno de Intenções*, and snapshot labels so zero user-facing copy is hardcoded in widgets or sheets.
 
 ---
 
@@ -94,15 +99,17 @@ All new state stays strictly on-device under the `evangelizae-*` key prefix so J
    - Add `syncHomeWidgetSnapshot(String json)` + `clearHomeWidgetSnapshot()` (invoked automatically on preference, intention, prayer-step, liturgy, and `deleteAll` updates).
    - Add custom scheme deep-link handling (`evangelizae://sanctuary`, `evangelizae://pray`, `evangelizae://liturgy`, `evangelizae://intentions` — zero `https://` browser intents) in [MainActivity.kt](file:///home/ximarelli/Work/EvangelizaeApp/evangelizae_app/android/app/src/main/kotlin/com/evangelizae/app/MainActivity.kt), [AppDelegate.swift](file:///home/ximarelli/Work/EvangelizaeApp/evangelizae_app/ios/Runner/AppDelegate.swift), and `AppShell`.
 2. **4 Native Android Widgets (`android/app/src/main/kotlin/com/evangelizae/app/widgets/` + `res/layout/` + `res/xml/` + [AndroidManifest.xml](file:///home/ximarelli/Work/EvangelizaeApp/evangelizae_app/android/app/src/main/AndroidManifest.xml)):**
-   - **`CapelaDiariaWidgetProvider` (Medium `4×2`, resizable):** Personalized greeting/feast, Today's Mystery (or active step progress bar `Passo X de 73` / `✓ Rezado hoje`), and 1-tap **Rezar / Continuar** pill (`evangelizae://pray`).
+   - **`CapelaDiariaWidgetProvider` (Medium `4×2`, resizable):** Personalized greeting/feast, Today's Mystery (or active step progress bar `Passo X de 73` / `✓ Rezado hoje`), and 1-tap **Rezar / Continuar** pill (`evangelizae://pray`), with card-body tap opening `evangelizae://sanctuary`.
    - **`MisterioDiaWidgetProvider` (Small `2×2`):** Compact chapel arch emblem, liturgical vestment accent, season, and Today's Mystery / devotion (`evangelizae://pray`).
    - **`EvangelhoDiaWidgetProvider` (Medium/Large `4×3`, resizable):** Liturgical feast title, vestment bar, Gospel reference, and serif opening verse excerpt (`evangelizae://liturgy`).
    - **`RitmoIntencaoWidgetProvider` (Medium `4×2`):** Quiet 7-day `S T Q Q S S D` prayer dots (no streak numbers) + pinned personal intention (`evangelizae://intentions`).
+   - **Android OS Integration Details:** Detect system dark mode via `Configuration.UI_MODE_NIGHT_MASK` for `systemAuto`; include Android 12+ (`API 31+`) `targetCellWidth`/`targetCellHeight` and rounded `@android:id/background` (`20dp`) drawables; refresh all 4 widgets on `ACTION_DATE_CHANGED`, `ACTION_TIMEZONE_CHANGED`, `ACTION_TIME_CHANGED`, `ACTION_BOOT_COMPLETED`, and `ACTION_MY_PACKAGE_REPLACED` via `WidgetRefreshManager.updateAllWidgets`.
 3. **iOS WidgetKit Extension (`ios/EvangelizaeWidgets/` + [project.pbxproj](file:///home/ximarelli/Work/EvangelizaeApp/evangelizae_app/ios/Runner.xcodeproj/project.pbxproj)):**
-   - Shared App Group (`group.com.evangelizae.app`) reading the same `HomeWidgetSnapshot` JSON in SwiftUI `WidgetBundle`:
+   - **Host & Deep-Link Setup:** Register `CFBundleURLTypes` (`evangelizae`) in `ios/Runner/Info.plist`, configure App Group entitlements (`group.com.evangelizae.app`) on both `Runner.entitlements` and `EvangelizaeWidgets.entitlements`, and relay URLs from `SceneDelegate.swift` (`willConnectTo` / `openURLContexts`) + `AppDelegate.swift` to `getInitialDeepLink` and the `com.evangelizae.app/deep_links` `EventChannel`.
+   - Shared App Group (`group.com.evangelizae.app`) reading the same `HomeWidgetSnapshot` JSON in SwiftUI `WidgetBundle` with `TimelineReloadPolicy.after(midnightSaoPaulo)` pre-scheduled across the 7-day rolling table:
      - Home Screen `CapelaDiariaWidget` (`systemMedium`), `MisterioDiaWidget` (`systemSmall`), `EvangelhoDiaWidget` (`systemMedium`, `systemLarge`), and `RitmoIntencaoWidget` (`systemMedium`).
-     - Lock Screen widgets (`accessoryRectangular` & `accessoryInline`) showing liturgical season + Today's Mystery / active prayer progress.
-     - `PrivacyInfo.xcprivacy` inside the widget extension declaring zero tracking and zero data collection.
+     - Lock Screen widgets (`accessoryRectangular` & `accessoryInline`, guarded with `#available(iOS 16.0, *)` to keep `IPHONEOS_DEPLOYMENT_TARGET = 15.0` compatible) showing liturgical season + Today's Mystery / active prayer progress.
+     - `PrivacyInfo.xcprivacy` inside the widget extension declaring zero tracking, zero data collection, and `NSPrivacyAccessedAPICategoryUserDefaults` (`CA92.1`).
 
 ---
 

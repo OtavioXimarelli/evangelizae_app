@@ -1,0 +1,82 @@
+package com.evangelizae.app.widgets
+
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.widget.RemoteViews
+import com.evangelizae.app.R
+
+class RitmoIntencaoWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        for (appWidgetId in appWidgetIds) {
+            updateWidget(context, appWidgetManager, appWidgetId)
+        }
+    }
+
+    companion object {
+        private val dotIds = intArrayOf(
+            R.id.ritmo_dot_0,
+            R.id.ritmo_dot_1,
+            R.id.ritmo_dot_2,
+            R.id.ritmo_dot_3,
+            R.id.ritmo_dot_4,
+            R.id.ritmo_dot_5,
+            R.id.ritmo_dot_6,
+        )
+
+        private val dayIds = intArrayOf(
+            R.id.ritmo_day_0,
+            R.id.ritmo_day_1,
+            R.id.ritmo_day_2,
+            R.id.ritmo_day_3,
+            R.id.ritmo_day_4,
+            R.id.ritmo_day_5,
+            R.id.ritmo_day_6,
+        )
+
+        fun updateAll(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(
+                ComponentName(context, RitmoIntencaoWidgetProvider::class.java),
+            )
+            for (id in ids) {
+                updateWidget(context, manager, id)
+            }
+        }
+
+        fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
+            val views = RemoteViews(context.packageName, R.layout.widget_ritmo_intencao)
+            views.setOnClickPendingIntent(
+                android.R.id.background,
+                WidgetRefreshManager.deepLinkPendingIntent(context, "evangelizae://intentions", 5000 + appWidgetId),
+            )
+
+            val state = WidgetRefreshManager.loadState(context)
+            val t = state.theme
+
+            views.setInt(android.R.id.background, "setBackgroundResource", t.backgroundRes)
+            views.setTextColor(R.id.ritmo_eyebrow, t.accentColor)
+            views.setTextColor(R.id.ritmo_intention, t.inkColor)
+
+            for (i in 0 until 7) {
+                val entry = state.week.getOrNull(i)
+                views.setTextViewText(dayIds[i], entry?.weekday ?: "•")
+                views.setTextColor(dayIds[i], t.mutedColor)
+                views.setImageViewResource(
+                    dotIds[i],
+                    if (entry?.completed == true) t.prayedDotRes else R.drawable.widget_dot_empty,
+                )
+            }
+
+            val intentionText = when {
+                !state.pinnedIntention.isNullOrBlank() -> "«${state.pinnedIntention}»"
+                state.isEmpty -> "Abra o app para guardar suas intenções."
+                else -> "Toque para abrir o Caderno de Intenções."
+            }
+            views.setTextViewText(R.id.ritmo_intention, intentionText)
+
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+    }
+}

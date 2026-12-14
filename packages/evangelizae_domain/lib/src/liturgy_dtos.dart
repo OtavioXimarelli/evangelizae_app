@@ -213,6 +213,56 @@ bool isDailyLiturgy(Object? value, String expectedDate) {
   return source['freshness'] == 'LIVE' || source['freshness'] == 'CACHED';
 }
 
+/// Validates a trusted bundled offline-pack entry. Same strictness as
+/// [isDailyLiturgy], but accepts `EMBEDDED` freshness. API validation must
+/// never accept `EMBEDDED`; use this only for the trusted bundled pack.
+bool isTrustedOfflineLiturgy(Object? value, String expectedDate) {
+  if (value is! Map ||
+      value['date'] != expectedDate ||
+      value['title'] is! String ||
+      (value['title'] as String).trim().isEmpty ||
+      !_isLiturgicalColor(value['color'])) {
+    return false;
+  }
+  final prayers = value['prayers'];
+  final groups = value['groups'];
+  if (prayers is! Map ||
+      groups is! List ||
+      groups.isEmpty ||
+      !groups.every(_isLiturgyGroup)) {
+    return false;
+  }
+  const prayerKeys = {'collect', 'offerings', 'communion'};
+  if (prayers.keys.any((key) => !prayerKeys.contains(key)) ||
+      !prayers.values.every((prayer) => prayer == null || prayer is String)) {
+    return false;
+  }
+  final source = value['source'];
+  if (source is! Map ||
+      source['provider'] is! String ||
+      (source['provider'] as String).trim().isEmpty ||
+      source['fetchedAt'] is! String) {
+    return false;
+  }
+  try {
+    DateTime.parse(source['fetchedAt'] as String);
+  } catch (_) {
+    return false;
+  }
+  if (value['reflection'] != null && !_isLiturgyReflection(value['reflection'])) return false;
+  return source['freshness'] == 'EMBEDDED';
+}
+
+// Aliases for the trusted offline validator.
+bool isEmbeddedDailyLiturgy(Object? value, String expectedDate) =>
+    isTrustedOfflineLiturgy(value, expectedDate);
+
+bool isOfflinePackLiturgy(Object? value, String expectedDate) =>
+    isTrustedOfflineLiturgy(value, expectedDate);
+
+bool isEmbeddedLiturgy(Object? value, String expectedDate) =>
+    isTrustedOfflineLiturgy(value, expectedDate);
+
 /// Decodes a validated payload into a [DailyLiturgy]. Only call after
 /// [isDailyLiturgy] (or for the embedded data, which is trusted at build).
 DailyLiturgy dailyLiturgyFromJson(Object? value) {
