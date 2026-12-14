@@ -58,7 +58,7 @@
         <receiver
             android:name=".widgets.CapelaDiariaWidgetProvider"
             android:label="@string/widget_capela_diaria_label"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
@@ -69,7 +69,7 @@
         <receiver
             android:name=".widgets.MisterioDiaWidgetProvider"
             android:label="@string/widget_misterio_dia_label"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
@@ -80,7 +80,7 @@
         <receiver
             android:name=".widgets.EvangelhoDiaWidgetProvider"
             android:label="@string/widget_evangelho_dia_label"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
@@ -91,7 +91,7 @@
         <receiver
             android:name=".widgets.RitmoIntencaoWidgetProvider"
             android:label="@string/widget_ritmo_intencao_label"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
