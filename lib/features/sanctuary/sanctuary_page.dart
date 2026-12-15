@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../theme/chapel_tokens.dart';
+import '../onboarding/onboarding_page.dart';
 import '../rosary/prayer_launcher.dart';
 import '../rosary/rosary_guide_sheet.dart';
 import '../shared/chapel_page_scaffold.dart';
@@ -20,10 +21,12 @@ class SanctuaryPage extends ConsumerWidget {
     super.key,
     required this.onBeginRosary,
     required this.onOpenLiturgy,
+    this.scrollController,
   });
 
   final VoidCallback onBeginRosary;
   final VoidCallback onOpenLiturgy;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,6 +37,7 @@ class SanctuaryPage extends ConsumerWidget {
     final dayContext = getDayContext(now);
     final preferences = ref.watch(preferencesProvider);
     final mobileUx = ref.watch(mobileUxProvider);
+    final scale = readerScaleFactor(preferences.readerScale);
     final session = ref.watch(prayerSessionProvider);
     final book = ref.watch(intentionsBookProvider);
     final stats = getPrayerStats(session.completions, now);
@@ -57,31 +61,34 @@ class SanctuaryPage extends ConsumerWidget {
     final showReminder = preferences.reminderEnabled &&
         isReminderDue(preferences.reminderTime, preferences.reminderDismissedDate, now);
 
-    // Today's liturgy preview: only shown when actually resolved. Loading and
-    // failures stay silent on home (the Liturgy tab states them honestly).
-    final liturgy = ref.watch(dailyLiturgyProvider).asData?.value;
+    final liturgyAsync = ref.watch(dailyLiturgyProvider);
+    final todayKey = getDateKeyFromLocalDate(getCalendarDateInTimeZone(now));
+    final isLiturgyLoading = liturgyAsync.isLoading && !liturgyAsync.hasValue;
+    final isLiturgyError = liturgyAsync.hasError && !liturgyAsync.hasValue;
+    final fallbackLiturgy = isLiturgyError ? getEmbeddedDailyLiturgy(todayKey) : null;
+    final displayLiturgy = liturgyAsync.asData?.value ?? fallbackLiturgy;
     String? gospelReference;
-    if (liturgy != null) {
-      for (final group in liturgy.groups) {
+    if (displayLiturgy != null) {
+      for (final group in displayLiturgy.groups) {
         if (group.kind == ReadingKind.gospel && group.items.isNotEmpty) {
           gospelReference = group.items.first.reference;
           break;
         }
       }
     }
-    final gospelExcerpt = extractGospelExcerpt(liturgy);
+    final gospelExcerpt = extractGospelExcerpt(displayLiturgy);
     final isFirstTime = session.completions.isEmpty && !hasInProgress;
 
     final rhythmWhisper = stats.completedToday
         ? l10n.mobileSanctuaryRhythmCompleted
-        : switch (preferences.prayerWindow) {
-            PrayerWindow.morning => l10n.mobileSanctuaryRhythmMorning,
-            PrayerWindow.afternoon => l10n.mobileSanctuaryRhythmAfternoon,
-            PrayerWindow.evening => l10n.mobileSanctuaryRhythmEvening,
+        : switch (dayContext.daypart) {
+            Daypart.dawn || Daypart.morning => l10n.mobileSanctuaryRhythmMorning,
+            Daypart.afternoon => l10n.mobileSanctuaryRhythmAfternoon,
+            Daypart.night => l10n.mobileSanctuaryRhythmEvening,
           };
 
-    final heroBadgeColor = liturgy != null
-        ? _vestmentColor(liturgy.color, tokens)
+    final heroBadgeColor = displayLiturgy != null
+        ? _vestmentColor(displayLiturgy.color, tokens)
         : tokens.seasonAccent;
 
     final firstDecade = rosaryMysteries[dayContext.mystery]?.decades.firstOrNull;
@@ -100,38 +107,49 @@ class SanctuaryPage extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxMeasure),
           child: SingleChildScrollView(
+            controller: scrollController,
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 92),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Signature Deep Chapel Green sanctuary hero threshold
-                _SanctuaryHeroCard(
-                  eyebrow: l10n.sanctuaryEyebrow,
-                  title: title,
-                  seasonAndMystery: '$season · $mysteryName',
-                  rhythmWhisper: rhythmWhisper,
-                  vestmentColor: heroBadgeColor,
-                ),
-                const SizedBox(height: 14),
+            child: FocusTraversalGroup(
+              policy: OrderedTraversalPolicy(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Signature Deep Chapel Green sanctuary hero threshold
+                  FocusTraversalOrder(
+                    order: const NumericFocusOrder(1),
+                    child: _SanctuaryHeroCard(
+                      eyebrow: l10n.sanctuaryEyebrow,
+                      title: title,
+                      seasonAndMystery: '$season · $mysteryName',
+                      celebration: displayLiturgy?.title,
+                      rhythmWhisper: rhythmWhisper,
+                      vestmentColor: heroBadgeColor,
+                      seasonAccent: tokens.seasonAccent,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
 
               // Quiet internal reminder (opt-in only)
               if (showReminder) ...[
-                ChapelPanel(
-                  highlighted: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.sanctuaryReminderTitle, style: textTheme.titleMedium),
-                      const SizedBox(height: 6),
-                      Text(l10n.sanctuaryReminderBody, style: textTheme.bodySmall),
-                      const SizedBox(height: 10),
-                      TextButton(
-                        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                        onPressed: () =>
-                            ref.read(preferencesProvider.notifier).dismissReminderForToday(),
-                        child: Text(l10n.sanctuaryDismissReminder),
-                      ),
-                    ],
+                FocusTraversalOrder(
+                  order: const NumericFocusOrder(2),
+                  child: ChapelPanel(
+                    highlighted: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.sanctuaryReminderTitle, style: textTheme.titleMedium),
+                        const SizedBox(height: 6),
+                        Text(l10n.sanctuaryReminderBody, style: textTheme.bodySmall),
+                        const SizedBox(height: 10),
+                        TextButton(
+                          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                          onPressed: () =>
+                              ref.read(preferencesProvider.notifier).dismissReminderForToday(),
+                          child: Text(l10n.sanctuaryDismissReminder),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -139,7 +157,9 @@ class SanctuaryPage extends ConsumerWidget {
 
               // Primary adaptive prayer invitation or resume card
               if (hasInProgress && activeSequence != null)
-                ChapelPanel(
+                FocusTraversalOrder(
+                  order: const NumericFocusOrder(3),
+                  child: ChapelPanel(
                   highlighted: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,14 +185,62 @@ class SanctuaryPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 18),
                       ChapelPrimaryButton(
-                        label: l10n.sanctuaryResumeAction,
+                        label: l10n.mobileResumeButtonLabel(
+                          formatResumePosition(l10n, session, activeSequence),
+                        ),
                         onPressed: () => PrayerLauncher.launch(context, ref),
                       ),
                     ],
                   ),
+                  ),
+                )
+              else if (stats.completedToday)
+                FocusTraversalOrder(
+                  order: const NumericFocusOrder(3),
+                  child: ChapelPanel(
+                    elevated: true,
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ChapelEyebrow(
+                          l10n.mobileSanctuaryCompletedEyebrow,
+                          accent: true,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l10n.mobileSanctuaryCompletedTitle,
+                          style: textTheme.headlineMedium,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l10n.sanctuaryCompletedToday,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: tokens.success,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        ChapelPrimaryButton(
+                          label: l10n.mobileSanctuaryCompletedGospelCta,
+                          onPressed: onOpenLiturgy,
+                        ),
+                        const SizedBox(height: 4),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                            onPressed: () => PrayerLauncher.launch(context, ref),
+                            child: Text(l10n.mobileSanctuaryPrayAgainAction),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 )
               else
-                ChapelPanel(
+                FocusTraversalOrder(
+                  order: const NumericFocusOrder(3),
+                  child: ChapelPanel(
                   elevated: true,
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -311,25 +379,91 @@ class SanctuaryPage extends ConsumerWidget {
                       ),
                     ],
                   ),
+                  ),
                 ),
 
               const SizedBox(height: 20),
 
               // Quiet 7-day rhythm strip (§2 & §3.6) — opens the private history.
-              _SevenDayRhythmCard(
-                now: now,
-                completions: session.completions,
-                stats: stats,
-                onOpenHistory: () => showPrayerHistorySheet(
-                  context: context,
+              FocusTraversalOrder(
+                order: const NumericFocusOrder(4),
+                child: _SevenDayRhythmCard(
+                  now: now,
                   completions: session.completions,
+                  stats: stats,
+                  onOpenHistory: () => showPrayerHistorySheet(
+                    context: context,
+                    completions: session.completions,
+                    onStartPrayer: () => PrayerLauncher.launch(context, ref),
+                  ),
                 ),
               ),
+
+              if (session.completions.isNotEmpty &&
+                  !mobileUx.personalizePromptDismissed) ...[
+                const SizedBox(height: 20),
+                FocusTraversalOrder(
+                  order: const NumericFocusOrder(5),
+                  child: ChapelPanel(
+                  highlighted: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ChapelEyebrow(
+                        l10n.mobileSanctuaryPersonalizeEyebrow,
+                        accent: true,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.mobileSanctuaryPersonalizeTitle,
+                        style: textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.mobileSanctuaryPersonalizeBody,
+                        style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          ChapelSecondaryButton(
+                            label: l10n.mobileSanctuaryPersonalizeAction,
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (routeContext) => OnboardingPage(
+                                  mode: OnboardingMode.deferredPersonalization,
+                                  onFinished: () =>
+                                      Navigator.of(routeContext).pop(),
+                                ),
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
+                            onPressed: () => ref
+                                .read(mobileUxProvider.notifier)
+                                .dismissPersonalizePrompt(),
+                            child: Text(l10n.mobileSanctuaryPersonalizeDismiss),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  ),
+                ),
+              ],
 
               const SizedBox(height: 20),
 
               // Caderno de Intenções (persistent personal intention book)
-              ChapelPanel(
+              FocusTraversalOrder(
+                order: const NumericFocusOrder(6),
+                child: ChapelPanel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -368,6 +502,7 @@ class SanctuaryPage extends ConsumerWidget {
                               pinnedIntention.text,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontFamily: 'Source Serif 4',
+                                fontSize: 15.5 * scale,
                                 color: tokens.ink,
                               ),
                             ),
@@ -391,37 +526,72 @@ class SanctuaryPage extends ConsumerWidget {
                         book.intentions.last.text,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodyMedium?.copyWith(fontFamily: 'Source Serif 4'),
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontFamily: 'Source Serif 4',
+                          fontSize: 15.5 * scale,
+                        ),
                       ),
                     ] else
-                      Text(
-                        l10n.mobileIntentionsBookEmptyBody,
-                        style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                      ChapelEmptyState(
+                        compact: true,
+                        title: l10n.mobileEmptyIntentionsTitle,
+                        body: l10n.mobileIntentionsBookEmptyBody,
+                        actionLabel: l10n.mobileIntentionsBookOpenAction,
+                        onAction: () => showIntentionsBookSheet(context),
                       ),
-                    const SizedBox(height: 14),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: ChapelSecondaryButton(
-                        label: l10n.mobileIntentionsBookOpenAction,
-                        onPressed: () => showIntentionsBookSheet(context),
+                    if (book.intentions.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: ChapelSecondaryButton(
+                          label: l10n.mobileIntentionsBookOpenAction,
+                          onPressed: () => showIntentionsBookSheet(context),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
+                ),
                 ),
               ),
 
               const SizedBox(height: 20),
 
               // Daily Liturgy entry point with editorial Gospel preview
-              ChapelPanel(
+              FocusTraversalOrder(
+                order: const NumericFocusOrder(7),
+                child: ChapelPanel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ChapelEyebrow(l10n.sanctuaryLiturgyEyebrow),
+                    Row(
+                      children: [
+                        Expanded(child: ChapelEyebrow(l10n.sanctuaryLiturgyEyebrow)),
+                        if (isLiturgyError && displayLiturgy != null) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: tokens.paperDeep,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: tokens.rule),
+                            ),
+                            child: Text(
+                              l10n.mobileOfflineChipLabel,
+                              style: textTheme.labelSmall?.copyWith(
+                                letterSpacing: 0.6,
+                                color: tokens.mutedInk,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     Text(l10n.sanctuaryLiturgyTitle, style: textTheme.titleLarge),
                     const SizedBox(height: 8),
-                    if (liturgy != null) ...[
+                    if (isLiturgyLoading)
+                      ChapelSkeleton.gospelPreview(semanticLabel: l10n.liturgyLoading)
+                    else if (displayLiturgy != null) ...[
                       IntrinsicHeight(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -429,7 +599,7 @@ class SanctuaryPage extends ConsumerWidget {
                             Container(
                               width: 4,
                               decoration: BoxDecoration(
-                                color: _vestmentColor(liturgy.color, tokens),
+                                color: _vestmentColor(displayLiturgy.color, tokens),
                                 borderRadius: BorderRadius.circular(999),
                               ),
                             ),
@@ -439,7 +609,7 @@ class SanctuaryPage extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    liturgy.title,
+                                    displayLiturgy.title,
                                     style: textTheme.bodyMedium?.copyWith(
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -469,54 +639,77 @@ class SanctuaryPage extends ConsumerWidget {
                           style: textTheme.bodyMedium?.copyWith(
                             fontFamily: 'Source Serif 4',
                             fontStyle: FontStyle.italic,
+                            fontSize: 15.5 * scale,
                             height: 1.5,
                             color: tokens.ink,
                           ),
                         ),
                       ],
-                    ] else
+                      if (isLiturgyError) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          l10n.mobileOfflineLiturgyNotice,
+                          style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                        ),
+                      ],
+                    ] else if (isLiturgyError)
+                      ChapelErrorState(
+                        compact: true,
+                        title: l10n.liturgyUnavailableTitle,
+                        body: l10n.mobileGenericErrorBody,
+                        retryLabel: l10n.liturgyRetry,
+                        onRetry: () => ref.read(dailyLiturgyProvider.notifier).refresh(force: true),
+                      )
+                    else
                       Text(
                         l10n.sanctuaryLiturgyBody,
                         style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
                       ),
-                    const SizedBox(height: 16),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: ChapelSecondaryButton(
-                        label: l10n.sanctuaryLiturgyAction,
-                        onPressed: onOpenLiturgy,
+                    if (!isLiturgyError || displayLiturgy != null) ...[
+                      const SizedBox(height: 16),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: ChapelSecondaryButton(
+                          label: l10n.sanctuaryLiturgyAction,
+                          onPressed: onOpenLiturgy,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
+              ),
               ),
 
               // Quiet, dismissible public-beta notice
               if (!preferences.betaNoticeDismissed) ...[
                 const SizedBox(height: 20),
-                ChapelPanel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ChapelEyebrow(l10n.betaEyebrow),
-                      const SizedBox(height: 8),
-                      Text(l10n.betaTitle, style: textTheme.titleMedium),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.betaBody,
-                        style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
-                      ),
-                      const SizedBox(height: 10),
-                      TextButton(
-                        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                        onPressed: () => ref.read(preferencesProvider.notifier).dismissBeta(),
-                        child: Text(l10n.betaDismiss),
-                      ),
-                    ],
+                FocusTraversalOrder(
+                  order: const NumericFocusOrder(8),
+                  child: ChapelPanel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ChapelEyebrow(l10n.betaEyebrow),
+                        const SizedBox(height: 8),
+                        Text(l10n.betaTitle, style: textTheme.titleMedium),
+                        const SizedBox(height: 6),
+                        Text(
+                          l10n.betaBody,
+                          style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                        ),
+                        const SizedBox(height: 10),
+                        TextButton(
+                          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                          onPressed: () => ref.read(preferencesProvider.notifier).dismissBeta(),
+                          child: Text(l10n.betaDismiss),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
             ],
+            ),
             ),
           ),
         ),
@@ -540,6 +733,8 @@ class _SanctuaryHeroCard extends StatelessWidget {
     required this.seasonAndMystery,
     required this.rhythmWhisper,
     required this.vestmentColor,
+    required this.seasonAccent,
+    this.celebration,
   });
 
   final String eyebrow;
@@ -547,6 +742,8 @@ class _SanctuaryHeroCard extends StatelessWidget {
   final String seasonAndMystery;
   final String rhythmWhisper;
   final Color vestmentColor;
+  final Color seasonAccent;
+  final String? celebration;
 
   static const _ivory = Color(0xFFF6EFE2);
   static const _ivoryMuted = Color(0xFFD6CEC0);
@@ -649,7 +846,7 @@ class _SanctuaryHeroCard extends StatelessWidget {
                         color: tokens.chapelSoft,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
-                          color: _brassPale.withValues(alpha: 0.26),
+                          color: seasonAccent.withValues(alpha: 0.55),
                         ),
                       ),
                       child: Row(
@@ -677,6 +874,19 @@ class _SanctuaryHeroCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (celebration != null && celebration!.trim().isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      celebration!.trim(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: baseTheme.textTheme.bodySmall?.copyWith(
+                        color: _ivoryMuted,
+                        fontWeight: FontWeight.w500,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   ExcludeSemantics(
                     child: Row(
@@ -725,7 +935,7 @@ class _SanctuaryHeroCard extends StatelessWidget {
   }
 }
 
-class _SevenDayRhythmCard extends StatelessWidget {
+class _SevenDayRhythmCard extends StatefulWidget {
   const _SevenDayRhythmCard({
     required this.now,
     required this.completions,
@@ -738,7 +948,44 @@ class _SevenDayRhythmCard extends StatelessWidget {
   final PrayerStats stats;
   final VoidCallback onOpenHistory;
 
+  @override
+  State<_SevenDayRhythmCard> createState() => _SevenDayRhythmCardState();
+}
+
+class _SevenDayRhythmCardState extends State<_SevenDayRhythmCard>
+    with SingleTickerProviderStateMixin {
   static const _weekdayLetters = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  late final AnimationController _controller;
+  bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration.zero,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final targetDuration = chapelMotion(context, 700);
+    if (targetDuration == Duration.zero) {
+      _controller.duration = Duration.zero;
+      _controller.value = 1.0;
+    } else if (!_initialized) {
+      _controller.duration = targetDuration;
+      _controller.forward();
+    }
+    _initialized = true;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -746,81 +993,130 @@ class _SevenDayRhythmCard extends StatelessWidget {
     final tokens = ChapelTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
 
-    final prayedDates = {for (final c in completions) c.localDate};
-    final todayCal = getCalendarDateInTimeZone(now);
+    final prayedDates = {for (final c in widget.completions) c.localDate};
+    final todayCal = getCalendarDateInTimeZone(widget.now);
     final days = [
       for (var offset = 6; offset >= 0; offset--)
         DateTime.utc(todayCal.year, todayCal.month, todayCal.day - offset),
     ];
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
 
     return Semantics(
       button: true,
       label: l10n.mobileHistoryOpen,
-      child: ChapelPanel(
-        padding: EdgeInsets.zero,
-        child: InkWell(
-          onTap: onOpenHistory,
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: ChapelPressable(
+        padding: const EdgeInsets.all(20),
+        onTap: widget.onOpenHistory,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Expanded(child: ChapelEyebrow(l10n.sanctuaryStatsTitle)),
-                    Icon(Icons.chevron_right, size: 20, color: tokens.mutedInk),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Semantics(
-                  label: l10n.sanctuaryWeekDotsLabel,
-                  child: Row(
+                Expanded(child: ChapelEyebrow(l10n.sanctuaryStatsTitle)),
+                Icon(Icons.chevron_right, size: 20, color: tokens.mutedInk),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Semantics(
+              label: l10n.sanctuaryWeekDotsLabel,
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) {
+                  return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      for (final day in days)
-                        _DayDot(
-                          letter: _weekdayLetters[day.weekday - 1],
-                          prayed: prayedDates.contains(getDateKeyFromLocalDate(day)),
-                          isToday: day == todayCal,
+                      for (var i = 0; i < days.length; i++)
+                        Flexible(
+                          child: _DayDot(
+                            letter: _weekdayLetters[days[i].weekday - 1],
+                            prayed: prayedDates.contains(getDateKeyFromLocalDate(days[i])),
+                            isToday: days[i] == todayCal,
+                            reveal: Interval(
+                              i * 0.08,
+                              (0.44 + i * 0.08).clamp(0.0, 1.0),
+                              curve: Curves.easeOut,
+                            ).transform(_controller.value),
+                            todayPulse: days[i] == todayCal
+                                ? TweenSequence<double>([
+                                    TweenSequenceItem(
+                                      tween: Tween<double>(begin: 1.0, end: 1.12),
+                                      weight: 1,
+                                    ),
+                                    TweenSequenceItem(
+                                      tween: Tween<double>(begin: 1.12, end: 1.0),
+                                      weight: 1,
+                                    ),
+                                  ]).transform(
+                                    const Interval(0.65, 1.0, curve: Curves.easeInOut)
+                                        .transform(_controller.value),
+                                  )
+                                : 1.0,
+                          ),
                         ),
                     ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Divider(),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        l10n.sanctuaryTotalSummary(stats.totalRosariesPrayed),
-                        style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: Text(
-                        stats.lastCompletionDate != null
-                            ? '${l10n.sanctuaryLastLabel}: ${_formatShortDate(stats.lastCompletionDate!)}'
-                            : l10n.sanctuaryNever,
-                        textAlign: TextAlign.end,
-                        style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
-                      ),
-                    ),
-                  ],
-                ),
-                // Understated, never-pressuring continuity note.
-                if (stats.consecutiveDays >= 2) ...[
-                  const SizedBox(height: 6),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Divider(),
+            const SizedBox(height: 12),
+            if (textScale >= 1.6)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    l10n.sanctuaryStreakSummary(stats.consecutiveDays),
+                    l10n.sanctuaryTotalSummary(widget.stats.totalRosariesPrayed),
+                    style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    widget.stats.lastCompletionDate != null
+                        ? '${l10n.sanctuaryLastLabel}: ${_formatShortDate(widget.stats.lastCompletionDate!)}'
+                        : l10n.sanctuaryNever,
                     style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
                   ),
                 ],
-              ],
-            ),
-          ),
+              )
+            else
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      l10n.sanctuaryTotalSummary(widget.stats.totalRosariesPrayed),
+                      style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      widget.stats.lastCompletionDate != null
+                          ? '${l10n.sanctuaryLastLabel}: ${_formatShortDate(widget.stats.lastCompletionDate!)}'
+                          : l10n.sanctuaryNever,
+                      textAlign: TextAlign.end,
+                      style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                    ),
+                  ),
+                ],
+              ),
+            // Understated, never-pressuring continuity note.
+            if (widget.stats.consecutiveDays >= 2) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.sanctuaryStreakSummary(widget.stats.consecutiveDays),
+                style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+              ),
+            ] else if (widget.stats.consecutiveDays == 0 &&
+                widget.stats.totalRosariesPrayed > 0 &&
+                !widget.stats.completedToday) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.mobileSanctuaryWelcomeBack,
+                style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -838,36 +1134,55 @@ class _DayDot extends StatelessWidget {
     required this.letter,
     required this.prayed,
     required this.isToday,
+    this.reveal = 1.0,
+    this.todayPulse = 1.0,
   });
 
   final String letter;
   final bool prayed;
   final bool isToday;
+  final double reveal;
+  final double todayPulse;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
     final statusLabel = prayed ? l10n.sanctuaryDotPrayed : l10n.sanctuaryDotMissed;
+    final scale = (0.85 + 0.15 * reveal) * todayPulse;
+    final opacity = (0.4 + 0.6 * reveal).clamp(0.0, 1.0);
 
     return Semantics(
       label: '$letter: $statusLabel',
       child: Column(
         children: [
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: prayed ? tokens.seasonAccent : tokens.paperDeep,
-              border: Border.all(
-                color: isToday ? tokens.oxblood : (prayed ? tokens.seasonAccent : tokens.rule),
-                width: isToday ? 1.8 : 1,
+          Transform.scale(
+            scale: scale,
+            child: Opacity(
+              opacity: opacity,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: prayed
+                      ? tokens.seasonAccent.withValues(alpha: reveal)
+                      : tokens.paperDeep,
+                  border: Border.all(
+                    color: isToday
+                        ? tokens.oxblood
+                        : (prayed ? tokens.seasonAccent : tokens.rule),
+                    width: isToday ? 1.8 : 1,
+                  ),
+                ),
+                child: prayed
+                    ? Opacity(
+                        opacity: reveal,
+                        child: const Icon(Icons.check, size: 14, color: Color(0xFFFFFAF0)),
+                      )
+                    : null,
               ),
             ),
-            child: prayed
-                ? const Icon(Icons.check, size: 14, color: Color(0xFFFFFAF0))
-                : null,
           ),
           const SizedBox(height: 6),
           Text(

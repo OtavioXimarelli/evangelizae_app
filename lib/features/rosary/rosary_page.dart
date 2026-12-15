@@ -13,9 +13,10 @@ import 'rosary_prayer_screen.dart';
 /// mystery or any of the 4 mysteries, or pray the São José / Lágrimas
 /// devotions. All three devotions use the canonical pure-Dart engine.
 class RosaryPage extends ConsumerWidget {
-  const RosaryPage({super.key, this.onReturnToSanctuary});
+  const RosaryPage({super.key, this.onReturnToSanctuary, this.scrollController});
 
   final VoidCallback? onReturnToSanctuary;
+  final ScrollController? scrollController;
 
   Future<void> _openPrayer(BuildContext context) {
     return Navigator.of(context).push(
@@ -35,22 +36,13 @@ class RosaryPage extends ConsumerWidget {
     final hasInProgress = session.sessionStartedAt != null && !session.isCompleted;
     if (hasInProgress) {
       final l10n = AppLocalizations.of(context);
-      final replace = await showDialog<bool>(
+      final replace = await showChapelConfirm(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.sanctuaryOfferTodayMystery),
-          content: Text(l10n.sanctuaryReplaceSessionConfirm),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.commonCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.commonContinue),
-            ),
-          ],
-        ),
+        title: l10n.sanctuaryOfferTodayMystery,
+        body: l10n.sanctuaryReplaceSessionConfirm,
+        confirmLabel: l10n.commonContinue,
+        cancelLabel: l10n.commonCancel,
+        isDestructive: true,
       );
       if (replace != true || !context.mounted) return;
     }
@@ -83,6 +75,7 @@ class RosaryPage extends ConsumerWidget {
     final otherMysteries = MysteryType.values.where((m) => m != todayMystery).toList();
 
     return ChapelPageScaffold(
+      scrollController: scrollController,
       eyebrow: l10n.rosaryGateEyebrow,
       title: l10n.rosaryDevotionRosario,
       body: Column(
@@ -93,6 +86,36 @@ class RosaryPage extends ConsumerWidget {
             style: textTheme.bodyLarge?.copyWith(color: tokens.mutedInk),
           ),
           const SizedBox(height: 24),
+
+          // Active in-progress session resume card
+          if (hasInProgress && activeSequence != null) ...[
+            ChapelPanel(
+              highlighted: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ChapelEyebrow(l10n.sanctuaryResumeEyebrow, accent: true),
+                  const SizedBox(height: 8),
+                  Text(l10n.sanctuaryResumeTitle, style: textTheme.titleLarge),
+                  const SizedBox(height: 4),
+                  Text(
+                    session.activeDevotion == DevotionType.rosario
+                        ? '${mysteryLabel(l10n, session.activeMysteryType)} · ${l10n.sanctuaryStepProgress(session.currentStepIndex + 1, activeSequence.length)}'
+                        : '${devotionLabel(l10n, session.activeDevotion)} · ${l10n.sanctuaryStepProgress(session.currentStepIndex + 1, activeSequence.length)}',
+                    style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
+                  ),
+                  const SizedBox(height: 16),
+                  ChapelPrimaryButton(
+                    label: l10n.mobileResumeButtonLabel(
+                      formatResumePosition(l10n, session, activeSequence),
+                    ),
+                    onPressed: () => _openPrayer(context),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
 
           if (!rosaryGuideSeen) ...[
             ChapelPanel(
@@ -128,34 +151,6 @@ class RosaryPage extends ConsumerWidget {
             const SizedBox(height: 24),
           ],
 
-          // Active in-progress session resume card
-          if (hasInProgress && activeSequence != null) ...[
-            ChapelPanel(
-              highlighted: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ChapelEyebrow(l10n.sanctuaryResumeEyebrow, accent: true),
-                  const SizedBox(height: 8),
-                  Text(l10n.sanctuaryResumeTitle, style: textTheme.titleLarge),
-                  const SizedBox(height: 4),
-                  Text(
-                    session.activeDevotion == DevotionType.rosario
-                        ? '${mysteryLabel(l10n, session.activeMysteryType)} · ${l10n.sanctuaryStepProgress(session.currentStepIndex + 1, activeSequence.length)}'
-                        : '${devotionLabel(l10n, session.activeDevotion)} · ${l10n.sanctuaryStepProgress(session.currentStepIndex + 1, activeSequence.length)}',
-                    style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
-                  ),
-                  const SizedBox(height: 16),
-                  ChapelPrimaryButton(
-                    label: l10n.sanctuaryResumeAction,
-                    onPressed: () => _openPrayer(context),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-          ],
-
           // Today's highlighted mystery
           ChapelPanel(
             elevated: true,
@@ -171,15 +166,26 @@ class RosaryPage extends ConsumerWidget {
                   style: textTheme.bodySmall,
                 ),
                 const SizedBox(height: 16),
-                ChapelPrimaryButton(
-                  label: l10n.rosaryPrayTodayAction,
-                  onPressed: () => _startSession(
-                    context,
-                    ref,
-                    devotion: DevotionType.rosario,
-                    mysteryType: todayMystery,
+                if (hasInProgress && activeSequence != null)
+                  ChapelSecondaryButton(
+                    label: l10n.rosaryPrayTodayAction,
+                    onPressed: () => _startSession(
+                      context,
+                      ref,
+                      devotion: DevotionType.rosario,
+                      mysteryType: todayMystery,
+                    ),
+                  )
+                else
+                  ChapelPrimaryButton(
+                    label: l10n.rosaryPrayTodayAction,
+                    onPressed: () => _startSession(
+                      context,
+                      ref,
+                      devotion: DevotionType.rosario,
+                      mysteryType: todayMystery,
+                    ),
                   ),
-                ),
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -229,31 +235,28 @@ class RosaryPage extends ConsumerWidget {
           for (final mystery in otherMysteries)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(21.6),
+              child: ChapelPressable(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 onTap: () => _startSession(
                   context,
                   ref,
                   devotion: DevotionType.rosario,
                   mysteryType: mystery,
                 ),
-                child: ChapelPanel(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(mysteryLabel(l10n, mystery), style: textTheme.titleMedium),
-                            const SizedBox(height: 2),
-                            Text(rosaryMysteries[mystery]!.daysPt, style: textTheme.bodySmall),
-                          ],
-                        ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(mysteryLabel(l10n, mystery), style: textTheme.titleMedium),
+                          const SizedBox(height: 2),
+                          Text(rosaryMysteries[mystery]!.daysPt, style: textTheme.bodySmall),
+                        ],
                       ),
-                      Icon(Icons.chevron_right, color: tokens.mutedInk),
-                    ],
-                  ),
+                    ),
+                    Icon(Icons.chevron_right, color: tokens.mutedInk),
+                  ],
                 ),
               ),
             ),

@@ -16,16 +16,18 @@ class PaperGrainOverlay extends StatelessWidget {
       children: [
         child,
         Positioned.fill(
-          child: IgnorePointer(
-            child: Opacity(
-              opacity: isDark ? 0.05 : 0.035,
-              child: Image.asset(
-                'assets/brand/paper_grain.png',
-                repeat: ImageRepeat.repeat,
-                alignment: Alignment.topLeft,
-                filterQuality: FilterQuality.none,
-                excludeFromSemantics: true,
-                errorBuilder: (context, _, _) => const SizedBox.shrink(),
+          child: RepaintBoundary(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: isDark ? 0.05 : 0.035,
+                child: Image.asset(
+                  'assets/brand/paper_grain.png',
+                  repeat: ImageRepeat.repeat,
+                  alignment: Alignment.topLeft,
+                  filterQuality: FilterQuality.none,
+                  excludeFromSemantics: true,
+                  errorBuilder: (context, _, _) => const SizedBox.shrink(),
+                ),
               ),
             ),
           ),

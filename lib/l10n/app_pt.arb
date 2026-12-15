@@ -144,7 +144,7 @@
   "onboardingThemeDark": "Escura",
   "onboardingSubmit": "Entrar no meu santuário",
   "onboardingSkip": "Pular por enquanto",
-  "onboardingPrivacy": "O nome, o horário, as intenções, as reflexões e o histórico não saem deste navegador.",
+  "onboardingPrivacy": "O nome, o horário, as intenções, as reflexões e o histórico não saem deste aparelho.",
   "sanctuaryEyebrow": "Seu dia de oração",
   "sanctuarySubtitle": "Hoje há um próximo passo simples. O restante pode esperar.",
   "sanctuaryResumeEyebrow": "Retomar",
@@ -171,11 +171,11 @@
   },
   "sanctuaryRosaryDescription": "Uma oração completa, guiada conta por conta, com meditações sobre as Escrituras.",
   "sanctuaryResumeAction": "Continuar oração",
-  "sanctuaryBeginAction": "Iniciar o Rosário",
+  "sanctuaryBeginAction": "Rezar o terço de hoje",
   "sanctuaryLiturgyEyebrow": "Palavra do dia",
   "sanctuaryLiturgyTitle": "Liturgia diária",
   "sanctuaryLiturgyBody": "Leia as leituras da celebração de hoje em um formato feito para atenção e silêncio.",
-  "sanctuaryLiturgyAction": "Abrir as leituras",
+  "sanctuaryLiturgyAction": "Ler completo",
   "sanctuaryReminderTitle": "Este é o horário que você reservou para rezar.",
   "sanctuaryReminderBody": "Se agora não for um bom momento, tudo bem. O lembrete ficará em silêncio pelo restante do dia.",
   "sanctuaryDismissReminder": "Agora não",
@@ -193,7 +193,7 @@
       }
     }
   },
-  "sanctuaryStreakSummary": "{count, plural, one {sequência de {count} dia} other {sequência de {count} dias}}",
+  "sanctuaryStreakSummary": "{count, plural, one {{count} dia seguido} other {{count} dias seguidos}}",
   "@sanctuaryStreakSummary": {
     "placeholders": {
       "count": {
@@ -202,7 +202,7 @@
     }
   },
   "sanctuaryLastLabel": "Última oração",
-  "sanctuaryNever": "Ainda não registrada",
+  "sanctuaryNever": "Ainda não registrado",
   "sanctuaryCompletedToday": "O Rosário de hoje foi concluído.",
   "sanctuarySettingsHint": "Você pode ajustar horário, leitura e aparência a qualquer momento.",
   "sanctuaryEmptyTitle": "Seu santuário está pronto.",
@@ -393,7 +393,7 @@
   "liturgyFreshnessLive": "conteúdo atualizado agora",
   "liturgyFreshnessCached": "cópia local de hoje",
   "liturgyFreshnessEmbedded": "edição local provisória",
-  "liturgyContents": "Nesta página",
+  "liturgyContents": "Nesta celebração",
   "liturgyFIRSTREADING": "Primeira leitura",
   "liturgyPSALM": "Salmo responsorial",
   "liturgySECONDREADING": "Segunda leitura",
@@ -414,7 +414,7 @@
   "adminReflectionsTitle": "Reflexões da liturgia",
   "adminReflectionsSubtitle": "Escreva e revise as reflexões publicadas junto à liturgia diária.",
   "adminReflectionsTokenLabel": "Chave de importação",
-  "adminReflectionsTokenBody": "Área restrita à equipe editorial. A chave fica apenas nesta sessão do navegador.",
+  "adminReflectionsTokenBody": "Área restrita à equipe editorial. A chave fica apenas nesta sessão local.",
   "adminReflectionsTokenSubmit": "Entrar",
   "adminReflectionsTokenForget": "Sair e esquecer a chave",
   "adminReflectionsTokenInvalid": "A chave não foi aceita. Confira e tente novamente.",
@@ -460,21 +460,22 @@
   "settingsProfileTitle": "Rotina e leitura",
   "settingsDataTitle": "Seus dados",
   "settingsSaveSuccess": "Alterações salvas.",
-  "settingsExportSuccess": "A cópia JSON foi preparada para download.",
+  "settingsExportSuccess": "A cópia JSON foi preparada para salvar.",
   "settingsExportError": "Não foi possível preparar a cópia JSON.",
   "settingsClearError": "Não foi possível apagar todos os dados. Tente novamente.",
   "settingsExport": "Exportar uma cópia em JSON",
   "settingsClear": "Apagar todos os dados locais",
+  "settingsClearAction": "Apagar tudo",
   "settingsClearConfirm": "Apagar preferências, intenções, reflexões e histórico deste dispositivo?",
   "settingsClearDone": "Os dados locais foram apagados.",
-  "settingsPublicHome": "Ver a página inicial pública",
+  "settingsPublicHome": "Ver a tela inicial",
   "settingsPrivacyLink": "Entender a privacidade",
   "settingsFeedback": "Enviar feedback do beta",
   "settingsNameLabel": "Nome opcional",
   "settingsTimeLabel": "Horário do seu aviso interno",
   "settingsReminderEnabled": "Ativar o aviso interno de oração",
   "settingsTimeHint": "É só um aviso dentro do aplicativo, não uma notificação do celular.",
-  "settingsReaderLabel": "Tamanho do texto",
+  "settingsReaderLabel": "Tamanho do texto de leitura",
   "settingsThemeLabel": "Aparência",
   "settingsReaderNormal": "Normal",
   "settingsReaderLarge": "Grande",
@@ -503,13 +504,13 @@
   "privacyTitle": "Sua oração não é matéria-prima.",
   "privacyIntro": "O beta funciona sem conta. Nome, horário, intenções, reflexões, andamento e histórico ficam guardados no armazenamento local deste dispositivo.",
   "privacyLocalTitle": "Dados locais",
-  "privacyLocalBody": "Você pode exportar ou apagar tudo em Ajustes. Limpar os dados do navegador também remove essas informações.",
+  "privacyLocalBody": "Você pode exportar ou apagar tudo em Ajustes. Desinstalar o aplicativo também remove essas informações.",
   "privacyLiturgyTitle": "Liturgia",
   "privacyLiturgyBody": "A liturgia é solicitada ao serviço de leituras do Evangelizae para a data de hoje em São Paulo. Se a conexão falhar, usamos apenas uma cópia do mesmo dia já guardada neste dispositivo; nunca apresentamos uma leitura antiga como a de hoje.",
   "privacyTelemetryTitle": "Erros e desempenho",
   "privacyTelemetryBody": "Quando configurado pelo operador, o monitoramento recebe somente erros técnicos e desempenho amostrado. Não enviamos nome, intenções, textos de oração ou histórico.",
-  "privacyEssentialTitle": "Cookie essencial",
-  "privacyEssentialBody": "Um único cookie registra que a configuração inicial foi concluída para abrir o santuário nas próximas visitas.",
+  "privacyEssentialTitle": "Registro local",
+  "privacyEssentialBody": "Um registro local guarda que a configuração inicial foi concluída para abrir o santuário nas próximas visitas.",
   "privacySettingsAction": "Abrir ajustes",
   "offlineEyebrow": "Sem conexão",
   "offlineTitle": "O silêncio continua disponível.",
@@ -520,7 +521,7 @@
   "mobileOsReminderHint": "Uma única notificação local por dia, sem contadores nem cobranças.",
   "mobileOsReminderDenied": "Permissão de notificação não concedida nas configurações do sistema.",
   "mobileHapticsLabel": "Toque tátil discreto na oração",
-  "mobileHapticsHint": "Um leve sinal apenas ao iniciar um mistério ou concluir o Rosário (desativado por padrão).",
+  "mobileHapticsHint": "Vibrações suaves ao rezar",
   "mobileFocusPromptTitle": "Silenciar interrupções durante a oração?",
   "mobileFocusPromptBody": "Você pode ativar Não Perturbar nas configurações do aparelho antes de começar.",
   "mobileFocusOpenSettings": "Configurar Não Perturbar",
@@ -618,10 +619,10 @@
   "mobileOpenSourceRepoLabel": "Identificador público do código",
   "mobileOpenSourceShareAction": "Compartilhar informações do projeto",
   "mobileFeedbackSheetTitle": "Enviar feedback",
-  "mobileFeedbackSheetSubtitle": "Escreva sua mensagem aqui mesmo e envie pelo aplicativo nativo de e-mail ou compartilhamento do seu aparelho — sem navegador e sem criar conta.",
+  "mobileFeedbackSheetSubtitle": "Escreva sua mensagem aqui mesmo e envie pelo aplicativo nativo de e-mail ou compartilhamento do seu aparelho — sem abrir outros sites e sem criar conta.",
   "mobileFeedbackTopicLabel": "Assunto",
   "mobileFeedbackTopicSuggestion": "Sugestão",
-  "mobileFeedbackTopicContent": "Texto ou liturgia",
+  "mobileFeedbackTopicContent": "Revisão de texto",
   "mobileFeedbackTopicBug": "Problema técnico",
   "mobileFeedbackMessagePlaceholder": "Conte com detalhes o que observou ou o que ajudaria sua oração…",
   "mobileFeedbackSendAction": "Continuar no aplicativo do sistema",
@@ -743,5 +744,145 @@
   "mobileSettingsWidgetPaletteChapelGreen": "Capela Verde",
   "mobileSettingsWidgetPaletteWarmPaper": "Papel Marfim",
   "mobileSettingsWidgetPaletteAuto": "Automático",
-  "mobileSettingsClearErrorSnack": "Não foi possível apagar tudo. Tente novamente."
+  "mobileSettingsClearErrorSnack": "Não foi possível apagar tudo. Tente novamente.",
+  "mobileOfflineLiturgyNotice": "Sem conexão agora — a liturgia de hoje está guardada no aparelho.",
+  "mobileOfflineChipLabel": "Offline",
+  "mobileGenericErrorBody": "Não conseguimos carregar. Tente de novo em instantes.",
+  "mobileEmptyIntentionsTitle": "Seu caderno está em branco",
+  "mobileEmptyIntentionsCta": "Escrever sua primeira intenção",
+  "mobileEmptyHistoryCta": "Rezar seu primeiro terço",
+  "mobileSanctuaryPersonalizeEyebrow": "No seu ritmo",
+  "mobileSanctuaryPersonalizeTitle": "Personalize seu santuário",
+  "mobileSanctuaryPersonalizeBody": "Ajuste a aparência, o tamanho de leitura e um lembrete diário suave quando quiser.",
+  "mobileSanctuaryPersonalizeAction": "Personalizar agora",
+  "mobileSanctuaryPersonalizeDismiss": "Agora não",
+  "mobilePrayerTapToAdvanceHint": "Toque para avançar",
+  "mobilePrayerNextBeadAction": "Próxima conta",
+  "mobilePrayerPreviousBeadAction": "Conta anterior",
+  "mobilePrayerExitPauseSave": "Pausar e sair",
+  "mobilePrayerExitDiscard": "Descartar",
+  "mobilePrayerShareCompletionAction": "Compartilhar",
+  "mobilePrayerShareCompletionSubject": "Rezei o terço hoje",
+  "mobilePrayerShareCompletionBody": "Rezei hoje os {mysteries} no Evangelizae.",
+  "@mobilePrayerShareCompletionBody": {
+    "placeholders": {
+      "mysteries": {
+        "type": "String"
+      }
+    }
+  },
+  "mobilePrayerShareDevotionBody": "Rezei hoje {devotion} no Evangelizae.",
+  "@mobilePrayerShareDevotionBody": {
+    "placeholders": {
+      "devotion": {
+        "type": "String"
+      }
+    }
+  },
+  "mobilePrayerCompletedMysteriesTitle": "Mistérios rezados",
+  "mobileResumeButtonLabel": "Continuar — {position}",
+  "@mobileResumeButtonLabel": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileResumeMysteryBead": "{decade}º mistério, {bead}ª Ave",
+  "@mobileResumeMysteryBead": {
+    "placeholders": {
+      "decade": {
+        "type": "int"
+      },
+      "bead": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileResumeMysteryOnly": "{decade}º mistério",
+  "@mobileResumeMysteryOnly": {
+    "placeholders": {
+      "decade": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileResumeOpeningBead": "Abertura, {bead}ª Ave",
+  "@mobileResumeOpeningBead": {
+    "placeholders": {
+      "bead": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileResumeOpening": "Abertura",
+  "mobileResumeClosing": "Encerramento",
+  "commonUndo": "Desfazer",
+  "mobileIntentionSavedSnack": "Intenção guardada no caderno.",
+  "mobileIntentionRemovedSnack": "Intenção removida do caderno.",
+  "mobileSanctuaryCompletedEyebrow": "Oração de hoje",
+  "mobileSanctuaryCompletedTitle": "Você rezou hoje",
+  "mobileSanctuaryCompletedGospelCta": "Ler o Evangelho de hoje",
+  "mobileSanctuaryPrayAgainAction": "Rezar outro terço",
+  "mobileSanctuaryWelcomeBack": "Que bom te ver de volta.",
+  "mobileShareCardEyebrow": "Cartão para compartilhar",
+  "mobileShareCardTitle": "Compartilhar cartão",
+  "mobileShareCardGospelEyebrow": "Evangelho de hoje",
+  "mobileShareCardRosaryEyebrow": "Oração concluída",
+  "mobileShareCardRosaryTitle": "Rezei o terço hoje",
+  "mobileShareCardImageAction": "Compartilhar imagem",
+  "mobileShareCardTextAction": "Compartilhar apenas texto",
+  "mobileShareCardPrivacyNote": "Suas intenções pessoais nunca entram no cartão.",
+  "mobileResumeDevotionGroup": "{group}º grupo, {bead}ª conta",
+  "@mobileResumeDevotionGroup": {
+    "placeholders": {
+      "group": {
+        "type": "int"
+      },
+      "bead": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileFeedbackIncludeDiagnostics": "Incluir dados técnicos do aparelho",
+  "mobileFeedbackDiagnosticsPreview": "Versão {appVersion} · {osVersion} · {deviceModel}",
+  "@mobileFeedbackDiagnosticsPreview": {
+    "placeholders": {
+      "appVersion": {
+        "type": "String"
+      },
+      "osVersion": {
+        "type": "String"
+      },
+      "deviceModel": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileFeedbackCompletionPrompt": "Como foi?",
+  "settingsSectionProfile": "Perfil",
+  "settingsSectionPrayer": "Oração",
+  "settingsSectionAppearance": "Aparência",
+  "settingsSectionData": "Dados",
+  "settingsSectionAbout": "Sobre",
+  "settingsAppVersionLabel": "Versão {version}",
+  "@settingsAppVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsClearStep1List": "Serão removidos deste aparelho: seu nome, horários e preferências, caderno de intenções, reflexões, histórico de orações e liturgia em cache.",
+  "settingsClearStep1Continue": "Continuar",
+  "settingsClearStep2Title": "Confirmar exclusão definitiva",
+  "settingsClearStep2Body": "Para confirmar, digite APAGAR abaixo. Esta ação não pode ser desfeita.",
+  "settingsClearStep2Hint": "Digite APAGAR",
+  "settingsClearConfirmKeyword": "APAGAR",
+  "mobileNotificationPrePromptTitle": "Lembrete diário de oração",
+  "mobileNotificationPrePromptBody": "Um lembrete gentil, uma vez por dia, no horário que você escolher.",
+  "mobileNotificationPrePromptAllow": "Permitir lembrete",
+  "mobileNotificationPrePromptLater": "Agora não",
+  "mobileOsReminderDeniedInline": "As notificações estão desativadas para o Evangelizae neste aparelho.",
+  "mobileOsReminderOpenSettings": "Abrir configurações de notificação"
 }

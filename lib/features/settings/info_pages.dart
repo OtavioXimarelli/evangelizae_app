@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../platform/mobile_ux_platform.dart';
 import '../../state/providers.dart';
 import '../../theme/chapel_tokens.dart';
 import '../onboarding/onboarding_page.dart';
@@ -201,15 +202,11 @@ class _OpenSourcePageState extends ConsumerState<OpenSourcePage> {
 /// Opens a 100% native feedback composer bottom sheet that hands off to the
 /// OS Mail / Share Sheet without opening any browser or requiring an account.
 Future<void> showNativeFeedbackSheet(BuildContext context) {
-  final tokens = ChapelTokens.of(context);
-  return showModalBottomSheet<void>(
+  final l10n = AppLocalizations.of(context);
+  return showChapelSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: tokens.paper,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
+    title: l10n.mobileFeedbackSheetTitle,
+    subtitle: l10n.mobileFeedbackSheetSubtitle,
     builder: (context) => const _NativeFeedbackSheet(),
   );
 }
@@ -224,6 +221,21 @@ class _NativeFeedbackSheet extends ConsumerStatefulWidget {
 class _NativeFeedbackSheetState extends ConsumerState<_NativeFeedbackSheet> {
   int _topicIndex = 0;
   final _controller = TextEditingController();
+  DeviceDiagnostics? _diagnostics;
+  bool _includeDiagnostics = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDiagnostics();
+  }
+
+  Future<void> _loadDiagnostics() async {
+    final diag = await ref.read(mobileUxPlatformProvider).getDeviceDiagnostics();
+    if (mounted) {
+      setState(() => _diagnostics = diag);
+    }
+  }
 
   @override
   void dispose() {
@@ -238,11 +250,16 @@ class _NativeFeedbackSheetState extends ConsumerState<_NativeFeedbackSheet> {
       _ => l10n.mobileFeedbackTopicBug,
     };
     final platform = ref.read(mobileUxPlatformProvider);
-    final version = await platform.getAppVersion();
     final rawMessage = _controller.text.trim();
-    final body = rawMessage.isEmpty
-        ? 'Evangelizae Mobile ($version)'
-        : '$rawMessage\n\n— Evangelizae Mobile ($version)';
+    String body;
+    if (_includeDiagnostics) {
+      final diag = _diagnostics ?? await platform.getDeviceDiagnostics();
+      final diagFooter =
+          '— Evangelizae (${diag.appVersion})\n${diag.osVersion} · ${diag.deviceModel}';
+      body = rawMessage.isEmpty ? diagFooter : '$rawMessage\n\n$diagFooter';
+    } else {
+      body = rawMessage.isEmpty ? 'Evangelizae' : rawMessage;
+    }
 
     final sent = await platform.sendNativeFeedback(
       subject: '[Evangelizae · $topic]',
@@ -262,83 +279,67 @@ class _NativeFeedbackSheetState extends ConsumerState<_NativeFeedbackSheet> {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final diagnostics = _diagnostics;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        12,
-        20,
-        24 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: tokens.rule,
-                borderRadius: BorderRadius.circular(999),
-              ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.mobileFeedbackTopicLabel, style: textTheme.titleMedium),
+        const SizedBox(height: 10),
+        ChapelOptionGroup<int>(
+          options: [
+            ChapelOption(value: 0, label: l10n.mobileFeedbackTopicSuggestion),
+            ChapelOption(value: 1, label: l10n.mobileFeedbackTopicContent),
+            ChapelOption(value: 2, label: l10n.mobileFeedbackTopicBug),
+          ],
+          selected: _topicIndex,
+          onSelected: (value) => setState(() => _topicIndex = value),
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _controller,
+          minLines: 3,
+          maxLines: 5,
+          decoration: InputDecoration(
+            hintText: l10n.mobileFeedbackMessagePlaceholder,
+            filled: true,
+            fillColor: tokens.paper,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: tokens.rule),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: tokens.rule),
             ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: Text(l10n.mobileFeedbackSheetTitle, style: textTheme.headlineMedium)),
-              IconButton(
-                tooltip: l10n.commonClose,
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                onPressed: () => Navigator.of(context).pop(),
-                icon: Icon(Icons.close, color: tokens.mutedInk),
-              ),
-            ],
-          ),
-          Text(
-            l10n.mobileFeedbackSheetSubtitle,
-            style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.mobileFeedbackTopicLabel, style: textTheme.titleMedium),
-          const SizedBox(height: 10),
-          ChapelOptionGroup<int>(
-            options: [
-              ChapelOption(value: 0, label: l10n.mobileFeedbackTopicSuggestion),
-              ChapelOption(value: 1, label: l10n.mobileFeedbackTopicContent),
-              ChapelOption(value: 2, label: l10n.mobileFeedbackTopicBug),
-            ],
-            selected: _topicIndex,
-            onSelected: (value) => setState(() => _topicIndex = value),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _controller,
-            minLines: 3,
-            maxLines: 5,
-            decoration: InputDecoration(
-              hintText: l10n.mobileFeedbackMessagePlaceholder,
-              filled: true,
-              fillColor: tokens.paperRaised,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: tokens.rule),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: tokens.rule),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          ChapelPrimaryButton(
-            label: l10n.mobileFeedbackSendAction,
-            icon: Icons.mail_outline_rounded,
-            onPressed: () => _submit(l10n),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 8),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          value: _includeDiagnostics,
+          onChanged: (value) => setState(() => _includeDiagnostics = value ?? false),
+          title: Text(l10n.mobileFeedbackIncludeDiagnostics, style: textTheme.bodyMedium),
+          subtitle: diagnostics == null
+              ? null
+              : Text(
+                  l10n.mobileFeedbackDiagnosticsPreview(
+                    diagnostics.appVersion,
+                    diagnostics.osVersion,
+                    diagnostics.deviceModel,
+                  ),
+                  style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                ),
+        ),
+        const SizedBox(height: 12),
+        ChapelPrimaryButton(
+          label: l10n.mobileFeedbackSendAction,
+          icon: Icons.mail_outline_rounded,
+          onPressed: () => _submit(l10n),
+        ),
+      ],
     );
   }
 }
@@ -356,7 +357,7 @@ class _InfoSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: textTheme.titleMedium),
+          Semantics(header: true, child: Text(title, style: textTheme.titleMedium)),
           const SizedBox(height: 6),
           Text(body, style: textTheme.bodyMedium),
         ],

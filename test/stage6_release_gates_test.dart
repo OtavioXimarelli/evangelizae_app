@@ -127,10 +127,10 @@ void main() {
 
         await tester.tap(find.text('Preparar meu espaço'));
         await tester.pumpAndSettle();
-        for (var stage = 0; stage < 6; stage++) {
+        for (var stage = 0; stage < 4; stage++) {
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          if (stage < 5) {
+          if (stage < 3) {
             await tester.tap(find.text('Continuar'));
             await tester.pumpAndSettle();
           }
@@ -206,7 +206,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    for (var stage = 0; stage < 5; stage++) {
+    for (var stage = 0; stage < 3; stage++) {
       await tester.tap(find.text('Continuar'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

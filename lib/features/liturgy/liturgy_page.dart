@@ -13,10 +13,11 @@ import '../shared/chapel_page_scaffold.dart';
 /// Zero external browser redirects: unavailable states route directly to
 /// retry or offline Rosary, and Gospel sharing uses the native OS Share Sheet.
 class LiturgyPage extends ConsumerWidget {
-  const LiturgyPage({super.key, this.onOpenRosary});
+  const LiturgyPage({super.key, this.onOpenRosary, this.scrollController});
 
   /// Switches to the offline-ready Rosary tab.
   final VoidCallback? onOpenRosary;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,10 +34,11 @@ class LiturgyPage extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxMeasure),
           child: RefreshIndicator(
-            color: tokens.oxblood,
+            color: tokens.brass,
             backgroundColor: tokens.paperRaised,
             onRefresh: () => ref.read(dailyLiturgyProvider.notifier).refresh(force: true),
             child: SingleChildScrollView(
+              controller: scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 92),
               child: Column(
@@ -65,22 +67,19 @@ class LiturgyPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 22),
                   liturgyAsync.when(
-                    loading: () => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 48),
-                      child: Column(
-                        children: [
-                          const LinearProgressIndicator(minHeight: 2),
-                          const SizedBox(height: 20),
-                          Text(
-                            l10n.liturgyLoading,
-                            style: textTheme.bodyLarge?.copyWith(color: tokens.mutedInk),
-                          ),
-                        ],
-                      ),
+                    loading: () => ChapelSkeleton.liturgy(
+                      semanticLabel: l10n.liturgyLoading,
                     ),
-                    error: (_, _) => _LiturgyUnavailableState(
+                    error: (_, _) => ChapelErrorState(
+                      title: l10n.liturgyUnavailableTitle,
+                      body: l10n.mobileGenericErrorBody,
+                      retryLabel: l10n.liturgyRetry,
                       onRetry: () => ref.read(dailyLiturgyProvider.notifier).refresh(force: true),
-                      onOpenRosary: onOpenRosary,
+                      fallbackEyebrow: l10n.offlineEyebrow,
+                      fallbackTitle: l10n.offlineTitle,
+                      fallbackBody: l10n.offlineBody,
+                      fallbackActionLabel: onOpenRosary != null ? l10n.offlineRosaryAction : null,
+                      onFallback: onOpenRosary,
                     ),
                     data: (liturgy) => _LiturgyContent(
                       liturgy: liturgy,
@@ -90,10 +89,24 @@ class LiturgyPage extends ConsumerWidget {
                         final header = reading.reference != null && reading.reference!.isNotEmpty
                             ? '${l10n.liturgyGOSPEL} (${reading.reference!})'
                             : l10n.liturgyGOSPEL;
-                        ref.read(mobileUxPlatformProvider).shareText(
-                              subject: header,
-                              text: '$header\n\n${reading.text}\n\n— Evangelizae',
-                            );
+                        final cleanText = reading.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+                        final cut = cleanText.length > 260 ? cleanText.lastIndexOf(' ', 260) : -1;
+                        final excerpt = cleanText.length > 260
+                            ? '${cleanText.substring(0, cut > 0 ? cut : 260).trim()}…'
+                            : cleanText;
+                        showChapelShareCardSheet(
+                          context: context,
+                          card: ChapelShareCard.gospel(
+                            eyebrow: l10n.mobileShareCardGospelEyebrow,
+                            quote: excerpt,
+                            reference: reading.reference,
+                            celebration: liturgy.title,
+                            wordmark: 'Evangelizae',
+                          ),
+                          filename: 'evangelizae-evangelho.png',
+                          subject: header,
+                          fallbackText: '$header\n\n${reading.text}\n\n— Evangelizae',
+                        );
                       },
                       onOpenRosary: onOpenRosary,
                     ),
@@ -104,74 +117,6 @@ class LiturgyPage extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _LiturgyUnavailableState extends StatelessWidget {
-  const _LiturgyUnavailableState({
-    required this.onRetry,
-    this.onOpenRosary,
-  });
-
-  final VoidCallback onRetry;
-  final VoidCallback? onOpenRosary;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = ChapelTokens.of(context);
-    final textTheme = Theme.of(context).textTheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ChapelPanel(
-          elevated: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.liturgyUnavailableTitle, style: textTheme.titleLarge),
-              const SizedBox(height: 10),
-              Text(
-                l10n.liturgyUnavailableBody,
-                style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
-              ),
-              const SizedBox(height: 20),
-              ChapelPrimaryButton(
-                label: l10n.liturgyRetry,
-                onPressed: onRetry,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        ChapelPanel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ChapelEyebrow(l10n.offlineEyebrow, accent: true),
-              const SizedBox(height: 10),
-              Text(l10n.offlineTitle, style: textTheme.titleMedium),
-              const SizedBox(height: 6),
-              Text(
-                l10n.offlineBody,
-                style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
-              ),
-              if (onOpenRosary != null) ...[
-                const SizedBox(height: 16),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: ChapelSecondaryButton(
-                    label: l10n.offlineRosaryAction,
-                    onPressed: onOpenRosary,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
@@ -215,10 +160,9 @@ class _LiturgyContentState extends State<_LiturgyContent> {
   Future<void> _scrollToKey(GlobalKey key) async {
     final target = key.currentContext;
     if (target == null) return;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     await Scrollable.ensureVisible(
       target,
-      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
+      duration: chapelMotion(context, 200),
       curve: AppTheme.sacredCurve,
       alignment: 0.03,
     );

@@ -1,5 +1,18 @@
 import 'package:flutter/services.dart';
 
+/// Device & app metadata shown transparently in the opt-in feedback sheet.
+class DeviceDiagnostics {
+  const DeviceDiagnostics({
+    required this.appVersion,
+    required this.osVersion,
+    required this.deviceModel,
+  });
+
+  final String appVersion;
+  final String osVersion;
+  final String deviceModel;
+}
+
 /// Platform boundary for 100% native OS capabilities (zero browser / zero WebView):
 /// - sacred prayer chrome & keep-screen-on (§7.4)
 /// - opt-in Focus / Do Not Disturb check & system shortcut (§7.5)
@@ -10,7 +23,7 @@ import 'package:flutter/services.dart';
 /// - native OS Mail / Share feedback dispatch (`mailto:` / Share Sheet)
 /// - native OS package version metadata
 abstract class MobileUxPlatform {
-  Future<void> setPrayerChrome({required bool immersive});
+  Future<void> setPrayerChrome({required bool immersive, bool? keepScreenOn});
   Future<bool> canOpenDndSettings();
   Future<bool> isDndActive();
   Future<void> openDndSettings();
@@ -23,12 +36,27 @@ abstract class MobileUxPlatform {
   });
   Future<void> cancelDailyReminder();
   Future<void> featherTick();
+  Future<void> beadTick() => featherTick();
+  Future<void> completionHaptic() => featherTick();
   Future<bool> saveJsonExport({required String filename, required String content});
   Future<bool> shareJsonExport({required String filename, required String content});
   Future<String?> pickJsonImport();
   Future<bool> shareText({required String text, String? subject});
+  Future<bool> shareImage({
+    required String filename,
+    required Uint8List pngBytes,
+    String? text,
+    String? subject,
+  }) async =>
+      false;
   Future<bool> sendNativeFeedback({required String subject, required String body});
   Future<String> getAppVersion();
+  Future<DeviceDiagnostics> getDeviceDiagnostics() async => DeviceDiagnostics(
+        appVersion: await getAppVersion(),
+        osVersion: 'Android',
+        deviceModel: 'Dispositivo',
+      );
+  Future<void> openNotificationSettings() async {}
 
   Future<void> syncHomeWidgetSnapshot(String json) async {}
   Future<void> clearHomeWidgetSnapshot() async {}
@@ -42,12 +70,15 @@ class MethodChannelMobileUxPlatform implements MobileUxPlatform {
   static const _channel = MethodChannel('com.evangelizae.app/mobile_ux');
 
   @override
-  Future<void> setPrayerChrome({required bool immersive}) async {
+  Future<void> setPrayerChrome({required bool immersive, bool? keepScreenOn}) async {
     try {
       await SystemChrome.setEnabledSystemUIMode(
         immersive ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
       );
-      await _channel.invokeMethod<void>('setKeepScreenOn', {'enabled': immersive});
+      await _channel.invokeMethod<void>(
+        'setKeepScreenOn',
+        {'enabled': keepScreenOn ?? immersive},
+      );
     } on MissingPluginException {
       return;
     } on PlatformException {
@@ -132,7 +163,37 @@ class MethodChannelMobileUxPlatform implements MobileUxPlatform {
   }
 
   @override
-  Future<void> featherTick() => HapticFeedback.selectionClick();
+  Future<void> beadTick() async {
+    try {
+      await _channel.invokeMethod<void>('performHaptic', {'kind': 'bead'});
+    } on MissingPluginException {
+      await HapticFeedback.selectionClick();
+    } on PlatformException {
+      await HapticFeedback.selectionClick();
+    }
+  }
+
+  @override
+  Future<void> featherTick() async {
+    try {
+      await _channel.invokeMethod<void>('performHaptic', {'kind': 'boundary'});
+    } on MissingPluginException {
+      await HapticFeedback.lightImpact();
+    } on PlatformException {
+      await HapticFeedback.lightImpact();
+    }
+  }
+
+  @override
+  Future<void> completionHaptic() async {
+    try {
+      await _channel.invokeMethod<void>('performHaptic', {'kind': 'completion'});
+    } on MissingPluginException {
+      await HapticFeedback.mediumImpact();
+    } on PlatformException {
+      await HapticFeedback.mediumImpact();
+    }
+  }
 
   @override
   Future<bool> saveJsonExport({required String filename, required String content}) async {
@@ -179,6 +240,28 @@ class MethodChannelMobileUxPlatform implements MobileUxPlatform {
   Future<bool> shareText({required String text, String? subject}) async {
     try {
       return await _channel.invokeMethod<bool>('shareText', {
+            'text': text,
+            'subject': subject,
+          }) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> shareImage({
+    required String filename,
+    required Uint8List pngBytes,
+    String? text,
+    String? subject,
+  }) async {
+    try {
+      return await _channel.invokeMethod<bool>('shareImage', {
+            'filename': filename,
+            'bytes': pngBytes,
             'text': text,
             'subject': subject,
           }) ??
@@ -256,6 +339,53 @@ class MethodChannelMobileUxPlatform implements MobileUxPlatform {
       return '1.0.0+1';
     } on PlatformException {
       return '1.0.0+1';
+    }
+  }
+
+  @override
+  Future<DeviceDiagnostics> getDeviceDiagnostics() async {
+    try {
+      final raw = await _channel.invokeMapMethod<Object?, Object?>('getDeviceDiagnostics');
+      if (raw == null) {
+        return DeviceDiagnostics(
+          appVersion: await getAppVersion(),
+          osVersion: 'Android',
+          deviceModel: 'Dispositivo',
+        );
+      }
+      final appVersion = raw['appVersion'] as String?;
+      final osVersion = raw['osVersion'] as String?;
+      final deviceModel = raw['deviceModel'] as String?;
+      return DeviceDiagnostics(
+        appVersion: (appVersion != null && appVersion.isNotEmpty)
+            ? appVersion
+            : await getAppVersion(),
+        osVersion: (osVersion != null && osVersion.isNotEmpty) ? osVersion : 'Android',
+        deviceModel: (deviceModel != null && deviceModel.isNotEmpty) ? deviceModel : 'Dispositivo',
+      );
+    } on MissingPluginException {
+      return DeviceDiagnostics(
+        appVersion: await getAppVersion(),
+        osVersion: 'Android',
+        deviceModel: 'Dispositivo',
+      );
+    } on PlatformException {
+      return DeviceDiagnostics(
+        appVersion: await getAppVersion(),
+        osVersion: 'Android',
+        deviceModel: 'Dispositivo',
+      );
+    }
+  }
+
+  @override
+  Future<void> openNotificationSettings() async {
+    try {
+      await _channel.invokeMethod<void>('openNotificationSettings');
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      return;
     }
   }
 }

@@ -78,15 +78,16 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     widget.onStartDirectRosaryFromRoot?.call();
   }
 
-  void _goToSlide(int index, {required bool reduceMotion}) {
+  void _goToSlide(BuildContext context, int index) {
     final target = index.clamp(0, 2);
     if (!_pageController.hasClients) return;
-    if (reduceMotion) {
+    final duration = chapelMotion(context, 200);
+    if (duration == Duration.zero) {
       _pageController.jumpToPage(target);
     } else {
       _pageController.animateToPage(
         target,
-        duration: const Duration(milliseconds: 200),
+        duration: duration,
         curve: AppTheme.sacredCurve,
       );
     }
@@ -98,137 +99,89 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     required String seasonName,
     required String mysteryName,
   }) {
-    final tokens = ChapelTokens.of(context);
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: tokens.paper,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (sheetContext) {
-        final l10n = AppLocalizations.of(sheetContext);
-        final textTheme = Theme.of(sheetContext).textTheme;
-        final mysteryGroup = rosaryMysteries[dayContext.mystery]!;
+    final l10n = AppLocalizations.of(context);
+    final mysteryGroup = rosaryMysteries[dayContext.mystery]!;
 
-        return DraggableScrollableSheet(
-          initialChildSize: 0.72,
-          minChildSize: 0.48,
-          maxChildSize: 0.92,
-          expand: false,
-          builder: (sheetContext, scrollController) {
-            return Column(
-              children: [
-                const SizedBox(height: 10),
-                ExcludeSemantics(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: tokens.rule,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 14, 12, 10),
+    return showChapelSheet<void>(
+      context: context,
+      eyebrow: '$seasonName · ${mysteryGroup.daysPt}',
+      title: mysteryName,
+      initialChildSize: 0.72,
+      minChildSize: 0.48,
+      keyboardAware: false,
+      scrollableBuilder: (sheetContext, scrollController) {
+        final tokens = ChapelTokens.of(sheetContext);
+        final sheetL10n = AppLocalizations.of(sheetContext);
+        final textTheme = Theme.of(sheetContext).textTheme;
+
+        return ListView(
+          controller: scrollController,
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          children: [
+            for (final decade in mysteryGroup.decades)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: ChapelPanel(
+                  padding: const EdgeInsets.all(16),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: tokens.paperDeep,
+                          border: Border.all(color: tokens.rule),
+                        ),
+                        child: Text(
+                          '${decade.decadeNumber}',
+                          style: textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: tokens.seasonAccent,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            ChapelEyebrow(
-                              '$seasonName · ${mysteryGroup.daysPt}',
-                              accent: true,
+                            Text(decade.namePt, style: textTheme.titleMedium),
+                            const SizedBox(height: 3),
+                            Text(
+                              '${sheetL10n.rosaryFruit}: ${decade.fruitPt}',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: tokens.seasonAccent,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                            const SizedBox(height: 6),
-                            Text(mysteryName, style: textTheme.headlineMedium),
                           ],
                         ),
                       ),
-                      IconButton(
-                        tooltip: l10n.commonClose,
-                        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                        onPressed: () => Navigator.of(sheetContext).pop(),
-                        icon: Icon(Icons.close, color: tokens.mutedInk),
-                      ),
                     ],
                   ),
                 ),
-                const Divider(height: 1),
-                Expanded(
-                  child: ListView(
-                    controller: scrollController,
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                    children: [
-                      for (final decade in mysteryGroup.decades)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: ChapelPanel(
-                            padding: const EdgeInsets.all(16),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  width: 30,
-                                  height: 30,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: tokens.paperDeep,
-                                    border: Border.all(color: tokens.rule),
-                                  ),
-                                  child: Text(
-                                    '${decade.decadeNumber}',
-                                    style: textTheme.bodySmall?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: tokens.seasonAccent,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(decade.namePt, style: textTheme.titleMedium),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        '${l10n.rosaryFruit}: ${decade.fruitPt}',
-                                        style: textTheme.bodySmall?.copyWith(
-                                          color: tokens.seasonAccent,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
-                  decoration: BoxDecoration(
-                    color: tokens.paper,
-                    border: Border(top: BorderSide(color: tokens.rule)),
-                  ),
-                  child: ChapelPrimaryButton(
-                    label: l10n.rosaryPrayTodayAction,
-                    onPressed: () {
-                      Navigator.of(sheetContext).pop();
-                      _prayNow(context, mysteryType: dayContext.mystery);
-                    },
-                  ),
-                ),
-              ],
-            );
-          },
+              ),
+          ],
+        );
+      },
+      footerBuilder: (sheetContext) {
+        final tokens = ChapelTokens.of(sheetContext);
+        return Container(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
+          decoration: BoxDecoration(
+            color: tokens.paperRaised,
+            border: Border(top: BorderSide(color: tokens.rule)),
+          ),
+          child: ChapelPrimaryButton(
+            label: l10n.rosaryPrayTodayAction,
+            onPressed: () {
+              Navigator.of(sheetContext).pop();
+              _prayNow(context, mysteryType: dayContext.mystery);
+            },
+          ),
         );
       },
     );
@@ -238,7 +191,6 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final now = ref.watch(clockProvider)();
     final dayContext = getDayContext(now);
     final isOnboarded = ref.watch(preferencesProvider.select((p) => p.onboardedAt != null));
@@ -363,9 +315,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                             children: [
                               _SlideDotsControl(
                                 currentSlide: _currentSlide,
-                                reduceMotion: reduceMotion,
-                                onSelectSlide: (i) =>
-                                    _goToSlide(i, reduceMotion: reduceMotion),
+                                onSelectSlide: (i) => _goToSlide(context, i),
                               ),
                               Flexible(
                                 child: TextButton(
@@ -390,21 +340,27 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                             ],
                           ),
                           SizedBox(height: isCompactHeight ? 4 : 8),
-                          if (isOnboarded && widget.isPreviewFromSettings)
+                          if (isOnboarded && widget.isPreviewFromSettings) ...[
                             ChapelPrimaryButton(
                               label: l10n.homeSanctuaryAction,
                               onPressed: () => Navigator.of(context).pop(),
-                            )
-                          else
+                            ),
+                            SizedBox(height: isCompactHeight ? 8 : 10),
+                            ChapelSecondaryButton(
+                              label: l10n.homeDirectRosary,
+                              onPressed: () => _prayNow(context),
+                            ),
+                          ] else ...[
                             ChapelPrimaryButton(
+                              label: l10n.homeDirectRosary,
+                              onPressed: () => _prayNow(context),
+                            ),
+                            SizedBox(height: isCompactHeight ? 8 : 10),
+                            ChapelSecondaryButton(
                               label: l10n.homePrimaryAction,
                               onPressed: () => _openOnboarding(context),
                             ),
-                          SizedBox(height: isCompactHeight ? 8 : 10),
-                          ChapelSecondaryButton(
-                            label: l10n.homeDirectRosary,
-                            onPressed: () => _prayNow(context),
-                          ),
+                          ],
                         ],
                       ),
                     ),
@@ -975,18 +931,17 @@ class _CommitmentLine extends StatelessWidget {
 class _SlideDotsControl extends StatelessWidget {
   const _SlideDotsControl({
     required this.currentSlide,
-    required this.reduceMotion,
     required this.onSelectSlide,
   });
 
   final int currentSlide;
-  final bool reduceMotion;
   final ValueChanged<int> onSelectSlide;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
+    final duration = chapelMotion(context, 160);
 
     return Semantics(
       button: true,
@@ -1004,8 +959,7 @@ class _SlideDotsControl extends StatelessWidget {
                 for (var i = 0; i < 3; i++) ...[
                   if (i > 0) const SizedBox(width: 6),
                   AnimatedContainer(
-                    duration:
-                        reduceMotion ? Duration.zero : const Duration(milliseconds: 160),
+                    duration: duration,
                     curve: AppTheme.sacredCurve,
                     width: currentSlide == i ? 22 : 7,
                     height: 7,

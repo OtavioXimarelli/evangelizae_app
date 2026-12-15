@@ -25,7 +25,6 @@ class _LiturgicalTodayStepState extends ConsumerState<LiturgicalTodayStep> {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final now = ref.watch(clockProvider)();
     final dayContext = getDayContext(now);
     final preferredDevotion = ref.watch(
@@ -110,7 +109,7 @@ class _LiturgicalTodayStepState extends ConsumerState<LiturgicalTodayStep> {
 
               // Selected Decade Contemplation Card
               AnimatedSwitcher(
-                duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 160),
+                duration: chapelMotion(context, 160),
                 switchInCurve: AppTheme.sacredCurve,
                 switchOutCurve: AppTheme.sacredCurve,
                 child: Container(

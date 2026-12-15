@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Resume at step 73 from Sanctuary and complete the Rosary.
-    await tester.tap(find.text('Continuar oração'));
+    await tester.tap(find.textContaining('Continuar —'));
     await tester.pumpAndSettle();
     expect(find.text('Passo 73 de 73'), findsOneWidget);
 

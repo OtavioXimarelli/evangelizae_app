@@ -14,14 +14,11 @@ Future<void> showRosaryOptionsSheet({
   required bool immersiveChrome,
   required ValueChanged<bool> onImmersiveChanged,
 }) {
-  return showModalBottomSheet<void>(
+  final l10n = AppLocalizations.of(context);
+  return showChapelSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: ChapelTokens.of(context).paper,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+    title: l10n.rosaryOptionsTitle,
+    keyboardAware: false,
     builder: (context) => _RosaryOptionsSheet(
       initialImmersive: immersiveChrome,
       onImmersiveChanged: onImmersiveChanged,
@@ -71,76 +68,54 @@ class _RosaryOptionsSheetState extends ConsumerState<_RosaryOptionsSheet> {
     final textTheme = Theme.of(context).textTheme;
     final mobileUx = ref.watch(mobileUxProvider);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(l10n.rosaryOptionsTitle, style: textTheme.titleLarge)),
-              IconButton(
-                tooltip: l10n.commonClose,
-                onPressed: () => Navigator.of(context).pop(),
-                icon: Icon(Icons.close, color: tokens.mutedInk),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ChapelPanel(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.mobileImmersiveLabel, style: textTheme.titleMedium),
-                  value: _immersive,
-                  onChanged: (value) {
-                    setState(() => _immersive = value);
-                    widget.onImmersiveChanged(value);
-                  },
-                ),
-                const Divider(height: 1),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.mobileHapticsLabel, style: textTheme.titleMedium),
-                  subtitle: Text(l10n.mobileHapticsHint, style: textTheme.bodySmall),
-                  value: mobileUx.hapticsEnabled,
-                  onChanged: (value) => ref.read(mobileUxProvider.notifier).setHapticsEnabled(value),
-                ),
-                if (_canOpenDnd) ...[
-                  const Divider(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: _dndActive
-                        ? Row(
-                            children: [
-                              Icon(Icons.notifications_off_outlined, size: 18, color: tokens.success),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  l10n.mobileFocusActiveBadge,
-                                  style: textTheme.bodyMedium?.copyWith(color: tokens.success),
-                                ),
-                              ),
-                            ],
-                          )
-                        : OutlinedButton(
-                            onPressed: () async {
-                              await ref.read(mobileUxPlatformProvider).openDndSettings();
-                              await _loadDndState();
-                            },
-                            child: Text(l10n.mobileFocusOpenSettings),
-                          ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.mobileImmersiveLabel, style: textTheme.titleMedium),
+          value: _immersive,
+          onChanged: (value) {
+            setState(() => _immersive = value);
+            widget.onImmersiveChanged(value);
+          },
+        ),
+        const Divider(height: 1),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.mobileHapticsLabel, style: textTheme.titleMedium),
+          subtitle: Text(l10n.mobileHapticsHint, style: textTheme.bodySmall),
+          value: mobileUx.hapticsEnabled,
+          onChanged: (value) => ref.read(mobileUxProvider.notifier).setHapticsEnabled(value),
+        ),
+        if (_canOpenDnd) ...[
+          const Divider(height: 16),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: _dndActive
+                ? Row(
+                    children: [
+                      Icon(Icons.notifications_off_outlined, size: 18, color: tokens.success),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.mobileFocusActiveBadge,
+                          style: textTheme.bodyMedium?.copyWith(color: tokens.success),
+                        ),
+                      ),
+                    ],
+                  )
+                : OutlinedButton(
+                    onPressed: () async {
+                      await ref.read(mobileUxPlatformProvider).openDndSettings();
+                      await _loadDndState();
+                    },
+                    child: Text(l10n.mobileFocusOpenSettings),
                   ),
-                ],
-              ],
-            ),
           ),
         ],
-      ),
+      ],
     );
   }
 }

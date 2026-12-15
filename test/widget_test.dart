@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:evangelizae_app/features/settings/settings_page.dart';
 import 'package:evangelizae_app/main.dart';
@@ -22,20 +23,29 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   bool permissionGranted;
 
   bool? lastImmersive;
+  bool? lastKeepScreenOn;
   int openedDndCount = 0;
   int featherTickCount = 0;
+  int beadTickCount = 0;
+  int completionHapticCount = 0;
   int cancelReminderCount = 0;
   ({String filename, String content})? lastSavedExport;
   ({String filename, String content})? lastSharedExport;
   String? pickedImportContent;
   final List<({String text, String? subject})> sharedTexts = [];
+  final List<({String filename, Uint8List pngBytes, String? text, String? subject})>
+      sharedImages = [];
   ({String subject, String body})? lastFeedback;
   String appVersion = '1.0.0+1';
+  String osVersion = 'Android 15 (API 35)';
+  String deviceModel = 'Samsung Galaxy A55';
+  int openedNotificationSettingsCount = 0;
   ({int hour, int minute, String title, String body})? lastScheduledReminder;
 
   @override
-  Future<void> setPrayerChrome({required bool immersive}) async {
+  Future<void> setPrayerChrome({required bool immersive, bool? keepScreenOn}) async {
     lastImmersive = immersive;
+    lastKeepScreenOn = keepScreenOn ?? immersive;
   }
 
   @override
@@ -74,6 +84,16 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   }
 
   @override
+  Future<void> beadTick() async {
+    beadTickCount += 1;
+  }
+
+  @override
+  Future<void> completionHaptic() async {
+    completionHapticCount += 1;
+  }
+
+  @override
   Future<bool> saveJsonExport({required String filename, required String content}) async {
     lastSavedExport = (filename: filename, content: content);
     return true;
@@ -95,6 +115,19 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   }
 
   @override
+  Future<bool> shareImage({
+    required String filename,
+    required Uint8List pngBytes,
+    String? text,
+    String? subject,
+  }) async {
+    sharedImages.add(
+      (filename: filename, pngBytes: pngBytes, text: text, subject: subject),
+    );
+    return true;
+  }
+
+  @override
   Future<bool> sendNativeFeedback({required String subject, required String body}) async {
     lastFeedback = (subject: subject, body: body);
     return true;
@@ -102,6 +135,18 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
 
   @override
   Future<String> getAppVersion() async => appVersion;
+
+  @override
+  Future<DeviceDiagnostics> getDeviceDiagnostics() async => DeviceDiagnostics(
+        appVersion: appVersion,
+        osVersion: osVersion,
+        deviceModel: deviceModel,
+      );
+
+  @override
+  Future<void> openNotificationSettings() async {
+    openedNotificationSettingsCount += 1;
+  }
 
   @override
   Future<void> syncHomeWidgetSnapshot(String json) async {}
@@ -189,7 +234,7 @@ void main() {
     await tester.tap(find.text('Pular por enquanto'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Iniciar o Rosário'), findsOneWidget);
+    expect(find.text('Rezar o terço de hoje'), findsOneWidget);
   });
 
   testWidgets('prepared user lands on sanctuary and switches tabs', (tester) async {
@@ -198,7 +243,7 @@ void main() {
 
     // Personalized greeting and sanctuary actions are visible.
     expect(find.textContaining('Ana'), findsOneWidget);
-    expect(find.text('Iniciar o Rosário'), findsOneWidget);
+    expect(find.text('Rezar o terço de hoje'), findsOneWidget);
     expect(find.text('Início'), findsWidgets);
 
     // Rosary tab lists the available devotions.
@@ -254,11 +299,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Passo 2 de 73'), findsOneWidget);
 
-    // Leave prayer via top-left close button → confirm "Salvar e sair".
+    // Leave prayer via top-left close button → confirm "Pausar e sair".
     await tester.tap(find.byTooltip('Sair da oração'));
     await tester.pumpAndSettle();
     expect(find.text('Encerrar esta oração?'), findsOneWidget);
-    await tester.tap(find.text('Salvar e sair'));
+    await tester.tap(find.text('Pausar e sair'));
     await tester.pumpAndSettle();
 
     // Return to Sanctuary and verify Resume card shows step 2 of 73.
@@ -294,7 +339,7 @@ void main() {
     // Back press → Discard resets session and exits.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Descartar esta sessão'));
+    await tester.tap(find.text('Descartar'));
     await tester.pumpAndSettle();
     expect(find.text('Rezar os mistérios de hoje'), findsOneWidget);
     expect(find.text('Continue de onde parou'), findsNothing);
@@ -311,23 +356,38 @@ void main() {
     await tester.tap(find.text('Rezar os mistérios de hoje'));
     await tester.pumpAndSettle();
 
-    // Sacred chrome enabled on entry; Focus/DND prompt shown on opening step.
+    // Sacred chrome + keep-awake enabled on entry; Focus/DND prompt shown on opening step.
     expect(platform.lastImmersive, isTrue);
+    expect(platform.lastKeepScreenOn, isTrue);
     expect(find.text('Silenciar interrupções durante a oração?'), findsOneWidget);
 
     await tester.tap(find.text('Configurar Não Perturbar'));
     await tester.pumpAndSettle();
     expect(platform.openedDndCount, 1);
 
-    // Haptics are OFF by default: advancing to step 8 (1st Mystery intro) emits 0 ticks.
+    // Disable haptics & immersive bars in Prayer Options: keep-screen-on stays active!
+    await tester.tap(find.byTooltip('Opções da oração'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ocultar barras do sistema durante a oração'));
+    await tester.pumpAndSettle();
+    expect(platform.lastImmersive, isFalse);
+    expect(platform.lastKeepScreenOn, isTrue);
+
+    await tester.tap(find.text('Toque tátil discreto na oração'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Fechar'));
+    await tester.pumpAndSettle();
+
+    // Haptics disabled: advancing to step 8 (1st Mystery intro) emits 0 ticks.
     for (var i = 0; i < 7; i++) {
       await tester.tap(find.text('Próxima oração'));
       await tester.pumpAndSettle();
     }
     expect(find.text('Passo 8 de 73'), findsOneWidget);
     expect(platform.featherTickCount, 0);
+    expect(platform.beadTickCount, 0);
 
-    // Enable haptics in Prayer Options.
+    // Re-enable haptics in Prayer Options.
     await tester.tap(find.byTooltip('Opções da oração'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Toque tátil discreto na oração'));
@@ -336,7 +396,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Advance across Mystery Intro ("Iniciar a década"), Our Father (step 9),
-    // and 10 Hail Marys (steps 10..19) onto Glory (step 20): 0 ticks!
+    // and 10 Hail Marys (steps 10..19) onto Glory (step 20): light bead ticks only!
     await tester.tap(find.text('Iniciar a década'));
     await tester.pumpAndSettle();
     for (var i = 0; i < 11; i++) {
@@ -345,19 +405,21 @@ void main() {
     }
     expect(find.text('Passo 20 de 73'), findsOneWidget);
     expect(platform.featherTickCount, 0);
+    expect(platform.beadTickCount, 12);
 
-    // Advance onto 2nd Mystery contemplation (step 21): exactly 1 feather-light tick!
+    // Advance onto 2nd Mystery contemplation (step 21): exactly 1 boundary tick!
     await tester.tap(find.text('Próxima oração'));
     await tester.pumpAndSettle();
     expect(find.text('Passo 21 de 73'), findsOneWidget);
     expect(platform.featherTickCount, 1);
 
-    // Exit prayer: restores edge-to-edge chrome.
+    // Exit prayer: restores edge-to-edge chrome and releases keep-awake.
     await tester.tap(find.byTooltip('Sair da oração'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Salvar e sair'));
+    await tester.tap(find.text('Pausar e sair'));
     await tester.pumpAndSettle();
     expect(platform.lastImmersive, isFalse);
+    expect(platform.lastKeepScreenOn, isFalse);
   });
 
   testWidgets('first-time Rosary guide prompt appears until dismissed', (tester) async {
@@ -408,10 +470,16 @@ void main() {
     await tester.tap(find.text('Ajustes'));
     await tester.pumpAndSettle();
 
-    // Opt-in to single daily OS notification reminder.
+    // Opt-in to single daily OS notification reminder via pre-prompt sheet (16.1).
     await tester.ensureVisible(find.text('Lembrete diário por notificação'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lembrete diário por notificação'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Um lembrete gentil, uma vez por dia, no horário que você escolher.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Permitir lembrete'));
     await tester.pumpAndSettle();
     expect(platform.lastScheduledReminder, isNotNull);
     expect(platform.lastScheduledReminder!.hour, 7);
@@ -454,7 +522,8 @@ void main() {
       scrollable: settingsScrollable,
     );
     await tester.pumpAndSettle();
-    expect(find.text('DISPONIBILIDADE SEM CONEXÃO'), findsOneWidget);
+    expect(find.text('DADOS'), findsOneWidget);
+    expect(find.text('Disponibilidade sem conexão'), findsOneWidget);
     expect(find.text('Sincronizar próximos 7 dias'), findsOneWidget);
   });
 

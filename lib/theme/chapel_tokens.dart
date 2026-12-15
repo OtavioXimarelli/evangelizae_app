@@ -95,7 +95,7 @@ class ChapelTokens extends ThemeExtension<ChapelTokens> {
     paperDeep: Color(0xFF2B2B24),
     ink: Color(0xFFF6EFE2),
     mutedInk: Color(0xFFB9AFA2),
-    oxblood: Color(0xFFC96F7D),
+    oxblood: Color(0xFFD47C8A),
     oxbloodDeep: Color(0xFFE3939E),
     brass: Color(0xFFD0A85F),
     brassPale: Color(0xFF68552F),

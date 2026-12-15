@@ -11,12 +11,12 @@ void main() {
   setUpAll(initTimeZoneDatabase);
 
   group('MobileUxPreferences persistence', () {
-    test('defaults haptics and OS reminder to false', () {
+    test('defaults haptics to true and OS reminder to false for new installs', () {
       final store = MemoryStore();
       final service = PersistenceService(store: store);
       final ux = service.loadMobileUx();
 
-      expect(ux.hapticsEnabled, isFalse);
+      expect(ux.hapticsEnabled, isTrue);
       expect(ux.osReminderEnabled, isFalse);
       expect(ux.focusPromptDismissed, isFalse);
       expect(ux.familiarity, PrayerFamiliarity.unset);
@@ -54,7 +54,7 @@ void main() {
       expect(data.containsKey('evangelizae-preferences'), isFalse);
 
       service.deleteAll();
-      expect(PersistenceService(store: store).loadMobileUx().hapticsEnabled, isFalse);
+      expect(PersistenceService(store: store).loadMobileUx().hapticsEnabled, isTrue);
       expect(
         PersistenceService(store: store).loadMobileUx().familiarity,
         PrayerFamiliarity.unset,
@@ -114,6 +114,103 @@ void main() {
       service.importJson(exported);
       expect(service.loadMobileUx().widgetPalette, WidgetPalette.warmPaper);
     });
+
+    test('migrates v3 to v4 defaulting personalizePromptDismissed and prayerTapHintSeen to false and round-trips', () {
+      final store = MemoryStore({
+        StorageKeys.mobileUx: jsonEncode({
+          'state': {
+            'hapticsEnabled': true,
+            'osReminderEnabled': false,
+            'focusPromptDismissed': false,
+            'familiarity': 'beginner',
+            'preferredDevotion': 'rosario',
+            'widgetPalette': 'chapelGreen',
+          },
+          'version': 3,
+        }),
+      });
+
+      final service = PersistenceService(store: store);
+      final migrated = service.loadMobileUx();
+      expect(migrated.personalizePromptDismissed, isFalse);
+      expect(migrated.prayerTapHintSeen, isFalse);
+
+      service.saveMobileUx(
+        migrated.copyWith(
+          personalizePromptDismissed: true,
+          prayerTapHintSeen: true,
+        ),
+      );
+      final reloaded = service.loadMobileUx();
+      expect(reloaded.personalizePromptDismissed, isTrue);
+      expect(reloaded.prayerTapHintSeen, isTrue);
+    });
+
+    test('migrates v4 to v5 preserving false or missing hapticsEnabled while existing true stays true', () {
+      final omittedStore = MemoryStore({
+        StorageKeys.mobileUx: jsonEncode({
+          'state': {
+            'osReminderEnabled': false,
+            'focusPromptDismissed': false,
+          },
+          'version': 4,
+        }),
+      });
+      expect(PersistenceService(store: omittedStore).loadMobileUx().hapticsEnabled, isFalse);
+
+      final explicitFalseStore = MemoryStore({
+        StorageKeys.mobileUx: jsonEncode({
+          'state': {
+            'hapticsEnabled': false,
+            'osReminderEnabled': false,
+          },
+          'version': 4,
+        }),
+      });
+      expect(PersistenceService(store: explicitFalseStore).loadMobileUx().hapticsEnabled, isFalse);
+
+      final explicitTrueStore = MemoryStore({
+        StorageKeys.mobileUx: jsonEncode({
+          'state': {
+            'hapticsEnabled': true,
+            'osReminderEnabled': false,
+          },
+          'version': 4,
+        }),
+      });
+      expect(PersistenceService(store: explicitTrueStore).loadMobileUx().hapticsEnabled, isTrue);
+    });
+
+    test('migrates v5 to v6 defaulting lastFeedbackPromptDate to null and round-trips', () {
+      final store = MemoryStore({
+        StorageKeys.mobileUx: jsonEncode({
+          'state': {
+            'hapticsEnabled': true,
+            'osReminderEnabled': false,
+          },
+          'version': 5,
+        }),
+      });
+      final service = PersistenceService(store: store);
+      final migrated = service.loadMobileUx();
+      expect(migrated.hapticsEnabled, isTrue);
+      expect(migrated.lastFeedbackPromptDate, isNull);
+
+      service.saveMobileUx(migrated.copyWith(lastFeedbackPromptDate: '2026-08-25'));
+      expect(service.loadMobileUx().lastFeedbackPromptDate, '2026-08-25');
+    });
+  });
+
+  group('shouldShowCompletionFeedbackPrompt', () {
+    test('returns true initially, hides for 6 days, returns true at day 7', () {
+      final now = DateTime.parse('2026-08-25T15:00:00Z');
+      expect(shouldShowCompletionFeedbackPrompt(null, now), isTrue);
+      expect(shouldShowCompletionFeedbackPrompt('', now), isTrue);
+      expect(shouldShowCompletionFeedbackPrompt('invalid-date', now), isTrue);
+      expect(shouldShowCompletionFeedbackPrompt('2026-08-25', now), isFalse);
+      expect(shouldShowCompletionFeedbackPrompt('2026-08-19', now), isFalse);
+      expect(shouldShowCompletionFeedbackPrompt('2026-08-18', now), isTrue);
+    });
   });
 
   group('shouldTriggerStepHaptic (§6.5)', () {
@@ -149,6 +246,17 @@ void main() {
           expect(shouldTriggerStepHaptic(step), isFalse);
         }
       }
+    });
+
+    test('hapticKindForStep classifies Ave beads as beadLight and mystery/closing as boundaryMedium', () {
+      final steps = buildRosarySequence(MysteryType.gozosos);
+      final intro = steps.firstWhere((s) => s.type == PrayerStepType.mysteryIntro);
+      final hailMary = steps.firstWhere((s) => s.type == PrayerStepType.decadeHailMary);
+      final salve = steps.firstWhere((s) => s.type == PrayerStepType.salveRegina);
+
+      expect(hapticKindForStep(intro), PrayerHapticKind.boundaryMedium);
+      expect(hapticKindForStep(hailMary), PrayerHapticKind.beadLight);
+      expect(hapticKindForStep(salve), PrayerHapticKind.boundaryMedium);
     });
   });
 }

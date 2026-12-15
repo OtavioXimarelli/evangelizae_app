@@ -16,20 +16,20 @@ Future<void> showRosaryMapSheet({
   required int furthestStepIndex,
   required ValueChanged<int> onJumpTo,
 }) {
-  return showModalBottomSheet<void>(
+  final l10n = AppLocalizations.of(context);
+  return showChapelSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: ChapelTokens.of(context).paper,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (context) => _RosaryMapSheet(
+    eyebrow: l10n.rosaryMapEyebrow,
+    title: l10n.rosaryMapTitle,
+    initialChildSize: 0.84,
+    minChildSize: 0.50,
+    scrollableBuilder: (context, controller) => _RosaryMapSheet(
       devotion: devotion,
       steps: steps,
       currentStepIndex: currentStepIndex,
       furthestStepIndex: furthestStepIndex,
       onJumpTo: onJumpTo,
+      scrollController: controller,
     ),
   );
 }
@@ -60,6 +60,7 @@ class _RosaryMapSheet extends StatefulWidget {
     required this.currentStepIndex,
     required this.furthestStepIndex,
     required this.onJumpTo,
+    required this.scrollController,
   });
 
   final DevotionType devotion;
@@ -67,6 +68,7 @@ class _RosaryMapSheet extends StatefulWidget {
   final int currentStepIndex;
   final int furthestStepIndex;
   final ValueChanged<int> onJumpTo;
+  final ScrollController scrollController;
 
   @override
   State<_RosaryMapSheet> createState() => _RosaryMapSheetState();
@@ -143,110 +145,73 @@ class _RosaryMapSheetState extends State<_RosaryMapSheet> {
     final textTheme = Theme.of(context).textTheme;
     final sections = _buildSections(l10n);
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.84,
-      minChildSize: 0.5,
-      maxChildSize: 0.94,
-      expand: false,
-      builder: (context, controller) {
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 12, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ChapelEyebrow(l10n.rosaryMapEyebrow, accent: true),
-                        const SizedBox(height: 6),
-                        Text(l10n.rosaryMapTitle, style: textTheme.titleLarge),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.commonClose,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close, color: tokens.mutedInk),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: ListView(
-                controller: controller,
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
-                children: [
-                  // Interactive Rosary Ring / Crown medallion overview
-                  Semantics(
-                    container: true,
-                    label: l10n.rosaryRingLabel,
-                    child: ChapelPanel(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.rosaryRingLabel.toUpperCase(),
-                            style: textTheme.labelSmall?.copyWith(color: tokens.seasonAccent),
-                          ),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 10,
-                            runSpacing: 10,
-                            children: [
-                              for (final section in sections)
-                                _RingMedallion(
-                                  section: section,
-                                  currentStepIndex: widget.currentStepIndex,
-                                  furthestStepIndex: widget.furthestStepIndex,
-                                  isExpanded: _expandedKey == section.key,
-                                  semanticLabel: section.key == 'opening'
-                                      ? l10n.rosaryRingCrossLabel
-                                      : section.title,
-                                  onTap: () {
-                                    setState(() => _expandedKey = section.key);
-                                    if (section.key == 'opening' &&
-                                        section.firstIndex <= widget.furthestStepIndex) {
-                                      widget.onJumpTo(0);
-                                      Navigator.of(context).pop();
-                                    }
-                                  },
-                                ),
-                            ],
-                          ),
-                        ],
+    return ListView(
+      controller: widget.scrollController,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
+      children: [
+        // Interactive Rosary Ring / Crown medallion overview
+        Semantics(
+          container: true,
+          label: l10n.rosaryRingLabel,
+          child: ChapelPanel(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.rosaryRingLabel.toUpperCase(),
+                  style: textTheme.labelSmall?.copyWith(color: tokens.seasonAccent),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (final section in sections)
+                      _RingMedallion(
+                        section: section,
+                        currentStepIndex: widget.currentStepIndex,
+                        furthestStepIndex: widget.furthestStepIndex,
+                        isExpanded: _expandedKey == section.key,
+                        semanticLabel: section.key == 'opening'
+                            ? l10n.rosaryRingCrossLabel
+                            : section.title,
+                        onTap: () {
+                          setState(() => _expandedKey = section.key);
+                          if (section.key == 'opening' &&
+                              section.firstIndex <= widget.furthestStepIndex) {
+                            widget.onJumpTo(0);
+                            Navigator.of(context).pop();
+                          }
+                        },
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Expandable Phase & Decade sections
-                  for (final section in sections) ...[
-                    _SectionAccordion(
-                      section: section,
-                      steps: widget.steps,
-                      currentStepIndex: widget.currentStepIndex,
-                      furthestStepIndex: widget.furthestStepIndex,
-                      expanded: _expandedKey == section.key,
-                      onToggle: () => setState(
-                        () => _expandedKey = _expandedKey == section.key ? '' : section.key,
-                      ),
-                      onJumpTo: (index) {
-                        widget.onJumpTo(index);
-                        Navigator.of(context).pop();
-                      },
-                    ),
-                    const SizedBox(height: 10),
                   ],
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        );
-      },
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Expandable Phase & Decade sections
+        for (final section in sections) ...[
+          _SectionAccordion(
+            section: section,
+            steps: widget.steps,
+            currentStepIndex: widget.currentStepIndex,
+            furthestStepIndex: widget.furthestStepIndex,
+            expanded: _expandedKey == section.key,
+            onToggle: () => setState(
+              () => _expandedKey = _expandedKey == section.key ? '' : section.key,
+            ),
+            onJumpTo: (index) {
+              widget.onJumpTo(index);
+              Navigator.of(context).pop();
+            },
+          ),
+          const SizedBox(height: 10),
+        ],
+      ],
     );
   }
 }
@@ -306,17 +271,19 @@ class _RingMedallion extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Center(
-              child: ExcludeSemantics(
-                child: Text(
-                  section.shortBadge,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: fg,
-                      ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Center(
+                child: ExcludeSemantics(
+                  child: Text(
+                    section.shortBadge,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: fg,
+                        ),
+                  ),
                 ),
               ),
             ),

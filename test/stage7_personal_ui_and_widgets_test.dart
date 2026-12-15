@@ -97,9 +97,9 @@ void main() {
     // Sanctuary now shows Resume card at Passo 2, and tapping resume keeps step 2.
     expect(find.text('Continue de onde parou'), findsOneWidget);
     expect(find.textContaining('Passo 2 de'), findsOneWidget);
-    await tester.ensureVisible(find.text('Continuar oração'));
+    await tester.ensureVisible(find.textContaining('Continuar —'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continuar oração'));
+    await tester.tap(find.textContaining('Continuar —'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Passo 2 de'), findsOneWidget);
   });
@@ -167,9 +167,9 @@ void main() {
     expect(find.text('Pela Igreja'), findsOneWidget);
 
     // Launching 1-tap prayer seeds the book intentions into the new session!
-    await tester.ensureVisible(find.text('Iniciar o Rosário'));
+    await tester.ensureVisible(find.text('Rezar o terço de hoje'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Iniciar o Rosário'));
+    await tester.tap(find.text('Rezar o terço de hoje'));
     await tester.pumpAndSettle();
 
     final persistedSession = PersistenceService(store: store).loadPrayerSession();
@@ -247,14 +247,21 @@ void main() {
     await tester.tap(find.text('Pausar'));
     await tester.pumpAndSettle();
 
-    // Delete All clears native widget snapshot.
+    // Delete All clears native widget snapshot after two-step confirmation.
     await tester.tap(find.text('Ajustes'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Apagar todos os dados locais'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Apagar todos os dados locais'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Apagar todos os dados locais').last);
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(of: find.byType(BottomSheet), matching: find.byType(TextField)),
+      'APAGAR',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apagar tudo'));
     await tester.pumpAndSettle();
     expect(platform.clearSnapshotCount, 1);
   });
@@ -273,7 +280,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Apagar todos os dados locais'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Apagar todos os dados locais').last);
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(of: find.byType(BottomSheet), matching: find.byType(TextField)),
+      'APAGAR',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apagar tudo'));
     await tester.pumpAndSettle();
 
     expect(find.text('Não foi possível apagar tudo. Tente novamente.'), findsOneWidget);

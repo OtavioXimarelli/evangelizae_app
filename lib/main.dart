@@ -26,7 +26,6 @@ import 'features/shared/chapel_icons.dart';
 import 'features/shared/paper_grain.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/app_localizations_pt.dart';
-import 'platform/mobile_ux_platform.dart';
 import 'storage/isar_store.dart';
 import 'storage/store_entry.dart';
 import 'theme/app_theme.dart';
@@ -34,6 +33,7 @@ import 'theme/chapel_tokens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // The liturgical day follows America/Sao_Paulo semantics (AGENTS.md);
   // the domain needs the bundled IANA database before first use.
   initTimeZoneDatabase();
@@ -48,21 +48,6 @@ Future<void> main() async {
     name: 'evangelizae',
   );
   final store = IsarStore(isar);
-  final persistence = PersistenceService(store: store);
-  final ux = persistence.loadMobileUx();
-  if (ux.osReminderEnabled) {
-    final prefs = persistence.loadPreferences();
-    final parts = prefs.reminderTime.split(':');
-    final l10n = AppLocalizationsPt();
-    const MethodChannelMobileUxPlatform()
-        .scheduleDailyReminder(
-          hour: (int.tryParse(parts[0]) ?? 7).clamp(0, 23),
-          minute: (parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0).clamp(0, 59),
-          title: l10n.sanctuaryReminderTitle,
-          body: l10n.sanctuaryReminderBody,
-        )
-        .ignore();
-  }
 
   runApp(
     ProviderScope(
@@ -99,7 +84,22 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
       ref,
       () async => jsonEncode((await buildHomeWidgetSnapshotFromRef(ref)).toJson()),
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) => _widgetCoordinator?.requestSync(immediate: true));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _widgetCoordinator?.requestSync(immediate: true);
+      if (!mounted) return;
+      if (ref.read(mobileUxProvider).osReminderEnabled) {
+        final prefs = ref.read(preferencesProvider);
+        final l10n = AppLocalizationsPt();
+        ref
+            .read(mobileUxProvider.notifier)
+            .rescheduleIfEnabled(
+              reminderTime: prefs.reminderTime,
+              title: l10n.sanctuaryReminderTitle,
+              body: l10n.sanctuaryReminderBody,
+            )
+            .ignore();
+      }
+    });
   }
 
   StreamSubscription<String?>? _deepLinkSubscription;
@@ -209,15 +209,15 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
         ThemePreference.dark => ThemeMode.dark,
       },
       builder: (context, child) {
-        final tokens = ChapelTokens.of(context);
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final overlayStyle = SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
           statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-          systemNavigationBarColor: tokens.paper,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarContrastEnforced: false,
           systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-          systemNavigationBarDividerColor: tokens.rule,
+          systemNavigationBarDividerColor: Colors.transparent,
         );
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: overlayStyle,
@@ -231,6 +231,8 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
         AppLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      // Beta ships pt-BR only (ux_polish_plan 17.1-17.2); keep explicit pt locale
+      // until app_en.arb / app_es.arb are complete.
       locale: const Locale('pt'),
       home: isOnboarded
           ? AppShell(
@@ -261,13 +263,29 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin {
   int _selectedIndex = 0;
+  late final List<ScrollController> _tabScrollControllers;
+  late final AnimationController _tabFadeController;
+  late final Animation<double> _tabFadeAnimation;
 
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.tabIndex.value.clamp(0, 3);
+    _tabScrollControllers = List<ScrollController>.generate(
+      4,
+      (_) => ScrollController(),
+    );
+    _tabFadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 180),
+      value: 1.0,
+    );
+    _tabFadeAnimation = CurvedAnimation(
+      parent: _tabFadeController,
+      curve: AppTheme.sacredCurve,
+    );
     widget.tabIndex.addListener(_onTabChanged);
   }
 
@@ -275,12 +293,53 @@ class _AppShellState extends State<AppShell> {
     final next = widget.tabIndex.value.clamp(0, 3);
     if (next != _selectedIndex && mounted) {
       setState(() => _selectedIndex = next);
+      _runTabFade();
     }
+  }
+
+  void _runTabFade() {
+    if (!mounted) return;
+    final duration = chapelMotion(context, 180);
+    _tabFadeController.duration = duration;
+    if (duration == Duration.zero) {
+      _tabFadeController.value = 1.0;
+    } else {
+      _tabFadeController.forward(from: 0.0);
+    }
+  }
+
+  void _selectTab(int index) {
+    final target = index.clamp(0, 3);
+    if (target == _selectedIndex) {
+      final controller = _tabScrollControllers[target];
+      if (controller.hasClients && controller.offset > 0) {
+        final scrollDuration = chapelMotion(context, 220);
+        if (scrollDuration == Duration.zero) {
+          controller.jumpTo(0);
+        } else {
+          controller.animateTo(
+            0,
+            duration: scrollDuration,
+            curve: AppTheme.sacredCurve,
+          );
+        }
+      }
+      return;
+    }
+    setState(() => _selectedIndex = target);
+    if (widget.tabIndex.value != target) {
+      widget.tabIndex.value = target;
+    }
+    _runTabFade();
   }
 
   @override
   void dispose() {
     widget.tabIndex.removeListener(_onTabChanged);
+    _tabFadeController.dispose();
+    for (final controller in _tabScrollControllers) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -288,22 +347,31 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          SanctuaryPage(
-            onBeginRosary: () => setState(() => _selectedIndex = 1),
-            onOpenLiturgy: () => setState(() => _selectedIndex = 2),
-          ),
-          RosaryPage(
-            onReturnToSanctuary: () => setState(() => _selectedIndex = 0),
-          ),
-          LiturgyPage(
-            onOpenRosary: () => setState(() => _selectedIndex = 1),
-          ),
-          const SettingsPage(),
-        ],
+      body: FadeTransition(
+        opacity: _tabFadeAnimation,
+        child: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            SanctuaryPage(
+              scrollController: _tabScrollControllers[0],
+              onBeginRosary: () => _selectTab(1),
+              onOpenLiturgy: () => _selectTab(2),
+            ),
+            RosaryPage(
+              scrollController: _tabScrollControllers[1],
+              onReturnToSanctuary: () => _selectTab(0),
+            ),
+            LiturgyPage(
+              scrollController: _tabScrollControllers[2],
+              onOpenRosary: () => _selectTab(1),
+            ),
+            SettingsPage(
+              scrollController: _tabScrollControllers[3],
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: Semantics(
         container: true,
@@ -313,31 +381,36 @@ class _AppShellState extends State<AppShell> {
             border: Border(top: BorderSide(color: tokens.rule)),
           ),
           child: NavigationBar(
+            height: textScale >= 1.8 ? 64 : (textScale >= 1.3 ? 78 : 68),
+            labelBehavior: textScale >= 1.8
+                ? NavigationDestinationLabelBehavior.alwaysHide
+                : NavigationDestinationLabelBehavior.alwaysShow,
             selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) {
-              setState(() => _selectedIndex = index);
-              widget.tabIndex.value = index;
-            },
+            onDestinationSelected: _selectTab,
             destinations: [
               NavigationDestination(
                 icon: const ChapelArchIcon(selected: false),
                 selectedIcon: const ChapelArchIcon(selected: true),
                 label: l10n.navigationHome,
+                tooltip: l10n.navigationHome,
               ),
               NavigationDestination(
                 icon: const ChapelRosaryIcon(selected: false),
                 selectedIcon: const ChapelRosaryIcon(selected: true),
                 label: l10n.navigationRosary,
+                tooltip: l10n.navigationRosary,
               ),
               NavigationDestination(
                 icon: const ChapelCodexIcon(selected: false),
                 selectedIcon: const ChapelCodexIcon(selected: true),
                 label: l10n.navigationLiturgy,
+                tooltip: l10n.navigationLiturgy,
               ),
               NavigationDestination(
                 icon: const ChapelSlidersIcon(selected: false),
                 selectedIcon: const ChapelSlidersIcon(selected: true),
                 label: l10n.navigationSettings,
+                tooltip: l10n.navigationSettings,
               ),
             ],
           ),

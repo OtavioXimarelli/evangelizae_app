@@ -3,6 +3,13 @@ import 'package:evangelizae_domain/evangelizae_domain.dart';
 
 import 'chapel_tokens.dart';
 
+/// Central reduce-motion duration helper (Item 6.7): returns [Duration.zero]
+/// whenever OS reduce-motion (`MediaQuery.disableAnimationsOf`) is enabled.
+Duration chapelMotion(BuildContext context, int milliseconds) =>
+    MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : Duration(milliseconds: milliseconds);
+
 /// The "modern chapel" Material 3 re-skin. No visible Material defaults:
 /// every component carries the chapel tokens (MOBILE_PORT_GUIDE.md §6).
 class AppTheme {
@@ -56,6 +63,28 @@ class AppTheme {
       extensions: [tokens],
       fontFamily: 'Source Sans 3',
       textTheme: _textTheme(brightness, tokens),
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(
+            fallbackColor: tokens.paper,
+          ),
+          TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(
+            backgroundColor: tokens.paper,
+          ),
+          TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(
+            backgroundColor: tokens.paper,
+          ),
+          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(
+            backgroundColor: tokens.paper,
+          ),
+          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(
+            backgroundColor: tokens.paper,
+          ),
+          TargetPlatform.fuchsia: FadeForwardsPageTransitionsBuilder(
+            backgroundColor: tokens.paper,
+          ),
+        },
+      ),
       appBarTheme: AppBarTheme(
         centerTitle: false,
         backgroundColor: tokens.paper,
@@ -103,7 +132,12 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(64, _buttonMinHeight),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, height: 1.2),
+          textStyle: const TextStyle(
+            fontFamily: 'Source Sans 3',
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+            height: 1.2,
+          ),
           shape: const StadiumBorder(),
           elevation: 0,
         ).copyWith(
@@ -117,13 +151,22 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: tokens.oxblood,
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          textStyle: const TextStyle(
+            fontFamily: 'Source Sans 3',
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: tokens.ink,
           minimumSize: const Size(64, _buttonMinHeight),
+          textStyle: const TextStyle(
+            fontFamily: 'Source Sans 3',
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+          ),
           shape: const StadiumBorder(),
           side: BorderSide(color: tokens.rule),
         ),
@@ -166,7 +209,7 @@ class AppTheme {
   /// Serif display voice for titles and prayer text; the UI sans carries
   /// body, controls, and labels (§6.2).
   static TextTheme _textTheme(Brightness brightness, ChapelTokens tokens) {
-    final base = Typography.material2021().englishLike;
+    final base = Typography.material2021().englishLike.apply(fontFamily: 'Source Sans 3');
     return TextTheme(
       displayLarge: base.displayLarge!.copyWith(
         fontFamily: 'Source Serif 4',

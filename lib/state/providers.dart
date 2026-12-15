@@ -264,6 +264,15 @@ class MobileUxNotifier extends Notifier<MobileUxPreferences> {
 
   void dismissFocusPrompt() => _save(state.copyWith(focusPromptDismissed: true));
 
+  void dismissPersonalizePrompt() =>
+      _save(state.copyWith(personalizePromptDismissed: true));
+
+  void markPrayerTapHintSeen() =>
+      _save(state.copyWith(prayerTapHintSeen: true));
+
+  void markFeedbackPrompted(String dateKey) =>
+      _save(state.copyWith(lastFeedbackPromptDate: dateKey));
+
   /// Enables or disables the single daily OS notification reminder.
   /// Requests runtime permission when turning on; cancels immediately when
   /// turning off. Returns whether the reminder ended up enabled.

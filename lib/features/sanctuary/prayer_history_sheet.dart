@@ -1,7 +1,9 @@
 import 'package:evangelizae_domain/evangelizae_domain.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../state/providers.dart';
 import '../../theme/chapel_tokens.dart';
 import '../shared/chapel_page_scaffold.dart';
 
@@ -11,23 +13,38 @@ import '../shared/chapel_page_scaffold.dart';
 Future<void> showPrayerHistorySheet({
   required BuildContext context,
   required List<PrayerCompletion> completions,
+  VoidCallback? onStartPrayer,
 }) {
-  return showModalBottomSheet<void>(
+  final l10n = AppLocalizations.of(context);
+  return showChapelSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: ChapelTokens.of(context).paper,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    eyebrow: l10n.sanctuaryLastLabel,
+    title: l10n.sanctuaryStatsTitle,
+    initialChildSize: 0.80,
+    minChildSize: 0.48,
+    scrollableBuilder: (sheetContext, controller) => _PrayerHistoryList(
+      completions: completions,
+      controller: controller,
+      onStartPrayer: onStartPrayer == null
+          ? null
+          : () {
+              Navigator.of(sheetContext).pop();
+              onStartPrayer();
+            },
     ),
-    builder: (context) => _PrayerHistorySheet(completions: completions),
   );
 }
 
-class _PrayerHistorySheet extends StatelessWidget {
-  const _PrayerHistorySheet({required this.completions});
+class _PrayerHistoryList extends StatelessWidget {
+  const _PrayerHistoryList({
+    required this.completions,
+    required this.controller,
+    this.onStartPrayer,
+  });
 
   final List<PrayerCompletion> completions;
+  final ScrollController controller;
+  final VoidCallback? onStartPrayer;
 
   static String formatDate(String isoDate) {
     final parts = isoDate.split('-');
@@ -38,81 +55,45 @@ class _PrayerHistorySheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = ChapelTokens.of(context);
-    final textTheme = Theme.of(context).textTheme;
     final newestFirst = completions.reversed.toList();
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.8,
-      minChildSize: 0.5,
-      maxChildSize: 0.94,
-      expand: false,
-      builder: (context, controller) {
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 12, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ChapelEyebrow(l10n.sanctuaryLastLabel, accent: true),
-                        const SizedBox(height: 6),
-                        Text(l10n.sanctuaryStatsTitle, style: textTheme.titleLarge),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.commonClose,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close, color: tokens.mutedInk),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: newestFirst.isEmpty
-                  ? ListView(
-                      controller: controller,
-                      padding: const EdgeInsets.all(24),
-                      children: [
-                        Text(l10n.sanctuaryEmptyTitle, style: textTheme.titleMedium),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.sanctuaryEmptyBody,
-                          style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
-                        ),
-                      ],
-                    )
-                  : ListView.separated(
-                      controller: controller,
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
-                      itemCount: newestFirst.length,
-                      separatorBuilder: (context, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) =>
-                          _CompletionCard(completion: newestFirst[index]),
-                    ),
-            ),
-          ],
-        );
-      },
+    if (newestFirst.isEmpty) {
+      return ListView(
+        controller: controller,
+        padding: const EdgeInsets.all(24),
+        children: [
+          ChapelEmptyState(
+            title: l10n.sanctuaryEmptyTitle,
+            body: l10n.sanctuaryEmptyBody,
+            actionLabel: onStartPrayer != null ? l10n.mobileEmptyHistoryCta : null,
+            onAction: onStartPrayer,
+          ),
+        ],
+      );
+    }
+
+    return ListView.separated(
+      controller: controller,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
+      itemCount: newestFirst.length,
+      separatorBuilder: (context, _) => const SizedBox(height: 12),
+      itemBuilder: (context, index) => _CompletionCard(completion: newestFirst[index]),
     );
   }
 }
 
-class _CompletionCard extends StatelessWidget {
+class _CompletionCard extends ConsumerWidget {
   const _CompletionCard({required this.completion});
 
   final PrayerCompletion completion;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final readerScale = ref.watch(preferencesProvider.select((p) => p.readerScale));
+    final scale = readerScaleFactor(readerScale);
 
     final title = completion.devotion == DevotionType.rosario && completion.mysteryType != null
         ? mysteryLabel(l10n, completion.mysteryType!)
@@ -120,49 +101,57 @@ class _CompletionCard extends StatelessWidget {
     final intentions = completion.intentions ?? const <String>[];
     final reflection = completion.reflection?.trim() ?? '';
 
-    return ChapelPanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _PrayerHistorySheet.formatDate(completion.localDate),
-            style: textTheme.bodySmall?.copyWith(
-              color: tokens.seasonAccent,
-              fontWeight: FontWeight.w700,
+    return MergeSemantics(
+      child: ChapelPanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _PrayerHistoryList.formatDate(completion.localDate),
+              style: textTheme.bodySmall?.copyWith(
+                color: tokens.seasonAccent,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(title, style: textTheme.titleMedium),
-          if (intentions.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ChapelEyebrow(l10n.rosaryIntentionsTitle),
-            const SizedBox(height: 8),
-            for (final intention in intentions)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('•  ', style: textTheme.bodyMedium?.copyWith(color: tokens.seasonAccent)),
-                    Expanded(child: Text(intention, style: textTheme.bodyMedium)),
-                  ],
+            const SizedBox(height: 4),
+            Text(title, style: textTheme.titleMedium),
+            if (intentions.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              ChapelEyebrow(l10n.rosaryIntentionsTitle),
+              const SizedBox(height: 8),
+              for (final intention in intentions)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('•  ', style: textTheme.bodyMedium?.copyWith(color: tokens.seasonAccent)),
+                      Expanded(
+                        child: Text(
+                          intention,
+                          style: textTheme.bodyMedium?.copyWith(fontSize: 15 * scale),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            if (reflection.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              ChapelEyebrow(l10n.liturgyReflection),
+              const SizedBox(height: 8),
+              Text(
+                reflection,
+                style: textTheme.bodyMedium?.copyWith(
+                  fontFamily: 'Source Serif 4',
+                  fontStyle: FontStyle.italic,
+                  fontSize: 15.5 * scale,
+                  height: 1.6,
                 ),
               ),
+            ],
           ],
-          if (reflection.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ChapelEyebrow(l10n.liturgyReflection),
-            const SizedBox(height: 8),
-            Text(
-              reflection,
-              style: textTheme.bodyMedium?.copyWith(
-                fontFamily: 'Source Serif 4',
-                fontStyle: FontStyle.italic,
-                height: 1.6,
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

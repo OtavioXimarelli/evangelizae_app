@@ -50,7 +50,6 @@ class _BeadRehearsalStepState extends ConsumerState<BeadRehearsalStep> {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final now = ref.watch(clockProvider)();
     final todayMystery = getDayContext(now).mystery;
     final firstDecade = rosaryMysteries[todayMystery]!.decades.first;
@@ -107,7 +106,7 @@ class _BeadRehearsalStepState extends ConsumerState<BeadRehearsalStep> {
 
               // Active Rehearsal Stage Card
               AnimatedSwitcher(
-                duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 160),
+                duration: chapelMotion(context, 160),
                 switchInCurve: AppTheme.sacredCurve,
                 switchOutCurve: AppTheme.sacredCurve,
                 child: _buildNodeCard(
@@ -164,39 +163,43 @@ class _BeadRehearsalStepState extends ConsumerState<BeadRehearsalStep> {
     required double scale,
   }) {
     if (_activeNode == 0) {
-      return Container(
+      return GestureDetector(
         key: const ValueKey<String>('rehearsal-0'),
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: tokens.paper,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: tokens.rule),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ChapelEyebrow(l10n.mobileOnboardingRehearsalNode1Badge, accent: true),
-            const SizedBox(height: 8),
-            Text(firstDecade.namePt, style: textTheme.titleLarge),
-            const SizedBox(height: 4),
-            Text(
-              '${l10n.rosaryFruit}: ${firstDecade.fruitPt}',
-              style: textTheme.bodySmall?.copyWith(
-                color: tokens.seasonAccent,
-                fontWeight: FontWeight.w700,
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _selectNode(1),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: tokens.paper,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: tokens.rule),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ChapelEyebrow(l10n.mobileOnboardingRehearsalNode1Badge, accent: true),
+              const SizedBox(height: 8),
+              Text(firstDecade.namePt, style: textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text(
+                '${l10n.rosaryFruit}: ${firstDecade.fruitPt}',
+                style: textTheme.bodySmall?.copyWith(
+                  color: tokens.seasonAccent,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              firstDecade.scripturePt,
-              style: textTheme.bodyMedium?.copyWith(
-                fontFamily: 'Source Serif 4',
-                fontSize: 16 * scale,
-                height: 1.6,
+              const SizedBox(height: 10),
+              Text(
+                firstDecade.scripturePt,
+                style: textTheme.bodyMedium?.copyWith(
+                  fontFamily: 'Source Serif 4',
+                  fontSize: 16 * scale,
+                  height: 1.6,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }
@@ -231,14 +234,18 @@ class _BeadRehearsalStepState extends ConsumerState<BeadRehearsalStep> {
               onSelected: (useLatin) => setState(() => _showLatin = useLatin),
             ),
             const SizedBox(height: 12),
-            Text(
-              _showLatin ? RosaryPrayers.hailMaryLa : RosaryPrayers.hailMaryPt,
-              style: textTheme.bodyLarge?.copyWith(
-                fontFamily: 'Source Serif 4',
-                fontStyle: _showLatin ? FontStyle.italic : FontStyle.normal,
-                fontSize: 17.5 * scale,
-                height: 1.65,
-                color: tokens.ink,
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _selectNode(2),
+              child: Text(
+                _showLatin ? RosaryPrayers.hailMaryLa : RosaryPrayers.hailMaryPt,
+                style: textTheme.bodyLarge?.copyWith(
+                  fontFamily: 'Source Serif 4',
+                  fontStyle: _showLatin ? FontStyle.italic : FontStyle.normal,
+                  fontSize: 17.5 * scale,
+                  height: 1.65,
+                  color: tokens.ink,
+                ),
               ),
             ),
           ],
@@ -319,6 +326,7 @@ class _RehearsalBeadCord extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = ChapelTokens.of(context);
+    final duration = chapelMotion(context, 180);
 
     return CustomPaint(
       painter: _CordLinePainter(
@@ -332,40 +340,50 @@ class _RehearsalBeadCord extends StatelessWidget {
               button: true,
               selected: activeNode == i,
               label: labels[i],
-              child: Material(
-                color: activeNode == i
-                    ? tokens.oxblood
-                    : i < activeNode
-                        ? tokens.paperDeep
-                        : tokens.paper,
-                shape: CircleBorder(
-                  side: BorderSide(
-                    color: activeNode == i
-                        ? tokens.oxblood
-                        : i < activeNode
-                            ? tokens.seasonAccent
-                            : tokens.rule,
-                    width: activeNode == i ? 2.0 : 1.2,
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => onSelectNode(i),
-                  child: SizedBox(
-                    width: 52,
-                    height: 52,
-                    child: Center(
-                      child: ExcludeSemantics(
-                        child: Text(
-                          _glyphs[i],
-                          style: TextStyle(
-                            fontSize: i == 1 ? 15 : 17,
-                            fontWeight: FontWeight.w700,
-                            color: activeNode == i
-                                ? const Color(0xFFFFFAF0)
-                                : i < activeNode
-                                    ? tokens.seasonAccent
-                                    : tokens.ink,
+              child: AnimatedScale(
+                scale: activeNode == i ? 1.08 : 1.0,
+                duration: duration,
+                curve: Curves.easeOut,
+                child: Material(
+                  color: Colors.transparent,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => onSelectNode(i),
+                    child: AnimatedContainer(
+                      duration: duration,
+                      curve: Curves.easeOut,
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: activeNode == i
+                            ? tokens.oxblood
+                            : i < activeNode
+                                ? tokens.paperDeep
+                                : tokens.paper,
+                        border: Border.all(
+                          color: activeNode == i
+                              ? tokens.oxblood
+                              : i < activeNode
+                                  ? tokens.seasonAccent
+                                  : tokens.rule,
+                          width: activeNode == i ? 2.0 : 1.2,
+                        ),
+                      ),
+                      child: Center(
+                        child: ExcludeSemantics(
+                          child: Text(
+                            _glyphs[i],
+                            style: TextStyle(
+                              fontSize: i == 1 ? 15 : 17,
+                              fontWeight: FontWeight.w700,
+                              color: activeNode == i
+                                  ? const Color(0xFFFFFAF0)
+                                  : i < activeNode
+                                      ? tokens.seasonAccent
+                                      : tokens.ink,
+                            ),
                           ),
                         ),
                       ),

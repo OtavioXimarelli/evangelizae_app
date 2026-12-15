@@ -20,16 +20,18 @@ class ChapelOptionGroup<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onSelected,
+    this.semanticLabel,
   });
 
   final List<ChapelOption<T>> options;
   final T selected;
   final ValueChanged<T> onSelected;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    return LayoutBuilder(
+    final group = LayoutBuilder(
       builder: (context, constraints) {
         final longestLabel = options.fold<int>(
           0,
@@ -73,6 +75,14 @@ class ChapelOptionGroup<T> extends StatelessWidget {
         );
       },
     );
+    if (semanticLabel != null) {
+      return Semantics(
+        container: true,
+        label: semanticLabel,
+        child: group,
+      );
+    }
+    return group;
   }
 }
 

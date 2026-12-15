@@ -17,10 +17,10 @@
 ///    otherwise behave identically.
 /// - Mobile-only UX toggles (`hapticsEnabled`, `osReminderEnabled`,
 ///   `focusPromptDismissed`, `familiarity`, `preferredDevotion`,
-///   `widgetPalette`) live under their own `evangelizae-mobile-ux` v3
-///   envelope (migrated losslessly from v1/v2) so the web's
-///   `evangelizae-preferences` v4 schema stays 100% untouched while export
-///   and deletion (`evangelizae-*`) include it.
+///   `widgetPalette`, `personalizePromptDismissed`, `prayerTapHintSeen`) live
+///   under their own `evangelizae-mobile-ux` v4 envelope (migrated losslessly
+///   from v1/v2/v3) so the web's `evangelizae-preferences` v4 schema stays
+///   100% untouched while export and deletion (`evangelizae-*`) include it.
 /// - Persistent *Caderno de Intenções* (`evangelizae-intentions` v1) lives
 ///   under the `evangelizae-*` prefix so export, import, and total deletion
 ///   cover it automatically.
@@ -57,9 +57,9 @@ class StorageKeys {
   static const String liturgySyncMeta = 'evangelizae-liturgy-sync-v1';
 
   /// Mobile-only UX settings (`MobileUxPreferences`), envelope
-  /// `{state: {...}, version: 3}` (migrates cleanly from v1/v2).
+  /// `{state: {...}, version: 6}` (migrates cleanly from v1–v5).
   static const String mobileUx = 'evangelizae-mobile-ux';
-  static const int mobileUxVersion = 3;
+  static const int mobileUxVersion = 6;
 
   /// Persistent intention book (`IntentionsBookState`), envelope
   /// `{state: {...}, version: 1}`.
@@ -340,6 +340,17 @@ Map<String, Object?> migrateMobileUx(Map<String, Object?> persisted, int version
   if (version < 3) {
     result['widgetPalette'] = result['widgetPalette'] ?? 'chapelGreen';
   }
+  if (version < 4) {
+    result['personalizePromptDismissed'] =
+        result['personalizePromptDismissed'] ?? false;
+    result['prayerTapHintSeen'] = result['prayerTapHintSeen'] ?? false;
+  }
+  if (version < 5) {
+    result['hapticsEnabled'] = result['hapticsEnabled'] ?? false;
+  }
+  if (version < 6) {
+    result['lastFeedbackPromptDate'] = result['lastFeedbackPromptDate'];
+  }
   return result;
 }
 
@@ -350,6 +361,9 @@ Map<String, Object?> mobileUxToJson(MobileUxPreferences ux) => <String, Object?>
       'familiarity': prayerFamiliarityNames[ux.familiarity],
       'preferredDevotion': devotionTypeNames[ux.preferredDevotion],
       'widgetPalette': widgetPaletteNames[ux.widgetPalette],
+      'personalizePromptDismissed': ux.personalizePromptDismissed,
+      'prayerTapHintSeen': ux.prayerTapHintSeen,
+      'lastFeedbackPromptDate': ux.lastFeedbackPromptDate,
     };
 
 MobileUxPreferences mobileUxFromEnvelope(Object? raw) {
@@ -380,5 +394,10 @@ MobileUxPreferences mobileUxFromEnvelope(Object? raw) {
         )
         .key,
     widgetPalette: palette,
+    personalizePromptDismissed: _jsBoolean(state['personalizePromptDismissed']),
+    prayerTapHintSeen: _jsBoolean(state['prayerTapHintSeen']),
+    lastFeedbackPromptDate: state['lastFeedbackPromptDate'] is String
+        ? state['lastFeedbackPromptDate'] as String
+        : null,
   );
 }

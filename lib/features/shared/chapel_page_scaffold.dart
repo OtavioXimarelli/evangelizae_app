@@ -4,8 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/chapel_tokens.dart';
 
+export '../../theme/app_theme.dart' show chapelMotion;
 export 'chapel_button.dart';
 export 'chapel_option_group.dart';
+export 'chapel_pressable.dart';
+export 'chapel_share_card.dart';
+export 'chapel_sheet.dart';
+export 'chapel_states.dart';
 export 'paper_grain.dart';
 export 'sacred_ornament.dart';
 
@@ -40,21 +45,69 @@ String seasonLabel(AppLocalizations l10n, LiturgicalSeason season) => switch (se
       LiturgicalSeason.ordinary => l10n.dayContextSeasonsOrdinary,
     };
 
+/// Human-readable position inside an active session for resume cards
+/// (e.g. "3º mistério, 4ª Ave").
+String formatResumePosition(
+  AppLocalizations l10n,
+  PrayerSessionState session,
+  List<RosaryStep> sequence,
+) {
+  if (sequence.isEmpty) return l10n.mobileResumeOpening;
+  final safeIndex = session.currentStepIndex.clamp(0, sequence.length - 1);
+  final progress = getRosaryProgress(sequence[safeIndex], session.activeDevotion);
+  if (session.activeDevotion == DevotionType.rosario) {
+    switch (progress.phase) {
+      case RosaryPhase.opening:
+        return progress.openingHailMary != null
+            ? l10n.mobileResumeOpeningBead(progress.openingHailMary!)
+            : l10n.mobileResumeOpening;
+      case RosaryPhase.decades:
+        if (progress.decadeNumber != null && progress.beadInDecade != null) {
+          return l10n.mobileResumeMysteryBead(
+            progress.decadeNumber!,
+            progress.beadInDecade!,
+          );
+        }
+        if (progress.decadeNumber != null) {
+          return l10n.mobileResumeMysteryOnly(progress.decadeNumber!);
+        }
+        return l10n.mobileResumeOpening;
+      case RosaryPhase.closing:
+        return l10n.mobileResumeClosing;
+    }
+  }
+  switch (progress.phase) {
+    case RosaryPhase.opening:
+      return l10n.mobileResumeOpening;
+    case RosaryPhase.decades:
+      if (progress.decadeNumber != null && progress.beadInDecade != null) {
+        return l10n.mobileResumeDevotionGroup(
+          progress.decadeNumber!,
+          progress.beadInDecade!,
+        );
+      }
+      return l10n.mobileResumeOpening;
+    case RosaryPhase.closing:
+      return l10n.mobileResumeClosing;
+  }
+}
+
 /// Eyebrow label with its short horizontal rule (§6.2).
 class ChapelEyebrow extends StatelessWidget {
-  const ChapelEyebrow(this.text, {super.key, this.accent = false});
+  const ChapelEyebrow(this.text, {super.key, this.accent = false, this.header = false});
 
   final String text;
   final bool accent;
+  final bool header;
 
   @override
   Widget build(BuildContext context) {
     final tokens = ChapelTokens.of(context);
     final ruleColor = (accent ? tokens.seasonAccent : tokens.mutedInk).withValues(alpha: 0.62);
-    return Row(
+    final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 20, height: 1, color: ruleColor),
+        ExcludeSemantics(child: Container(width: 20, height: 1, color: ruleColor)),
         const SizedBox(width: 8),
         Flexible(
           child: Text(
@@ -66,6 +119,10 @@ class ChapelEyebrow extends StatelessWidget {
         ),
       ],
     );
+    if (header) {
+      return Semantics(header: true, child: content);
+    }
+    return content;
   }
 }
 
@@ -135,12 +192,14 @@ class ChapelPageScaffold extends StatelessWidget {
     required this.title,
     required this.body,
     this.footer,
+    this.scrollController,
   });
 
   final String eyebrow;
   final String title;
   final Widget body;
   final Widget? footer;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -152,21 +211,25 @@ class ChapelPageScaffold extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxMeasure),
           child: SingleChildScrollView(
+            controller: scrollController,
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 92),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Align(alignment: Alignment.centerLeft, child: ChapelEyebrow(eyebrow)),
                 const SizedBox(height: 10),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontFamily: 'Source Serif 4',
-                    fontSize: 30,
-                    fontWeight: const FontWeight(600),
-                    letterSpacing: -0.5,
-                    height: 1.1,
-                    color: tokens.ink,
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontFamily: 'Source Serif 4',
+                      fontSize: 30,
+                      fontWeight: const FontWeight(600),
+                      letterSpacing: -0.5,
+                      height: 1.1,
+                      color: tokens.ink,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),

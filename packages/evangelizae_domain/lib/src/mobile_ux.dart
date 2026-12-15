@@ -4,6 +4,7 @@
 /// living under an `evangelizae-*` key so export and total deletion cover it.
 library;
 
+import 'liturgical_date.dart';
 import 'rosary_engine.dart';
 
 /// How familiar the person is with praying the Rosary, selected optionally
@@ -34,9 +35,13 @@ class MobileUxPreferences {
     this.familiarity = PrayerFamiliarity.unset,
     this.preferredDevotion = DevotionType.rosario,
     this.widgetPalette = WidgetPalette.chapelGreen,
+    this.personalizePromptDismissed = false,
+    this.prayerTapHintSeen = false,
+    this.lastFeedbackPromptDate,
   });
 
-  /// Feather-light tick on mystery/completion boundaries. Off by default (§6.5).
+  /// Light prayer haptics (bead, decade boundary, completion).
+  /// On by default for new installs; existing users keep their saved value.
   final bool hapticsEnabled;
 
   /// Single daily OS-level local reminder at `preferences.reminderTime`.
@@ -55,13 +60,27 @@ class MobileUxPreferences {
   /// Widget color palette (`v3`).
   final WidgetPalette widgetPalette;
 
+  /// One-time post-first-prayer Sanctuary personalization card dismissal (`v4`).
+  final bool personalizePromptDismissed;
+
+  /// One-time "Toque para avançar" hint seen on prayer screen (`v4`).
+  final bool prayerTapHintSeen;
+
+  /// Civil date key (`yyyy-MM-dd` in São Paulo) of the last time the user
+  /// opened the post-prayer feedback link (`v6`), used to cap frequency to
+  /// at most once a week.
+  final String? lastFeedbackPromptDate;
+
   static const initial = MobileUxPreferences(
-    hapticsEnabled: false,
+    hapticsEnabled: true,
     osReminderEnabled: false,
     focusPromptDismissed: false,
     familiarity: PrayerFamiliarity.unset,
     preferredDevotion: DevotionType.rosario,
     widgetPalette: WidgetPalette.chapelGreen,
+    personalizePromptDismissed: false,
+    prayerTapHintSeen: false,
+    lastFeedbackPromptDate: null,
   );
 
   MobileUxPreferences copyWith({
@@ -71,6 +90,9 @@ class MobileUxPreferences {
     PrayerFamiliarity? familiarity,
     DevotionType? preferredDevotion,
     WidgetPalette? widgetPalette,
+    bool? personalizePromptDismissed,
+    bool? prayerTapHintSeen,
+    String? lastFeedbackPromptDate,
   }) {
     return MobileUxPreferences(
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
@@ -79,8 +101,27 @@ class MobileUxPreferences {
       familiarity: familiarity ?? this.familiarity,
       preferredDevotion: preferredDevotion ?? this.preferredDevotion,
       widgetPalette: widgetPalette ?? this.widgetPalette,
+      personalizePromptDismissed:
+          personalizePromptDismissed ?? this.personalizePromptDismissed,
+      prayerTapHintSeen: prayerTapHintSeen ?? this.prayerTapHintSeen,
+      lastFeedbackPromptDate:
+          lastFeedbackPromptDate ?? this.lastFeedbackPromptDate,
     );
   }
+}
+
+/// Returns true if the subtle post-prayer feedback link ("Como foi?")
+/// may be shown: at most once every 7 days in São Paulo civil dates.
+bool shouldShowCompletionFeedbackPrompt(
+  String? lastPromptDateKey,
+  DateTime now,
+) {
+  if (lastPromptDateKey == null || lastPromptDateKey.isEmpty) return true;
+  final last = DateTime.tryParse('${lastPromptDateKey}T00:00:00Z');
+  if (last == null) return true;
+  final todayKey = getDateKeyInTimeZone(now);
+  final today = DateTime.parse('${todayKey}T00:00:00Z');
+  return today.difference(last).inDays >= 7;
 }
 
 /// Decides whether advancing *onto* [nextStep] may emit a feather-light
@@ -106,5 +147,28 @@ bool shouldTriggerStepHaptic(RosaryStep nextStep) {
     case PrayerStepType.decadeHailMary:
     case PrayerStepType.decadeGloryFatima:
       return false;
+  }
+}
+
+/// Three-tier haptic intensity classifier for prayer step transitions.
+enum PrayerHapticKind { none, beadLight, boundaryMedium, completion }
+
+PrayerHapticKind hapticKindForStep(RosaryStep nextStep) {
+  if (shouldTriggerStepHaptic(nextStep)) {
+    return PrayerHapticKind.boundaryMedium;
+  }
+  switch (nextStep.type) {
+    case PrayerStepType.threeHailMarys:
+    case PrayerStepType.decadeHailMary:
+    case PrayerStepType.decadeOurFather:
+    case PrayerStepType.decadeGloryFatima:
+    case PrayerStepType.ourFatherPope:
+    case PrayerStepType.creed:
+    case PrayerStepType.signOfCross:
+    case PrayerStepType.gloryBeFatima:
+      return PrayerHapticKind.beadLight;
+    case PrayerStepType.mysteryIntro:
+    case PrayerStepType.salveRegina:
+      return PrayerHapticKind.boundaryMedium;
   }
 }

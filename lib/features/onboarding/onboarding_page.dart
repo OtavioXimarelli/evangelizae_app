@@ -22,13 +22,24 @@ String defaultReminderTimeForWindow(PrayerWindow window) => switch (window) {
       PrayerWindow.evening => '20:30',
     };
 
-/// 6-stage interactive local onboarding ("O Limiar do Santuário"):
-/// 1. Live Sanctuary greeting & familiarity path
-/// 2. Interactive Liturgical Today & 5-Mystery explorer
-/// 3. Hands-on 3-bead prayer rehearsal & haptic boundary feel
-/// 4. Live appearance, dual-specimen reading studio & quiet territory check
-/// 5. Daily prayer rhythm & honest reminder preview
-/// 6. First personal intention offering & Sanctuary threshold
+enum OnboardingMode { firstRun, deferredPersonalization, full }
+
+enum _OnboardingStage {
+  identity,
+  liturgicalToday,
+  beadRehearsal,
+  atmosphereComfort,
+  dailyRhythm,
+  firstIntention,
+}
+
+/// Interactive local onboarding ("O Limiar do Santuário"):
+/// - [OnboardingMode.firstRun]: fast 4-step path (identity, today's mysteries,
+///   3-bead rehearsal, first intention), deferring appearance & reminders until
+///   after the first completed prayer.
+/// - [OnboardingMode.deferredPersonalization]: 2-step follow-up (appearance &
+///   daily rhythm) linked from Sanctuary after the first prayer.
+/// - [OnboardingMode.full]: all 6 steps (reachable from Settings).
 ///
 /// Account-free, offline-first, and skippable at any stage.
 class OnboardingPage extends ConsumerStatefulWidget {
@@ -37,6 +48,7 @@ class OnboardingPage extends ConsumerStatefulWidget {
     this.onFinished,
     this.onStartPrayerAfterFinish,
     this.isRedoFromSettings = false,
+    this.mode,
   });
 
   /// Callback invoked when onboarding finishes or is skipped.
@@ -51,6 +63,12 @@ class OnboardingPage extends ConsumerStatefulWidget {
   /// `onboardingAlready*` confirmation gate before re-entering Stage 1.
   final bool isRedoFromSettings;
 
+  /// Controls which steps are shown. Defaults to [OnboardingMode.full] when
+  /// [isRedoFromSettings] is true, and [OnboardingMode.firstRun] otherwise.
+  final OnboardingMode? mode;
+
+  static const int firstRunStepCount = 4;
+  static const int deferredStepCount = 2;
   static const int totalSteps = 6;
 
   @override
@@ -80,6 +98,31 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     super.dispose();
   }
 
+  OnboardingMode get _effectiveMode =>
+      widget.mode ??
+      (widget.isRedoFromSettings ? OnboardingMode.full : OnboardingMode.firstRun);
+
+  List<_OnboardingStage> get _stages => switch (_effectiveMode) {
+        OnboardingMode.firstRun => const [
+            _OnboardingStage.identity,
+            _OnboardingStage.liturgicalToday,
+            _OnboardingStage.beadRehearsal,
+            _OnboardingStage.firstIntention,
+          ],
+        OnboardingMode.deferredPersonalization => const [
+            _OnboardingStage.atmosphereComfort,
+            _OnboardingStage.dailyRhythm,
+          ],
+        OnboardingMode.full => const [
+            _OnboardingStage.identity,
+            _OnboardingStage.liturgicalToday,
+            _OnboardingStage.beadRehearsal,
+            _OnboardingStage.atmosphereComfort,
+            _OnboardingStage.dailyRhythm,
+            _OnboardingStage.firstIntention,
+          ],
+      };
+
   void _scrollToTop() {
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
@@ -87,14 +130,29 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   void _goToStep(int next) {
-    setState(() => _step = next.clamp(0, OnboardingPage.totalSteps - 1));
+    final clamped = next.clamp(0, _stages.length - 1);
+    if (clamped > _step && ref.read(mobileUxProvider).hapticsEnabled) {
+      ref.read(mobileUxPlatformProvider).beadTick();
+    }
+    setState(() => _step = clamped);
     _scrollToTop();
   }
 
   void _complete() {
+    if (ref.read(mobileUxProvider).hapticsEnabled) {
+      ref.read(mobileUxPlatformProvider).beadTick();
+    }
+    if (_effectiveMode == OnboardingMode.deferredPersonalization) {
+      ref.read(mobileUxProvider.notifier).dismissPersonalizePrompt();
+      widget.onFinished?.call();
+      return;
+    }
     final notifier = ref.read(preferencesProvider.notifier);
     notifier.setFirstName(_nameController.text);
     notifier.finishOnboarding();
+    if (_effectiveMode == OnboardingMode.full) {
+      ref.read(mobileUxProvider.notifier).dismissPersonalizePrompt();
+    }
     ref.read(intentionsBookProvider.notifier).commitDrafts(
           ref.read(prayerSessionProvider).intentions,
         );
@@ -102,10 +160,16 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   void _completeAndPrayNow() {
+    if (ref.read(mobileUxProvider).hapticsEnabled) {
+      ref.read(mobileUxPlatformProvider).beadTick();
+    }
     final prefsNotifier = ref.read(preferencesProvider.notifier);
     final preferredDevotion = ref.read(mobileUxProvider).preferredDevotion;
     prefsNotifier.setFirstName(_nameController.text);
     prefsNotifier.finishOnboarding();
+    if (_effectiveMode == OnboardingMode.full) {
+      ref.read(mobileUxProvider.notifier).dismissPersonalizePrompt();
+    }
     ref.read(intentionsBookProvider.notifier).commitDrafts(
           ref.read(prayerSessionProvider).intentions,
         );
@@ -134,6 +198,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   void _skip() {
+    if (_effectiveMode == OnboardingMode.deferredPersonalization) {
+      ref.read(mobileUxProvider.notifier).dismissPersonalizePrompt();
+      widget.onFinished?.call();
+      return;
+    }
     final trimmed = _nameController.text.trim();
     final notifier = ref.read(preferencesProvider.notifier);
     if (trimmed.isNotEmpty) {
@@ -185,6 +254,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   Future<void> _toggleOsReminder(bool enabled, String reminderTime) async {
     final l10n = AppLocalizations.of(context);
+    if (enabled) {
+      final accepted = await showNotificationPrePromptSheet(context);
+      if (!accepted || !mounted) return;
+    }
     final success = await ref.read(mobileUxProvider.notifier).toggleOsReminder(
           enabled: enabled,
           reminderTime: reminderTime,
@@ -203,7 +276,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final preferences = ref.watch(preferencesProvider);
 
     if (widget.isRedoFromSettings && preferences.onboardedAt != null && !_confirmedRedo) {
@@ -246,53 +318,56 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       );
     }
 
-    final (stepTitle, stepSubtitle) = switch (_step) {
-      0 => (l10n.onboardingStep1Title, l10n.onboardingSubtitle),
-      1 => (
+    final stages = _stages;
+    final activeStage = stages[_step.clamp(0, stages.length - 1)];
+
+    final (stepTitle, stepSubtitle) = switch (activeStage) {
+      _OnboardingStage.identity => (l10n.onboardingStep1Title, l10n.onboardingSubtitle),
+      _OnboardingStage.liturgicalToday => (
           l10n.mobileOnboardingStep2LiturgicalTitle,
           l10n.mobileOnboardingStep2LiturgicalSubtitle,
         ),
-      2 => (
+      _OnboardingStage.beadRehearsal => (
           l10n.mobileOnboardingStep3RehearsalTitle,
           l10n.mobileOnboardingStep3RehearsalSubtitle,
         ),
-      3 => (
+      _OnboardingStage.atmosphereComfort => (
           l10n.mobileOnboardingStep4ComfortTitle,
           l10n.mobileOnboardingStep4ComfortSubtitle,
         ),
-      4 => (
+      _OnboardingStage.dailyRhythm => (
           l10n.mobileOnboardingStep5RhythmTitle,
           l10n.mobileOnboardingStep5RhythmSubtitle,
         ),
-      _ => (
+      _OnboardingStage.firstIntention => (
           l10n.mobileOnboardingStep6IntentionTitle,
           l10n.mobileOnboardingStep6IntentionSubtitle,
         ),
     };
 
-    final stepBody = switch (_step) {
-      0 => WelcomeIdentityStep(
+    final stepBody = switch (activeStage) {
+      _OnboardingStage.identity => WelcomeIdentityStep(
           key: const ValueKey<int>(0),
           nameController: _nameController,
           onNameChanged: (val) => ref.read(preferencesProvider.notifier).setFirstName(val),
         ),
-      1 => const LiturgicalTodayStep(key: ValueKey<int>(1)),
-      2 => const BeadRehearsalStep(key: ValueKey<int>(2)),
-      3 => const AtmosphereComfortStep(key: ValueKey<int>(3)),
-      4 => DailyRhythmStep(
+      _OnboardingStage.liturgicalToday => const LiturgicalTodayStep(key: ValueKey<int>(1)),
+      _OnboardingStage.beadRehearsal => const BeadRehearsalStep(key: ValueKey<int>(2)),
+      _OnboardingStage.atmosphereComfort => const AtmosphereComfortStep(key: ValueKey<int>(3)),
+      _OnboardingStage.dailyRhythm => DailyRhythmStep(
           key: const ValueKey<int>(4),
           onSelectWindow: _selectWindow,
           onPickReminderTime: _pickReminderTime,
           onToggleOsReminder: _toggleOsReminder,
         ),
-      _ => FirstIntentionStep(
+      _OnboardingStage.firstIntention => FirstIntentionStep(
           key: const ValueKey<int>(5),
           currentName: _nameController.text,
           onPrayNow: _completeAndPrayNow,
         ),
     };
 
-    final isLastStep = _step >= OnboardingPage.totalSteps - 1;
+    final isLastStep = _step >= stages.length - 1;
 
     return PopScope(
       canPop: _step == 0,
@@ -334,7 +409,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                               children: [
                                 Text(
                                   l10n
-                                      .onboardingStepOf(_step + 1, OnboardingPage.totalSteps)
+                                      .onboardingStepOf(_step + 1, stages.length)
                                       .toUpperCase(),
                                   textAlign: TextAlign.center,
                                   overflow: TextOverflow.ellipsis,
@@ -347,8 +422,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                                 const SizedBox(height: 6),
                                 _SegmentedStepBar(
                                   currentStep: _step,
-                                  totalSteps: OnboardingPage.totalSteps,
-                                  reduceMotion: reduceMotion,
+                                  totalSteps: stages.length,
                                 ),
                               ],
                             ),
@@ -405,9 +479,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                         ),
                         const SizedBox(height: 20),
                         AnimatedSwitcher(
-                          duration: reduceMotion
-                              ? Duration.zero
-                              : const Duration(milliseconds: 180),
+                          duration: chapelMotion(context, 180),
                           switchInCurve: AppTheme.sacredCurve,
                           switchOutCurve: AppTheme.sacredCurve,
                           child: stepBody,
@@ -424,7 +496,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                       border: Border(top: BorderSide(color: tokens.rule)),
                     ),
                     child: ChapelPrimaryButton(
-                      label: isLastStep ? l10n.onboardingSubmit : l10n.onboardingNext,
+                      label: isLastStep
+                          ? (_effectiveMode == OnboardingMode.deferredPersonalization
+                              ? l10n.commonSave
+                              : l10n.onboardingSubmit)
+                          : l10n.onboardingNext,
                       onPressed: isLastStep ? _complete : () => _goToStep(_step + 1),
                     ),
                   ),
@@ -442,16 +518,15 @@ class _SegmentedStepBar extends StatelessWidget {
   const _SegmentedStepBar({
     required this.currentStep,
     required this.totalSteps,
-    required this.reduceMotion,
   });
 
   final int currentStep;
   final int totalSteps;
-  final bool reduceMotion;
 
   @override
   Widget build(BuildContext context) {
     final tokens = ChapelTokens.of(context);
+    final duration = chapelMotion(context, 160);
     return ExcludeSemantics(
       child: Row(
         children: [
@@ -459,7 +534,7 @@ class _SegmentedStepBar extends StatelessWidget {
             if (i > 0) const SizedBox(width: 6),
             Expanded(
               child: AnimatedContainer(
-                duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 160),
+                duration: duration,
                 curve: AppTheme.sacredCurve,
                 height: 4,
                 decoration: BoxDecoration(

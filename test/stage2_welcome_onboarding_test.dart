@@ -48,7 +48,7 @@ void main() {
     // Pausing/saving from the direct Rosary lands cleanly in the Sanctuary.
     await tester.tap(find.byTooltip('Sair da oração'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Salvar e sair'));
+    await tester.tap(find.text('Pausar e sair'));
     await tester.pumpAndSettle();
 
     expect(find.text('Continue de onde parou'), findsOneWidget);
@@ -81,7 +81,7 @@ void main() {
   });
 
   testWidgets(
-      '6-stage interactive Onboarding exercises greeting, mysteries, bead rehearsal, haptics, studio, rhythm, and intentions',
+      '4-stage first-run interactive Onboarding exercises greeting, mysteries, bead rehearsal, haptics, and intentions',
       (tester) async {
     final store = MemoryStore();
     final platform = FakeMobileUxPlatform(canOpenDnd: true);
@@ -92,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Stage 1: Live Sanctuary greeting updates immediately & familiarity selection sets rosaryGuideSeen.
-    expect(find.text('ETAPA 1 DE 6'), findsOneWidget);
+    expect(find.text('ETAPA 1 DE 4'), findsOneWidget);
     expect(find.text('Bom dia.'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'João');
     await tester.pump();
@@ -107,7 +107,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Stage 2: Interactive 5-Decade Liturgical Explorer & Devotion preview.
-    expect(find.text('ETAPA 2 DE 6'), findsOneWidget);
+    expect(find.text('ETAPA 2 DE 4'), findsOneWidget);
     expect(find.text('A Igreja reza em um só ritmo.'), findsOneWidget);
     await tester.tap(find.text('3'));
     await tester.pumpAndSettle();
@@ -116,7 +116,7 @@ void main() {
     // System back button steps back to Stage 1 instead of popping onboarding.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('ETAPA 1 DE 6'), findsOneWidget);
+    expect(find.text('ETAPA 1 DE 4'), findsOneWidget);
     await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
 
@@ -124,7 +124,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Stage 3: Hands-On 3-Bead Rehearsal, Latin toggle, pause simulation & haptic tick.
-    expect(find.text('ETAPA 3 DE 6'), findsOneWidget);
+    expect(find.text('ETAPA 3 DE 4'), findsOneWidget);
     expect(find.text('Experimente o gesto da oração.'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Avançar conta de ensaio'));
@@ -151,50 +151,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Continue de onde parou'), findsOneWidget);
 
+    // Haptics start ON by default (rehearsal steps emitted 2 ticks); toggle off then back on.
     await tester.ensureVisible(find.text('Toque tátil discreto na oração'));
     await tester.pumpAndSettle();
+    expect(platform.featherTickCount, 2);
     await tester.tap(find.text('Toque tátil discreto na oração'));
     await tester.pumpAndSettle();
-    expect(platform.featherTickCount, 1);
+    expect(platform.featherTickCount, 2);
+    await tester.tap(find.text('Toque tátil discreto na oração'));
+    await tester.pumpAndSettle();
+    expect(platform.featherTickCount, 3);
 
     await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
 
-    // Stage 4: Light, Reading Studio (Prayer vs Gospel) & DND check.
-    expect(find.text('ETAPA 4 DE 6'), findsOneWidget);
-    expect(find.text('Prepare a luz, a leitura e o silêncio.'), findsOneWidget);
-    await tester.ensureVisible(find.text('Palavra'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Palavra'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('João 15, 4'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Configurar Não Perturbar'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Configurar Não Perturbar'));
-    await tester.pumpAndSettle();
-    expect(platform.openedDndCount, 1);
-
-    await tester.tap(find.text('Continuar'));
-    await tester.pumpAndSettle();
-
-    // Stage 5: Daily Rhythm & Honest Reminder preview.
-    expect(find.text('ETAPA 5 DE 6'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Noite'), 150);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Noite'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Ativar o aviso interno de oração'), 150);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Ativar o aviso interno de oração'));
-    await tester.pumpAndSettle();
-    expect(find.text('20:30'), findsOneWidget);
-
-    await tester.tap(find.text('Continuar'));
-    await tester.pumpAndSettle();
-
-    // Stage 6: Personal Intention Offering + Summary + Sanctuary entry.
-    expect(find.text('ETAPA 6 DE 6'), findsOneWidget);
+    // Stage 4: Personal Intention Offering + Summary + Sanctuary entry.
+    expect(find.text('ETAPA 4 DE 4'), findsOneWidget);
     await tester.tap(find.text('Pela minha família'));
     await tester.pumpAndSettle();
 
@@ -215,7 +187,7 @@ void main() {
     expect(find.text('2 intenções guardadas para esta oração'), findsOneWidget);
 
     // Starting today's Rosary carries those 2 intentions into the active session.
-    await tester.tap(find.text('Iniciar o Rosário'));
+    await tester.tap(find.text('Rezar o terço de hoje'));
     await tester.pumpAndSettle();
     // Because "Já rezo com frequência" was chosen, the first-time guide banner is hidden.
     expect(find.text('Primeira vez rezando o Rosário?'), findsNothing);
@@ -228,7 +200,68 @@ void main() {
     );
   });
 
-  testWidgets('Stage 6 "Rezar o Rosário agora" launches Step 1 of 73 directly with intentions',
+  testWidgets('Full 6-stage Onboarding from Settings exercises studio and daily rhythm',
+      (tester) async {
+    final store = MemoryStore({
+      StorageKeys.preferences: jsonEncode({
+        'state': {
+          'firstName': 'Maria',
+          'onboardedAt': '2026-08-25T10:00:00.000Z',
+          'rosaryGuideSeen': true,
+        },
+        'version': 4,
+      }),
+    });
+    final platform = FakeMobileUxPlatform(canOpenDnd: true);
+    await tester.pumpWidget(_appOver(store, platform: platform));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Refazer preparação'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Refazer preparação'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Refazer preparação').last);
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Continuar'));
+      await tester.pumpAndSettle();
+    }
+
+    // Stage 4 of 6: Light, Reading Studio & DND check.
+    expect(find.text('ETAPA 4 DE 6'), findsOneWidget);
+    expect(find.text('Prepare a luz, a leitura e o silêncio.'), findsOneWidget);
+    await tester.ensureVisible(find.text('Palavra'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Palavra'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('João 15, 4'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Configurar Não Perturbar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Configurar Não Perturbar'));
+    await tester.pumpAndSettle();
+    expect(platform.openedDndCount, 1);
+
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+
+    // Stage 5 of 6: Daily Rhythm & Honest Reminder preview.
+    expect(find.text('ETAPA 5 DE 6'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Noite'), 150);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Noite'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Ativar o aviso interno de oração'), 150);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ativar o aviso interno de oração'));
+    await tester.pumpAndSettle();
+    expect(find.text('20:30'), findsOneWidget);
+  });
+
+  testWidgets('Last onboarding step "Rezar o Rosário agora" launches Step 1 of 73 directly with intentions',
       (tester) async {
     final store = MemoryStore();
     await tester.pumpWidget(_appOver(store));
@@ -237,7 +270,7 @@ void main() {
     await tester.tap(find.text('Preparar meu espaço'));
     await tester.pumpAndSettle();
 
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < 3; i++) {
       await tester.tap(find.text('Continuar'));
       await tester.pumpAndSettle();
     }

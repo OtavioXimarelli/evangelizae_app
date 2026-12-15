@@ -49,8 +49,7 @@ class _ChapelPrimaryButtonState extends State<ChapelPrimaryButton> {
   @override
   Widget build(BuildContext context) {
     final tokens = ChapelTokens.of(context);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration = reduceMotion ? Duration.zero : const Duration(milliseconds: 120);
+    final duration = chapelMotion(context, 120);
 
     final fillColor = !_enabled
         ? tokens.paperDeep

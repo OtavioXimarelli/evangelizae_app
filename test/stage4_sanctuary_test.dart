@@ -31,7 +31,7 @@ void main() {
 
     expect(find.text('Comece rezando o Rosário de hoje. O histórico aparecerá aqui, em particular.'),
         findsOneWidget);
-    expect(find.text('Ainda não registrada'), findsOneWidget);
+    expect(find.text('Ainda não registrado'), findsOneWidget);
 
     await tester.pumpWidget(appOver(_storeWithHistory()));
     await tester.pumpAndSettle();
@@ -44,7 +44,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Understated continuity note appears only from 2 consecutive days.
-    expect(find.text('sequência de 2 dias'), findsOneWidget);
+    expect(find.text('2 dias seguidos'), findsOneWidget);
     expect(find.text('2 terços concluídos'), findsOneWidget);
     expect(find.textContaining('Última oração'), findsOneWidget);
 

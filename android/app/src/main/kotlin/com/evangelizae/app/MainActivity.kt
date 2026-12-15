@@ -7,9 +7,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
+import android.view.HapticFeedbackConstants
 import android.view.WindowManager
 import androidx.core.content.FileProvider
+import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -25,6 +28,11 @@ class MainActivity : FlutterActivity() {
 
     private var deepLinkSink: EventChannel.EventSink? = null
     private var pendingDeepLink: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -129,6 +137,38 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
 
+                "performHaptic" -> {
+                    val kind = call.argument<String>("kind") ?: "bead"
+                    runOnUiThread {
+                        val systemHapticsEnabled = try {
+                            @Suppress("DEPRECATION")
+                            Settings.System.getInt(
+                                contentResolver,
+                                Settings.System.HAPTIC_FEEDBACK_ENABLED,
+                                1,
+                            ) != 0
+                        } catch (_: Exception) {
+                            true
+                        }
+                        if (!systemHapticsEnabled) return@runOnUiThread
+                        val constant = when (kind) {
+                            "boundary" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                HapticFeedbackConstants.CONTEXT_CLICK
+                            } else {
+                                HapticFeedbackConstants.VIRTUAL_KEY
+                            }
+                            "completion" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                                HapticFeedbackConstants.CONFIRM
+                            } else {
+                                HapticFeedbackConstants.LONG_PRESS
+                            }
+                            else -> HapticFeedbackConstants.CLOCK_TICK
+                        }
+                        window.decorView.performHapticFeedback(constant)
+                    }
+                    result.success(null)
+                }
+
                 "saveJsonExport" -> {
                     val filename = call.argument<String>("filename")?.trim().orEmpty()
                         .ifEmpty { "evangelizae-export.json" }
@@ -186,6 +226,19 @@ class MainActivity : FlutterActivity() {
                     }
                 }
 
+                "shareImage" -> {
+                    val filename = call.argument<String>("filename")?.trim().orEmpty()
+                        .ifEmpty { "evangelizae-cartao.png" }
+                    val bytes = call.argument<ByteArray>("bytes")
+                    val text = call.argument<String>("text")?.trim()
+                    val subject = call.argument<String>("subject")?.trim()
+                    if (bytes == null || bytes.isEmpty()) {
+                        result.success(false)
+                    } else {
+                        result.success(shareImageFile(filename, bytes, text, subject))
+                    }
+                }
+
                 "sendNativeFeedback" -> {
                     val subject = call.argument<String>("subject")?.trim().orEmpty()
                     val body = call.argument<String>("body")?.trim().orEmpty()
@@ -212,32 +265,76 @@ class MainActivity : FlutterActivity() {
                     result.success(uri)
                 }
 
-                "getAppVersion" -> {
-                    val version = try {
-                        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            packageManager.getPackageInfo(
-                                packageName,
-                                PackageManager.PackageInfoFlags.of(0),
-                            )
-                        } else {
-                            @Suppress("DEPRECATION")
-                            packageManager.getPackageInfo(packageName, 0)
+                "getAppVersion" -> result.success(resolveAppVersion())
+
+                "getDeviceDiagnostics" -> {
+                    val model = listOf(Build.MANUFACTURER, Build.MODEL)
+                        .map { it.orEmpty().trim() }
+                        .filter { it.isNotEmpty() }
+                        .distinct()
+                        .joinToString(" ")
+                        .ifEmpty { "Android" }
+                    result.success(
+                        mapOf(
+                            "appVersion" to resolveAppVersion(),
+                            "osVersion" to "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+                            "deviceModel" to model,
+                        ),
+                    )
+                }
+
+                "openNotificationSettings" -> {
+                    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                            putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
-                        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                            info.longVersionCode
-                        } else {
-                            @Suppress("DEPRECATION")
-                            info.versionCode.toLong()
+                    } else {
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", packageName, null)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
-                        "${info.versionName ?: "1.0.0"}+$code"
-                    } catch (_: Exception) {
-                        "1.0.0+1"
                     }
-                    result.success(version)
+                    try {
+                        startActivity(intent)
+                    } catch (_: Exception) {
+                        val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", packageName, null)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        try {
+                            startActivity(fallback)
+                        } catch (_: Exception) {
+                        }
+                    }
+                    result.success(null)
                 }
 
                 else -> result.notImplemented()
             }
+        }
+    }
+
+    private fun resolveAppVersion(): String {
+        return try {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getPackageInfo(
+                    packageName,
+                    PackageManager.PackageInfoFlags.of(0),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageInfo(packageName, 0)
+            }
+            val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                info.versionCode.toLong()
+            }
+            "${info.versionName ?: "1.0.0"}+$code"
+        } catch (_: Exception) {
+            "1.0.0+1"
         }
     }
 
@@ -258,6 +355,40 @@ class MainActivity : FlutterActivity() {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(Intent.createChooser(sendIntent, filename))
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun shareImageFile(
+        filename: String,
+        bytes: ByteArray,
+        text: String?,
+        subject: String?,
+    ): Boolean {
+        return try {
+            val dir = File(cacheDir, "shares").apply { mkdirs() }
+            val safeName = filename.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            val file = File(dir, safeName)
+            file.writeBytes(bytes)
+            val uri = FileProvider.getUriForFile(
+                this,
+                "$packageName.fileprovider",
+                file,
+            )
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                if (!text.isNullOrEmpty()) {
+                    putExtra(Intent.EXTRA_TEXT, text)
+                }
+                if (!subject.isNullOrEmpty()) {
+                    putExtra(Intent.EXTRA_SUBJECT, subject)
+                }
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(sendIntent, subject ?: "Evangelizae"))
             true
         } catch (_: Exception) {
             false
