@@ -43,12 +43,18 @@ class AppTheme {
       onPrimaryContainer: isDark ? tokens.brassPale : tokens.paperRaised,
       secondary: tokens.brass,
       onSecondary: isDark ? tokens.chapel : tokens.paperRaised,
+      secondaryContainer: tokens.paperDeep,
+      onSecondaryContainer: tokens.ink,
       tertiary: tokens.seasonAccent,
-      onTertiary: isDark ? tokens.chapel : tokens.paperRaised,
+      onTertiary: tokens.onSeasonAccent,
       error: tokens.danger,
-      onError: isDark ? tokens.chapel : tokens.paperRaised,
+      onError: isDark ? tokens.chapel : const Color(0xFFFFFAF0),
       surface: tokens.paper,
       onSurface: tokens.ink,
+      surfaceContainerLowest: tokens.paper,
+      surfaceContainerLow: tokens.paperRaised,
+      surfaceContainer: tokens.paperRaised,
+      surfaceContainerHigh: tokens.paperDeep,
       surfaceContainerHighest: tokens.paperDeep,
       onSurfaceVariant: tokens.mutedInk,
       outlineVariant: tokens.rule,
@@ -173,9 +179,77 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: tokens.paperDeep,
+        selectedColor: const Color(0xFF812638),
+        disabledColor: tokens.paperDeep,
+        checkmarkColor: const Color(0xFFFFFAF0),
         side: BorderSide(color: tokens.rule),
-        labelStyle: TextStyle(color: tokens.mutedInk, fontSize: 12.5, fontWeight: FontWeight.w600),
+        labelStyle: TextStyle(color: tokens.ink, fontSize: 13, fontWeight: FontWeight.w600),
+        secondaryLabelStyle: const TextStyle(
+          color: Color(0xFFFFFAF0),
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
         shape: const StadiumBorder(),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? const Color(0xFF812638)
+                : tokens.paperRaised,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? const Color(0xFFFFFAF0)
+                : tokens.ink,
+          ),
+          side: WidgetStateProperty.resolveWith(
+            (states) => BorderSide(
+              color: states.contains(WidgetState.selected)
+                  ? const Color(0xFF812638)
+                  : tokens.rule,
+            ),
+          ),
+          textStyle: const WidgetStatePropertyAll(
+            TextStyle(
+              fontFamily: 'Source Sans 3',
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
+          minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+        ),
+      ),
+      badgeTheme: BadgeThemeData(
+        backgroundColor: tokens.seasonAccent,
+        textColor: tokens.onSeasonAccent,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? const Color(0xFFFFFAF0)
+              : tokens.mutedInk,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? const Color(0xFF812638)
+              : tokens.paperDeep,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? const Color(0xFF812638)
+              : tokens.rule,
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: tokens.mutedInk,
+        textColor: tokens.ink,
+      ),
+      expansionTileTheme: ExpansionTileThemeData(
+        iconColor: tokens.mutedInk,
+        collapsedIconColor: tokens.mutedInk,
+        textColor: tokens.ink,
+        collapsedTextColor: tokens.ink,
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: tokens.chapel,

@@ -8,4 +8,6 @@
     <string name="widget_evangelho_dia_description">Título da celebração, referência e trecho inicial do Evangelho de hoje.</string>
     <string name="widget_ritmo_intencao_label">Ritmo Silencioso &amp; Intenção</string>
     <string name="widget_ritmo_intencao_description">Marcação silenciosa dos últimos sete dias e sua intenção fixada.</string>
+    <string name="widget_terco_rapido_label">Terço Rápido</string>
+    <string name="widget_terco_rapido_description">Dezena visual com as contas do Rosário, mistério e atalho direto para rezar.</string>
 </resources>

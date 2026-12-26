@@ -15,8 +15,8 @@
 
         <ImageView
             android:id="@+id/misterio_arch_icon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:contentDescription="@null"
             android:src="@drawable/widget_arch_emblem" />
 
@@ -24,30 +24,30 @@
             android:id="@+id/misterio_vestment_dot"
             android:layout_width="8dp"
             android:layout_height="8dp"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="7dp"
             android:contentDescription="@null"
             android:src="@drawable/widget_vestment_bar" />
-    </LinearLayout>
 
-    <TextView
-        android:id="@+id/misterio_season"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="TEMPO LITÚRGICO"
-        android:textAllCaps="true"
-        android:textColor="#E7D4A7"
-        android:textSize="10sp"
-        android:textStyle="bold" />
+        <TextView
+            android:id="@+id/misterio_season"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="TEMPO LITÚRGICO"
+            android:textAllCaps="true"
+            android:textColor="#E7D4A7"
+            android:textSize="9.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/misterio_title"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="4dp"
-        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:ellipsize="end"
         android:fontFamily="serif"
         android:maxLines="2"
@@ -59,10 +59,46 @@
     <TextView
         android:id="@+id/misterio_subtitle"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_marginTop="3dp"
+        android:layout_weight="1"
         android:ellipsize="end"
-        android:maxLines="1"
+        android:maxLines="2"
         android:text="Tocar para rezar"
         android:textColor="#C8C0B2"
         android:textSize="11sp" />
+
+    <LinearLayout
+        android:id="@+id/misterio_decades_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/widget_inner_chapel"
+        android:orientation="vertical"
+        android:paddingLeft="10dp"
+        android:paddingTop="6dp"
+        android:paddingRight="10dp"
+        android:paddingBottom="6dp"
+        android:visibility="gone">
+
+        <TextView android:id="@+id/misterio_decade_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="#F6EFE2" android:textSize="10.5sp" />
+        <TextView android:id="@+id/misterio_decade_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:textColor="#F6EFE2" android:textSize="10.5sp" />
+        <TextView android:id="@+id/misterio_decade_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:textColor="#F6EFE2" android:textSize="10.5sp" />
+        <TextView android:id="@+id/misterio_decade_4" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:textColor="#F6EFE2" android:textSize="10.5sp" />
+        <TextView android:id="@+id/misterio_decade_5" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:textColor="#F6EFE2" android:textSize="10.5sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/misterio_status_pill"
+        android:layout_width="wrap_content"
+        android:layout_height="24dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/widget_chip_chapel"
+        android:gravity="center"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:text="Rezar →"
+        android:textColor="#E7D4A7"
+        android:textSize="10.5sp"
+        android:textStyle="bold" />
 </LinearLayout>

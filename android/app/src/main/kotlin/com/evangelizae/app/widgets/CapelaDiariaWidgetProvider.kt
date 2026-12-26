@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import com.evangelizae.app.R
@@ -13,6 +14,15 @@ class CapelaDiariaWidgetProvider : AppWidgetProvider() {
         for (appWidgetId in appWidgetIds) {
             updateWidget(context, appWidgetManager, appWidgetId)
         }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle,
+    ) {
+        updateWidget(context, appWidgetManager, appWidgetId)
     }
 
     companion object {
@@ -27,6 +37,10 @@ class CapelaDiariaWidgetProvider : AppWidgetProvider() {
         }
 
         fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
+            val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+            val isTall = minHeight >= 170
+
             val views = RemoteViews(context.packageName, R.layout.widget_capela_diaria)
             views.setOnClickPendingIntent(
                 android.R.id.background,
@@ -36,16 +50,41 @@ class CapelaDiariaWidgetProvider : AppWidgetProvider() {
                 R.id.widget_pray_button,
                 WidgetRefreshManager.deepLinkPendingIntent(context, "evangelizae://pray", 2000 + appWidgetId),
             )
+            views.setOnClickPendingIntent(
+                R.id.widget_chip_gospel,
+                WidgetRefreshManager.deepLinkPendingIntent(context, "evangelizae://liturgy", 2100 + appWidgetId),
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_chip_intentions,
+                WidgetRefreshManager.deepLinkPendingIntent(context, "evangelizae://intentions", 2200 + appWidgetId),
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_intention,
+                WidgetRefreshManager.deepLinkPendingIntent(context, "evangelizae://intentions", 2300 + appWidgetId),
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_gospel_box,
+                WidgetRefreshManager.deepLinkPendingIntent(context, "evangelizae://liturgy", 2400 + appWidgetId),
+            )
 
             val state = WidgetRefreshManager.loadState(context)
             val t = state.theme
 
             views.setInt(android.R.id.background, "setBackgroundResource", t.backgroundRes)
+            views.setImageViewResource(R.id.widget_arch_icon, t.archEmblemRes)
             views.setTextColor(R.id.widget_eyebrow, t.accentColor)
             views.setTextColor(R.id.widget_greeting, t.inkColor)
             views.setTextColor(R.id.widget_mystery, t.mutedColor)
             views.setTextColor(R.id.widget_progress, t.accentColor)
-            views.setTextColor(R.id.widget_intention, t.mutedColor)
+            views.setTextColor(R.id.widget_intention, t.inkColor)
+            views.setInt(R.id.widget_intention, "setBackgroundResource", t.innerCardRes)
+            views.setInt(R.id.widget_gospel_box, "setBackgroundResource", t.innerCardRes)
+            views.setTextColor(R.id.widget_gospel_ref, t.accentColor)
+            views.setTextColor(R.id.widget_gospel_text, t.inkColor)
+            views.setInt(R.id.widget_chip_gospel, "setBackgroundResource", t.chipBgRes)
+            views.setTextColor(R.id.widget_chip_gospel, t.inkColor)
+            views.setInt(R.id.widget_chip_intentions, "setBackgroundResource", t.chipBgRes)
+            views.setTextColor(R.id.widget_chip_intentions, t.inkColor)
             views.setTextViewText(R.id.widget_pray_button, state.action)
 
             if (state.isEmpty || state.isExpired) {
@@ -59,8 +98,10 @@ class CapelaDiariaWidgetProvider : AppWidgetProvider() {
                     if (state.isExpired) "Agenda offline aguardando abertura" else "Seu santuário diário de oração",
                 )
                 views.setViewVisibility(R.id.widget_progress_bar, View.GONE)
+                views.setViewVisibility(R.id.widget_progress_bar_light, View.GONE)
                 views.setViewVisibility(R.id.widget_progress, View.GONE)
                 views.setViewVisibility(R.id.widget_intention, View.GONE)
+                views.setViewVisibility(R.id.widget_gospel_box, View.GONE)
             } else {
                 views.setTextViewText(
                     R.id.widget_eyebrow,
@@ -68,7 +109,7 @@ class CapelaDiariaWidgetProvider : AppWidgetProvider() {
                 )
                 views.setTextViewText(
                     R.id.widget_greeting,
-                    state.greeting ?: state.feast ?: "Capela Diária",
+                    state.liveGreeting ?: state.greeting ?: state.feast ?: "Capela Diária",
                 )
                 val focusLine = if (state.devotion == "rosario") {
                     state.mystery ?: state.feast ?: "Mistérios de hoje"
@@ -78,21 +119,29 @@ class CapelaDiariaWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_mystery, focusLine)
 
                 if (state.progress != null && state.totalSteps > 0) {
-                    views.setViewVisibility(R.id.widget_progress_bar, View.VISIBLE)
+                    val activeBarId = if (t.isDarkSurface) R.id.widget_progress_bar else R.id.widget_progress_bar_light
+                    val inactiveBarId = if (t.isDarkSurface) R.id.widget_progress_bar_light else R.id.widget_progress_bar
+                    views.setViewVisibility(inactiveBarId, View.GONE)
+                    views.setViewVisibility(activeBarId, View.VISIBLE)
                     views.setProgressBar(
-                        R.id.widget_progress_bar,
+                        activeBarId,
                         state.totalSteps,
                         state.currentStep.coerceIn(0, state.totalSteps),
                         false,
                     )
                     views.setViewVisibility(R.id.widget_progress, View.VISIBLE)
-                    views.setTextViewText(R.id.widget_progress, state.progress)
+                    views.setTextViewText(
+                        R.id.widget_progress,
+                        state.positionLabel ?: state.progress,
+                    )
                 } else if (state.completedToday) {
                     views.setViewVisibility(R.id.widget_progress_bar, View.GONE)
+                    views.setViewVisibility(R.id.widget_progress_bar_light, View.GONE)
                     views.setViewVisibility(R.id.widget_progress, View.VISIBLE)
                     views.setTextViewText(R.id.widget_progress, "✓ Rezado hoje")
                 } else {
                     views.setViewVisibility(R.id.widget_progress_bar, View.GONE)
+                    views.setViewVisibility(R.id.widget_progress_bar_light, View.GONE)
                     views.setViewVisibility(R.id.widget_progress, View.GONE)
                 }
 
@@ -101,6 +150,17 @@ class CapelaDiariaWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_intention, "«${state.pinnedIntention}»")
                 } else {
                     views.setViewVisibility(R.id.widget_intention, View.GONE)
+                }
+
+                if (isTall && !state.gospelExcerpt.isNullOrBlank()) {
+                    views.setViewVisibility(R.id.widget_gospel_box, View.VISIBLE)
+                    views.setTextViewText(
+                        R.id.widget_gospel_ref,
+                        state.gospelReference ?: "Evangelho do dia",
+                    )
+                    views.setTextViewText(R.id.widget_gospel_text, "«${state.gospelExcerpt}»")
+                } else {
+                    views.setViewVisibility(R.id.widget_gospel_box, View.GONE)
                 }
             }
 

@@ -26,12 +26,13 @@ void main() {
 
     await tester.tap(find.text('Rosário'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
     await tester.tap(find.text('Rezar os mistérios de hoje'));
     await tester.pumpAndSettle();
 
     // Advance to step 8 (1st Mystery intro).
     for (var i = 0; i < 7; i++) {
-      await tester.tap(find.text('Próxima oração'));
+      await tester.tap(find.byTooltip('Próxima oração'));
       await tester.pumpAndSettle();
     }
     expect(find.text('Passo 8 de 73'), findsOneWidget);
@@ -40,7 +41,7 @@ void main() {
     // Enter decade -> Our Father (step 9) -> 1st Hail Mary (step 10).
     await tester.tap(find.text('Iniciar a década'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Próxima oração'));
+    await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
     expect(find.text('Passo 10 de 73'), findsOneWidget);
 

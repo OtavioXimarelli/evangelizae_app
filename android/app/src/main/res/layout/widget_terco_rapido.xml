@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_chapel"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/terco_arch_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="@null"
+            android:src="@drawable/widget_arch_emblem" />
+
+        <TextView
+            android:id="@+id/terco_eyebrow"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="TERÇO RÁPIDO"
+            android:textAllCaps="true"
+            android:textColor="#E7D4A7"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/terco_action_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:background="@drawable/widget_pill_oxblood"
+            android:gravity="center"
+            android:minWidth="64dp"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:text="Rezar"
+            android:textColor="#FFFAF0"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/terco_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:ellipsize="end"
+        android:fontFamily="serif"
+        android:maxLines="1"
+        android:text="Santo Rosário"
+        android:textColor="#F6EFE2"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/terco_position"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Toque para rezar"
+        android:textColor="#E7D4A7"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="9dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/terco_pater_bead"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:contentDescription="@null"
+            android:src="@drawable/widget_bead_pater" />
+
+        <ImageView
+            android:layout_width="8dp"
+            android:layout_height="1dp"
+            android:contentDescription="@null"
+            android:src="@drawable/widget_vestment_bar" />
+
+        <ImageView android:id="@+id/terco_bead_0" android:layout_width="12dp" android:layout_height="12dp" android:layout_weight="1" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+        <ImageView android:id="@+id/terco_bead_1" android:layout_width="12dp" android:layout_height="12dp" android:layout_weight="1" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+        <ImageView android:id="@+id/terco_bead_2" android:layout_width="12dp" android:layout_height="12dp" android:layout_weight="1" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+        <ImageView android:id="@+id/terco_bead_3" android:layout_width="12dp" android:layout_height="12dp" android:layout_weight="1" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+        <ImageView android:id="@+id/terco_bead_4" android:layout_width="12dp" android:layout_height="12dp" android:layout_weight="1" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+        <ImageView android:id="@+id/terco_bead_5" android:layout_width="12dp" android:layout_height="12dp" android:layout_weight="1" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+        <ImageView android:id="@+id/terco_bead_6" android:layout_width="12dp" android:layout_height="12dp" android:layout_weight="1" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+        <ImageView android:id="@+id/terco_bead_7" android:layout_width="12dp" android:layout_height="12dp" android:layout_weight="1" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+        <ImageView android:id="@+id/terco_bead_8" android:layout_width="12dp" android:layout_height="12dp" android:layout_weight="1" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+        <ImageView android:id="@+id/terco_bead_9" android:layout_width="12dp" android:layout_height="12dp" android:layout_weight="1" android:contentDescription="@null" android:src="@drawable/widget_dot_empty" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/terco_fruit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        android:ellipsize="end"
+        android:fontFamily="serif"
+        android:maxLines="1"
+        android:text=""
+        android:textColor="#C8C0B2"
+        android:textSize="11sp"
+        android:textStyle="italic" />
+</LinearLayout>

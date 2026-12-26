@@ -1,0 +1,359 @@
+import 'package:evangelizae_app/features/rosary/widgets/tactile_rosary_rail.dart';
+import 'package:evangelizae_app/theme/chapel_tokens.dart';
+import 'package:evangelizae_domain/evangelizae_domain.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'widget_test.dart' show FakeMobileUxPlatform, appOver, onboardedStore;
+
+Future<void> _openRosaryTab(WidgetTester tester) async {
+  await tester.pumpWidget(appOver(onboardedStore()));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Rosário'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(initTimeZoneDatabase);
+
+  testWidgets('mystery explorer switches mystery and expands a decade', (tester) async {
+    await _openRosaryTab(tester);
+
+    await tester.ensureVisible(find.textContaining('Gozosos').first);
+    await tester.tap(find.textContaining('Gozosos').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('A Anunciação do Anjo a Nossa Senhora'), findsOneWidget);
+    expect(find.text('Rezar este mistério'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('A Anunciação do Anjo a Nossa Senhora'));
+    await tester.tap(find.text('A Anunciação do Anjo a Nossa Senhora'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Lc 1, 30-31'), findsOneWidget);
+    expect(find.text('A humildade cristã'), findsOneWidget);
+  });
+
+  testWidgets('"Como rezar" tab holds the prayers and switches language', (tester) async {
+    await _openRosaryTab(tester);
+
+    // The praying tab no longer lists the prayers.
+    expect(find.text('Pai Nosso'), findsNothing);
+
+    await tester.tap(find.text('Como rezar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PASSO A PASSO'), findsOneWidget);
+    await tester.ensureVisible(find.text('Latim'));
+    await tester.tap(find.text('Latim'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Pai Nosso'));
+    await tester.tap(find.text('Pai Nosso'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Pater noster'), findsOneWidget);
+  });
+
+  testWidgets('prayer screen shows the respective bead on every phase and swipes smoothly',
+      (tester) async {
+    await _openRosaryTab(tester);
+    await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
+    await tester.tap(find.text('Rezar os mistérios de hoje'));
+    await tester.pumpAndSettle();
+
+    final rail = find.byType(TactileRosaryRail);
+    expect(rail, findsOneWidget);
+
+    // Step 1: Sign of the Cross on Crucifix
+    expect(find.text('No Crucifixo'), findsOneWidget);
+
+    // Step 2: Creed -> Step 3: Our Father large bead -> Step 4: 1st opening Hail Mary
+    await tester.tap(find.byTooltip('Próxima oração'));
+    await tester.pumpAndSettle();
+    expect(find.text('Credo · No Crucifixo'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Próxima oração'));
+    await tester.pumpAndSettle();
+    expect(find.text('Conta maior · Pai Nosso'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Próxima oração'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ave Maria 1 de 3'), findsOneWidget);
+
+    // Advance to step 8 (1st Mystery medallion) -> step 9 -> step 10 (1st Hail Mary of decade 1)
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.byTooltip('Próxima oração'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Passo 8 de 73'), findsOneWidget);
+    expect(find.text('1º mistério'), findsWidgets);
+
+    await tester.tap(find.text('Iniciar a década'));
+    await tester.pumpAndSettle();
+    expect(find.text('Conta maior · Pai Nosso'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Próxima oração'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 10 de 73'), findsOneWidget);
+    expect(find.text('Ave Maria 1 de 10'), findsOneWidget);
+
+    // Swipe rail left to advance, swipe right to go back.
+    await tester.fling(rail, const Offset(-260, 0), 900);
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 11 de 73'), findsOneWidget);
+    expect(find.text('Ave Maria 2 de 10'), findsOneWidget);
+
+    await tester.fling(rail, const Offset(260, 0), 900);
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 10 de 73'), findsOneWidget);
+    expect(find.text('Ave Maria 1 de 10'), findsOneWidget);
+  });
+
+  testWidgets('closing step shows center medal and options sheet has reading comfort & dim toggle',
+      (tester) async {
+    final now = DateTime.parse('2026-08-25T14:00:00Z');
+    final store = onboardedStore();
+    final service = PersistenceService(store: store, now: () => now);
+    var state = initRosary(service.loadPrayerSession(), now: now);
+    for (var i = 0; i < 72; i++) {
+      state = advanceStep(state, 73, now: now);
+    }
+    service.savePrayerSession(state);
+
+    await tester.pumpWidget(appOver(store, now: now));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Continuar —'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Passo 73 de 73'), findsOneWidget);
+    expect(find.text('Na Medalha'), findsOneWidget);
+    expect(find.text('Concluir o Rosário'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Opções da oração'));
+    await tester.pumpAndSettle();
+    final sheetScroll = find
+        .descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Tamanho do texto de leitura'),
+      200,
+      scrollable: sheetScroll,
+    );
+    expect(find.text('Tamanho do texto de leitura'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Suavizar barra superior durante a oração'),
+      200,
+      scrollable: sheetScroll,
+    );
+    expect(find.text('Suavizar barra superior durante a oração'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('O que é o Rosário?'),
+      200,
+      scrollable: sheetScroll,
+    );
+    expect(find.text('O que é o Rosário?'), findsOneWidget);
+  });
+
+  testWidgets('Sao Jose and Lagrimas also render TactileRosaryRail', (tester) async {
+    await _openRosaryTab(tester);
+    await tester.ensureVisible(find.text('Terço de São José'));
+    await tester.tap(find.text('Rezar esta devoção').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(TactileRosaryRail), findsOneWidget);
+    expect(find.text('No Crucifixo'), findsOneWidget);
+
+    await tester.tap(find.text('Pausar'));
+    await tester.pumpAndSettle();
+
+    // Drag carousel left if needed and start Coroa das Lágrimas.
+    final lagrimasButton = find.text('Rezar esta devoção').last;
+    await tester.ensureVisible(lagrimasButton);
+    await tester.pumpAndSettle();
+    await tester.tap(lagrimasButton);
+    await tester.pumpAndSettle();
+    // Confirm replacing in-progress São José session.
+    if (find.text('Continuar').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Continuar'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byType(TactileRosaryRail), findsOneWidget);
+    expect(find.text('No Crucifixo'), findsOneWidget);
+  });
+
+  testWidgets('bead rail gives tactile haptic feedback both forward and backward',
+      (tester) async {
+    final store = onboardedStore();
+    final platform = FakeMobileUxPlatform();
+    PersistenceService(store: store).saveMobileUx(
+      MobileUxPreferences.initial.copyWith(hapticsEnabled: true),
+    );
+
+    await tester.pumpWidget(appOver(store, platform: platform));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rosário'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
+    await tester.tap(find.text('Rezar os mistérios de hoje'));
+    await tester.pumpAndSettle();
+
+    final rail = find.byType(TactileRosaryRail);
+
+    // Forward via swipe -> step 2
+    await tester.fling(rail, const Offset(-260, 0), 900);
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 2 de 73'), findsOneWidget);
+    final ticksAfterFwd1 = platform.beadTickCount + platform.featherTickCount;
+    expect(ticksAfterFwd1, greaterThan(0));
+
+    // Forward via right-side tap -> step 3
+    final rect = tester.getRect(rail);
+    await tester.tapAt(Offset(rect.right - 24, rect.center.dy));
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 3 de 73'), findsOneWidget);
+    final ticksAfterFwd2 = platform.beadTickCount + platform.featherTickCount;
+    expect(ticksAfterFwd2, greaterThan(ticksAfterFwd1));
+
+    // Backward via swipe right -> step 2 (must also emit tactile feedback!)
+    await tester.fling(rail, const Offset(260, 0), 900);
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 2 de 73'), findsOneWidget);
+    final ticksAfterBack1 = platform.beadTickCount + platform.featherTickCount;
+    expect(ticksAfterBack1, greaterThan(ticksAfterFwd2));
+
+    // Backward via left-side tap -> step 1 (must also emit tactile feedback!)
+    await tester.tapAt(Offset(rect.left + 24, rect.center.dy));
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 1 de 73'), findsOneWidget);
+    final ticksAfterBack2 = platform.beadTickCount + platform.featherTickCount;
+    expect(ticksAfterBack2, greaterThan(ticksAfterBack1));
+  });
+
+  testWidgets('tapping a bead 2 steps left jumps directly to that previous prayer',
+      (tester) async {
+    await _openRosaryTab(tester);
+    await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
+    await tester.tap(find.text('Rezar os mistérios de hoje'));
+    await tester.pumpAndSettle();
+
+    // Advance to step 4 (index 3: 1st opening Hail Mary).
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byTooltip('Próxima oração'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Passo 4 de 73'), findsOneWidget);
+
+    // Bead spacing is 50dp; tapping 100dp left of center hits index 1 (step 2).
+    final rail = find.byType(TactileRosaryRail);
+    final rect = tester.getRect(rail);
+    await tester.tapAt(Offset(rect.center.dx - 100, rect.bottom - 38));
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 2 de 73'), findsOneWidget);
+  });
+
+  testWidgets('inline Latin switch renders complete Latin Offering and Both mode',
+      (tester) async {
+    await _openRosaryTab(tester);
+    await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
+    await tester.tap(find.text('Rezar os mistérios de hoje'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Latim'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Oblatio:'), findsOneWidget);
+    expect(find.textContaining('Immaculatum Cor Mariae'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Português e Latim'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Oferecimento:'), findsOneWidget);
+    expect(find.textContaining('Oblatio:'), findsOneWidget);
+  });
+
+  testWidgets('contemplative mode, clauses, closing litany and decade intention pairing work',
+      (tester) async {
+    final now = DateTime.parse('2026-08-25T14:00:00Z');
+    final store = onboardedStore();
+    final service = PersistenceService(store: store, now: () => now);
+    var session = initRosary(service.loadPrayerSession(), now: now);
+    session = addIntention(session, 'Pela minha família');
+    session = addIntention(session, 'Pela paz no mundo');
+    service.savePrayerSession(session);
+
+    await tester.pumpWidget(appOver(store, now: now));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Continuar —'));
+    await tester.pumpAndSettle();
+
+    // Open options sheet and enable Contemplative mode, Hail Mary clauses, and Closing Litany.
+    await tester.tap(find.byTooltip('Opções da oração'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Contemplativo'));
+    await tester.pumpAndSettle();
+    final sheetScroll = find
+        .descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Cláusulas contemplativas na Ave Maria'),
+      200,
+      scrollable: sheetScroll,
+    );
+    await tester.ensureVisible(find.text('Cláusulas contemplativas na Ave Maria'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cláusulas contemplativas na Ave Maria'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Incluir Oração Final, Sub Tuum e Ladainha'),
+      200,
+      scrollable: sheetScroll,
+    );
+    await tester.ensureVisible(find.text('Incluir Oração Final, Sub Tuum e Ladainha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Incluir Oração Final, Sub Tuum e Ladainha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Fechar'));
+    await tester.pumpAndSettle();
+
+    // Total steps expanded from 73 to 76.
+    expect(find.text('Passo 1 de 76'), findsOneWidget);
+
+    // Advance to step 10 (1st Hail Mary of 1st decade).
+    for (var i = 0; i < 9; i++) {
+      await tester.tap(
+        i == 7 ? find.text('Iniciar a década') : find.byTooltip('Próxima oração'),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Passo 10 de 76'), findsOneWidget);
+    expect(find.text('Ver texto da oração'), findsOneWidget);
+    expect(find.textContaining('Pela minha família'), findsWidgets);
+
+    // Peek at the full prayer text and verify the contemplative clause is inserted.
+    await tester.ensureVisible(find.text('Ver texto da oração'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ver texto da oração'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('suou sangue no Horto'), findsOneWidget);
+  });
+
+  test('ChapelTokens maintains WCAG AA contrast across light, dark, and all liturgical seasons',
+      () {
+    double ratio(Color a, Color b) {
+      final l1 = a.computeLuminance();
+      final l2 = b.computeLuminance();
+      final hi = l1 > l2 ? l1 : l2;
+      final lo = l1 > l2 ? l2 : l1;
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      final base = brightness == Brightness.dark ? ChapelTokens.dark : ChapelTokens.light;
+      expect(ratio(base.ink, base.paper), greaterThanOrEqualTo(4.5));
+      expect(ratio(base.mutedInk, base.paper), greaterThanOrEqualTo(4.5));
+      expect(ratio(base.mutedInk, base.paperDeep), greaterThanOrEqualTo(4.5));
+      expect(ratio(base.onOxblood, base.oxblood), greaterThanOrEqualTo(4.5));
+
+      for (final season in LiturgicalSeason.values) {
+        final themed = base.withSeason(season, brightness);
+        expect(ratio(themed.seasonAccent, themed.paper), greaterThanOrEqualTo(4.5));
+        expect(ratio(themed.onSeasonAccent, themed.seasonAccent), greaterThanOrEqualTo(4.5));
+      }
+    }
+  });
+}

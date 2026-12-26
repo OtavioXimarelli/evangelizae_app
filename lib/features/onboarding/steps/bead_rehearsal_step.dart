@@ -379,7 +379,7 @@ class _RehearsalBeadCord extends StatelessWidget {
                               fontSize: i == 1 ? 15 : 17,
                               fontWeight: FontWeight.w700,
                               color: activeNode == i
-                                  ? const Color(0xFFFFFAF0)
+                                  ? tokens.onOxblood
                                   : i < activeNode
                                       ? tokens.seasonAccent
                                       : tokens.ink,

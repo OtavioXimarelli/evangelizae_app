@@ -99,5 +99,66 @@ void main() {
       expect(excerpt.endsWith('…'), isTrue);
       expect(excerpt.contains('\n'), isFalse);
     });
+
+    test('includes firstName, prayedDaysThisWeek, isToday, decades, psalmRefrain and bead position', () {
+      final now = DateTime.parse('2026-08-25T15:00:00Z');
+      const liturgy = DailyLiturgy(
+        date: '2026-08-25',
+        title: 'Terça-feira da 21ª Semana',
+        color: LiturgicalColor.green,
+        collect: null,
+        offerings: null,
+        communion: null,
+        source: LiturgySource(
+          provider: 'test',
+          fetchedAt: '2026-08-25T00:00:00Z',
+          freshness: LiturgyFreshness.embedded,
+        ),
+        groups: [
+          LiturgyGroup(
+            kind: ReadingKind.psalm,
+            items: [
+              LiturgyReading(
+                title: 'Salmo Responsorial',
+                reference: 'Sl 22',
+                refrain: 'O Senhor é o meu pastor, nada me faltará.',
+                text: 'O Senhor é o meu pastor...',
+              ),
+            ],
+          ),
+        ],
+      );
+
+      final snapshot = buildHomeWidgetSnapshot(
+        now: now,
+        firstName: 'Clara',
+        weekCompleted: const [true, false, true, false, false, true, true],
+        daysLiturgy: const [liturgy],
+        activePrayer: const HomeWidgetSnapshotActivePrayer(
+          devotion: 'rosario',
+          mysteryType: 'dolorosos',
+          currentStep: 13,
+          totalSteps: 76,
+          positionLabel: '1º mistério · Ave Maria 4 de 10',
+          activeDecade: 1,
+          activeBeadInDecade: 4,
+          totalBeadsInDecade: 10,
+          activeMysteryName: 'A Agonia de Jesus no Jardim das Oliveiras',
+          activeMysteryFruit: 'A contrição pelos nossos pecados',
+        ),
+      );
+
+      final decoded = HomeWidgetSnapshot.fromJson(jsonDecode(jsonEncode(snapshot.toJson())));
+      expect(decoded.firstName, 'Clara');
+      expect(decoded.prayedDaysThisWeek, 4);
+      expect(decoded.week.last['isToday'], isTrue);
+      expect(decoded.week.first['isToday'], isFalse);
+      expect((decoded.days.first['decades'] as List).length, 5);
+      expect(decoded.days.first['psalmRefrain'], 'O Senhor é o meu pastor, nada me faltará.');
+      expect(decoded.activePrayer?.positionLabel, '1º mistério · Ave Maria 4 de 10');
+      expect(decoded.activePrayer?.activeBeadInDecade, 4);
+      expect(decoded.activePrayer?.totalBeadsInDecade, 10);
+      expect(decoded.activePrayer?.activeDecade, 1);
+    });
   });
 }

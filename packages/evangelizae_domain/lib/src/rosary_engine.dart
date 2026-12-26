@@ -45,7 +45,13 @@ class DecadeMystery {
     required this.scriptureEn,
     required this.fruitPt,
     required this.fruitEn,
+    this.meditationPt,
+    this.meditationEn,
   });
+
+  /// Optional meditation text for the decade (content supplied later).
+  final String? meditationPt;
+  final String? meditationEn;
 
   final int decadeNumber;
   final String namePt;

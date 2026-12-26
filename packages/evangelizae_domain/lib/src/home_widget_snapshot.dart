@@ -22,18 +22,36 @@ class HomeWidgetSnapshotActivePrayer {
     this.mysteryType,
     required this.currentStep,
     required this.totalSteps,
+    this.positionLabel,
+    this.activeDecade,
+    this.activeBeadInDecade,
+    this.totalBeadsInDecade,
+    this.activeMysteryName,
+    this.activeMysteryFruit,
   });
 
   final String devotion;
   final String? mysteryType;
   final int currentStep;
   final int totalSteps;
+  final String? positionLabel;
+  final int? activeDecade;
+  final int? activeBeadInDecade;
+  final int? totalBeadsInDecade;
+  final String? activeMysteryName;
+  final String? activeMysteryFruit;
 
   Map<String, Object?> toJson() => <String, Object?>{
         'devotion': devotion,
         if (mysteryType != null) 'mysteryType': mysteryType,
         'currentStep': currentStep,
         'totalSteps': totalSteps,
+        if (positionLabel != null) 'positionLabel': positionLabel,
+        if (activeDecade != null) 'activeDecade': activeDecade,
+        if (activeBeadInDecade != null) 'activeBeadInDecade': activeBeadInDecade,
+        if (totalBeadsInDecade != null) 'totalBeadsInDecade': totalBeadsInDecade,
+        if (activeMysteryName != null) 'activeMysteryName': activeMysteryName,
+        if (activeMysteryFruit != null) 'activeMysteryFruit': activeMysteryFruit,
       };
 
   factory HomeWidgetSnapshotActivePrayer.fromJson(Object? value) {
@@ -44,6 +62,16 @@ class HomeWidgetSnapshotActivePrayer {
       mysteryType: map['mysteryType'] is String ? map['mysteryType'] as String : null,
       currentStep: map['currentStep'] is int ? map['currentStep'] as int : 1,
       totalSteps: map['totalSteps'] is int ? map['totalSteps'] as int : 1,
+      positionLabel: map['positionLabel'] is String ? map['positionLabel'] as String : null,
+      activeDecade: map['activeDecade'] is int ? map['activeDecade'] as int : null,
+      activeBeadInDecade:
+          map['activeBeadInDecade'] is int ? map['activeBeadInDecade'] as int : null,
+      totalBeadsInDecade:
+          map['totalBeadsInDecade'] is int ? map['totalBeadsInDecade'] as int : null,
+      activeMysteryName:
+          map['activeMysteryName'] is String ? map['activeMysteryName'] as String : null,
+      activeMysteryFruit:
+          map['activeMysteryFruit'] is String ? map['activeMysteryFruit'] as String : null,
     );
   }
 }
@@ -54,9 +82,11 @@ class HomeWidgetSnapshot {
     required this.generatedAt,
     required this.timeZone,
     required this.palette,
+    this.firstName,
     this.greeting,
     required this.preferredDevotion,
     required this.completedToday,
+    this.prayedDaysThisWeek = 0,
     this.activePrayer,
     this.pinnedIntention,
     required this.week,
@@ -67,9 +97,11 @@ class HomeWidgetSnapshot {
   final String generatedAt;
   final String timeZone;
   final String palette;
+  final String? firstName;
   final String? greeting;
   final String preferredDevotion;
   final bool completedToday;
+  final int prayedDaysThisWeek;
   final HomeWidgetSnapshotActivePrayer? activePrayer;
   final String? pinnedIntention;
   final List<Map<String, Object?>> week;
@@ -80,9 +112,11 @@ class HomeWidgetSnapshot {
         'generatedAt': generatedAt,
         'timeZone': timeZone,
         'palette': palette,
+        if (firstName != null) 'firstName': firstName,
         if (greeting != null) 'greeting': greeting,
         'preferredDevotion': preferredDevotion,
         'completedToday': completedToday,
+        'prayedDaysThisWeek': prayedDaysThisWeek,
         if (activePrayer != null) 'activePrayer': activePrayer!.toJson(),
         if (pinnedIntention != null) 'pinnedIntention': pinnedIntention,
         'week': week,
@@ -98,14 +132,19 @@ class HomeWidgetSnapshot {
     final days = map['days'] is List
         ? [for (final e in (map['days'] as List).whereType<Map>()) Map<String, Object?>.from(e)]
         : <Map<String, Object?>>[];
+    final fallbackPrayedCount = week.where((w) => w['completed'] == true).length;
     return HomeWidgetSnapshot(
       schemaVersion: map['schemaVersion'] is int ? map['schemaVersion'] as int : 1,
       generatedAt: map['generatedAt'] is String ? map['generatedAt'] as String : '',
       timeZone: map['timeZone'] is String ? map['timeZone'] as String : 'America/Sao_Paulo',
       palette: map['palette'] is String ? map['palette'] as String : 'chapelGreen',
+      firstName: map['firstName'] is String ? map['firstName'] as String : null,
       greeting: map['greeting'] is String ? map['greeting'] as String : null,
       preferredDevotion: map['preferredDevotion'] is String ? map['preferredDevotion'] as String : 'rosario',
       completedToday: map['completedToday'] == true,
+      prayedDaysThisWeek: map['prayedDaysThisWeek'] is int
+          ? map['prayedDaysThisWeek'] as int
+          : fallbackPrayedCount,
       activePrayer: map['activePrayer'] == null
           ? null
           : HomeWidgetSnapshotActivePrayer.fromJson(map['activePrayer']),
@@ -146,6 +185,31 @@ String? extractGospelExcerpt(DailyLiturgy? liturgy) {
 
 bool _isHighSurrogate(int cu) => cu >= 0xD800 && cu <= 0xDBFF;
 
+/// Extracts the Responsorial Psalm refrain for expanded Gospel widgets.
+String? extractPsalmRefrain(DailyLiturgy? liturgy) {
+  if (liturgy == null) return null;
+  for (final group in liturgy.groups) {
+    if (group.kind == ReadingKind.psalm && group.items.isNotEmpty) {
+      final raw = group.items.first.refrain;
+      if (raw == null) continue;
+      final text = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+      if (text.isEmpty) continue;
+      const limit = 180;
+      if (text.length <= limit) return text;
+      var cut = limit;
+      while (cut > 0 && text.codeUnitAt(cut - 1) != 0x20) {
+        cut -= 1;
+      }
+      if (cut == 0) cut = limit;
+      if (cut > 0 && _isHighSurrogate(text.codeUnitAt(cut - 1))) {
+        cut -= 1;
+      }
+      return '${text.substring(0, cut).trimRight()}…';
+    }
+  }
+  return null;
+}
+
 // Aliases
 String? gospelExcerpt(DailyLiturgy? liturgy) => extractGospelExcerpt(liturgy);
 String? extractGospelPreview(DailyLiturgy? liturgy) => extractGospelExcerpt(liturgy);
@@ -183,6 +247,7 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
   required DateTime now,
   String timeZone = 'America/Sao_Paulo',
   String palette = 'chapelGreen',
+  String? firstName,
   String? greeting,
   String preferredDevotion = 'rosario',
   bool completedToday = false,
@@ -202,14 +267,17 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
 
   final todayCal = getCalendarDateInTimeZone(now);
   final week = <Map<String, Object?>>[];
+  var prayedDaysThisWeek = 0;
   for (var i = 0; i < 7; i++) {
     final d = todayCal.subtract(Duration(days: 6 - i));
     final key = getDateKeyFromLocalDate(d);
     final completed = i < weekCompleted.length ? weekCompleted[i] : false;
+    if (completed) prayedDaysThisWeek += 1;
     week.add(<String, Object?>{
       'date': key,
       'weekday': weekLabels != null && i < weekLabels.length ? weekLabels[i] : _weekdayLabel(d),
       'completed': completed,
+      'isToday': i == 6,
     });
   }
   final days = <Map<String, Object?>>[];
@@ -224,6 +292,10 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
         mysteryGroup != null && mysteryGroup.decades.isNotEmpty
             ? mysteryGroup.decades.first.fruitPt
             : null;
+    final decadeNames = mysteryGroup == null
+        ? null
+        : [for (final dec in mysteryGroup.decades) dec.namePt];
+    final psalmRefrain = extractPsalmRefrain(liturgy);
     days.add(<String, Object?>{
       'date': key,
       'season': season.name,
@@ -233,6 +305,8 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
       'mysteryType': mysteryTypeNames[mystery],
       'mysteryLabel': mysteryLabels?[mystery] ?? _defaultMysteryLabels[mystery]!,
       if (firstFruit != null) 'mysteryFruit': firstFruit,
+      if (decadeNames != null) 'decades': decadeNames,
+      if (psalmRefrain != null) 'psalmRefrain': psalmRefrain,
       'devotion': resolvedDevotionName,
       'devotionLabel': resolvedDevotionLabel,
       'gospel': liturgy == null
@@ -254,9 +328,11 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
     generatedAt: jsIsoString(now),
     timeZone: timeZone,
     palette: palette,
+    firstName: firstName,
     greeting: greeting,
     preferredDevotion: resolvedDevotionName,
     completedToday: completedToday,
+    prayedDaysThisWeek: prayedDaysThisWeek,
     activePrayer: activePrayer,
     pinnedIntention: pinnedIntention,
     week: week,
@@ -283,6 +359,7 @@ HomeWidgetSnapshot buildSnapshot({
   required DateTime now,
   String timeZone = 'America/Sao_Paulo',
   String palette = 'chapelGreen',
+  String? firstName,
   String? greeting,
   String preferredDevotion = 'rosario',
   bool completedToday = false,
@@ -299,6 +376,7 @@ HomeWidgetSnapshot buildSnapshot({
       now: now,
       timeZone: timeZone,
       palette: palette,
+      firstName: firstName,
       greeting: greeting,
       preferredDevotion: preferredDevotion,
       completedToday: completedToday,

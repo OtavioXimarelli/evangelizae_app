@@ -8,5 +8,6 @@ struct EvangelizaeWidgetsBundle: WidgetBundle {
     MisterioDiaWidget()
     EvangelhoDiaWidget()
     RitmoIntencaoWidget()
+    TercoRapidoWidget()
   }
 }

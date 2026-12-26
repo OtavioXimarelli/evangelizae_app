@@ -16,9 +16,41 @@ Future<HomeWidgetSnapshot> buildHomeWidgetSnapshotFromRef(WidgetRef ref) async {
   final book = ref.read(intentionsBookProvider);
 
   final hasInProgress = session.sessionStartedAt != null && !session.isCompleted;
-  final totalSteps = hasInProgress
-      ? buildDevotionSequence(session.activeDevotion, mysteryType: session.activeMysteryType).length
-      : 0;
+  final activeSteps = hasInProgress
+      ? buildEnrichedDevotionSequence(
+          session.activeDevotion,
+          mysteryType: session.activeMysteryType,
+          includeHailMaryClauses: mobileUx.hailMaryClausesEnabled,
+          includeClosingLitany: mobileUx.includeClosingLitany,
+        )
+      : const <RosaryStep>[];
+  final totalSteps = activeSteps.length;
+  HomeWidgetSnapshotActivePrayer? activePrayer;
+  if (hasInProgress && activeSteps.isNotEmpty) {
+    final safeIdx = session.currentStepIndex.clamp(0, activeSteps.length - 1);
+    final step = activeSteps[safeIdx];
+    final track = buildRosaryBeadTrack(activeSteps);
+    final node = track.nodes[safeIdx];
+    final isSmallBead = node.shape == RosaryBeadShape.smallAve;
+    final positionLabel = step.decadeNumber != null &&
+            session.activeDevotion == DevotionType.rosario
+        ? '${step.decadeNumber}º mistério · ${node.labelPt}'
+        : node.labelPt;
+    activePrayer = HomeWidgetSnapshotActivePrayer(
+      devotion: devotionTypeNames[session.activeDevotion] ?? 'rosario',
+      mysteryType: session.activeDevotion == DevotionType.rosario
+          ? mysteryTypeNames[session.activeMysteryType]
+          : null,
+      currentStep: safeIdx + 1,
+      totalSteps: totalSteps == 0 ? 1 : totalSteps,
+      positionLabel: positionLabel,
+      activeDecade: step.decadeNumber,
+      activeBeadInDecade: isSmallBead ? node.indexInRun : null,
+      totalBeadsInDecade: isSmallBead ? node.runLength : null,
+      activeMysteryName: step.mystery?.namePt,
+      activeMysteryFruit: step.mystery?.fruitPt,
+    );
+  }
   final stats = getPrayerStats(session.completions, now);
 
   String? pinned;
@@ -60,19 +92,11 @@ Future<HomeWidgetSnapshot> buildHomeWidgetSnapshotFromRef(WidgetRef ref) async {
   return buildHomeWidgetSnapshot(
     now: now,
     palette: mobileUx.widgetPalette.name,
+    firstName: trimmedName.isNotEmpty ? trimmedName : null,
     greeting: greeting,
     preferredDevotion: devotionTypeNames[mobileUx.preferredDevotion] ?? 'rosario',
     completedToday: stats.completedToday,
-    activePrayer: hasInProgress
-        ? HomeWidgetSnapshotActivePrayer(
-            devotion: devotionTypeNames[session.activeDevotion] ?? 'rosario',
-            mysteryType: session.activeDevotion == DevotionType.rosario
-                ? mysteryTypeNames[session.activeMysteryType]
-                : null,
-            currentStep: session.currentStepIndex + 1,
-            totalSteps: totalSteps == 0 ? 1 : totalSteps,
-          )
-        : null,
+    activePrayer: activePrayer,
     pinnedIntention: pinned,
     weekCompleted: weekCompleted,
     daysLiturgy: daysLiturgy,

@@ -9,6 +9,7 @@ import '../onboarding/onboarding_page.dart';
 import '../onboarding/welcome_page.dart';
 import '../shared/chapel_page_scaffold.dart';
 import 'info_pages.dart';
+import 'widgets/widget_palette_preview.dart';
 
 /// Settings tab: reading comfort (with live preview), theme, prayer window,
 /// optional name, internal & OS daily reminder, feather-light haptics (off by
@@ -28,6 +29,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   late final TextEditingController _nameController;
   late final Future<String> _appVersionFuture;
   bool _osReminderDenied = false;
+  bool _canPinWidgets = false;
 
   @override
   void initState() {
@@ -36,6 +38,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       text: ref.read(preferencesProvider).firstName,
     );
     _appVersionFuture = ref.read(mobileUxPlatformProvider).getAppVersion();
+    _loadCanPinWidgets();
+  }
+
+  Future<void> _loadCanPinWidgets() async {
+    final supported = await ref.read(mobileUxPlatformProvider).canPinWidgets();
+    if (!mounted) return;
+    setState(() => _canPinWidgets = supported);
   }
 
   @override
@@ -463,6 +472,33 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   selected: mobileUx.widgetPalette,
                   onSelected: (p) => ref.read(mobileUxProvider.notifier).setWidgetPalette(p),
                 ),
+                const SizedBox(height: 14),
+                const WidgetPalettePreview(),
+                if (_canPinWidgets) ...[
+                  const SizedBox(height: 14),
+                  OutlinedButton.icon(
+                    onPressed: () => showPinWidgetSheet(
+                      context: context,
+                      onPin: (kind) async {
+                        final requested =
+                            await ref.read(mobileUxPlatformProvider).requestPinWidget(kind);
+                        if (!context.mounted) return requested;
+                        if (!requested) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Seu launcher não permitiu adicionar o widget automaticamente.',
+                              ),
+                            ),
+                          );
+                        }
+                        return requested;
+                      },
+                    ),
+                    icon: const Icon(Icons.widgets_outlined, size: 18),
+                    label: const Text('Adicionar widget à tela inicial'),
+                  ),
+                ],
               ],
             ),
           ),

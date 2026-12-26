@@ -273,6 +273,21 @@ class MobileUxNotifier extends Notifier<MobileUxPreferences> {
   void markFeedbackPrompted(String dateKey) =>
       _save(state.copyWith(lastFeedbackPromptDate: dateKey));
 
+  void setPrayerDisplayMode(PrayerDisplayMode mode) =>
+      _save(state.copyWith(prayerDisplayMode: mode));
+
+  void setPrayerLanguageMode(PrayerLanguageMode mode) =>
+      _save(state.copyWith(prayerLanguageMode: mode));
+
+  void setHailMaryClausesEnabled(bool enabled) =>
+      _save(state.copyWith(hailMaryClausesEnabled: enabled));
+
+  void setIncludeClosingLitany(bool enabled) =>
+      _save(state.copyWith(includeClosingLitany: enabled));
+
+  void setMysterySilenceCueEnabled(bool enabled) =>
+      _save(state.copyWith(mysterySilenceCueEnabled: enabled));
+
   /// Enables or disables the single daily OS notification reminder.
   /// Requests runtime permission when turning on; cancels immediately when
   /// turning off. Returns whether the reminder ended up enabled.
@@ -364,6 +379,7 @@ class PrayerSessionNotifier extends Notifier<PrayerSessionState> {
   void back() => _commit(previousStep(state));
 
   void jumpTo(int index) => _commit(setStep(state, index));
+
 
   void addIntentionText(String intention) => _commit(addIntention(state, intention));
 

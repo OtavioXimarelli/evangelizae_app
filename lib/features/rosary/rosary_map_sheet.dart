@@ -247,7 +247,7 @@ class _RingMedallion extends StatelessWidget {
             ? tokens.seasonAccent.withValues(alpha: 0.18)
             : tokens.paper;
     final fg = containsCurrent
-        ? const Color(0xFFFFFAF0)
+        ? tokens.onOxblood
         : isCompleted
             ? tokens.seasonAccent
             : isReachable
@@ -431,7 +431,7 @@ class _StepRowTile extends StatelessWidget {
             fontSize: 11.5,
             fontWeight: FontWeight.w700,
             color: isCurrent
-                ? const Color(0xFFFFFAF0)
+                ? tokens.onOxblood
                 : isDone
                     ? tokens.success
                     : tokens.mutedInk,

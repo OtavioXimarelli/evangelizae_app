@@ -161,6 +161,7 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 
         // Guided Prayer Screen
+        await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
         await tester.tap(find.text('Rezar os mistérios de hoje'));
         await tester.pumpAndSettle();
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -227,9 +228,15 @@ void main() {
     await tester.tap(find.text('Abrir caderno'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Pela paz no mundo');
+    await tester.ensureVisible(find.text('Adicionar ao caderno'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Adicionar ao caderno'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    if (find.bySemanticsLabel('Dispensar').evaluate().isNotEmpty) {
+      await tester.tap(find.bySemanticsLabel('Dispensar'));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.byTooltip('Fechar'));
     await tester.pumpAndSettle();
 
@@ -237,7 +244,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    await tester.scrollUntilVisible(find.text('Rezar os mistérios de hoje'), 200);
+    await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rezar os mistérios de hoje'));
     await tester.pumpAndSettle();

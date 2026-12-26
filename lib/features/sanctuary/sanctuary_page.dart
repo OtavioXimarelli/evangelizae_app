@@ -87,8 +87,9 @@ class SanctuaryPage extends ConsumerWidget {
             Daypart.night => l10n.mobileSanctuaryRhythmEvening,
           };
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final heroBadgeColor = displayLiturgy != null
-        ? _vestmentColor(displayLiturgy.color, tokens)
+        ? _vestmentColor(displayLiturgy.color, tokens, onDark: true)
         : tokens.seasonAccent;
 
     final firstDecade = rosaryMysteries[dayContext.mystery]?.decades.firstOrNull;
@@ -599,7 +600,11 @@ class SanctuaryPage extends ConsumerWidget {
                             Container(
                               width: 4,
                               decoration: BoxDecoration(
-                                color: _vestmentColor(displayLiturgy.color, tokens),
+                                color: _vestmentColor(
+                                  displayLiturgy.color,
+                                  tokens,
+                                  onDark: isDark,
+                                ),
                                 borderRadius: BorderRadius.circular(999),
                               ),
                             ),
@@ -717,12 +722,19 @@ class SanctuaryPage extends ConsumerWidget {
     );
   }
 
-  Color _vestmentColor(LiturgicalColor color, ChapelTokens tokens) => switch (color) {
+  Color _vestmentColor(
+    LiturgicalColor color,
+    ChapelTokens tokens, {
+    required bool onDark,
+  }) =>
+      switch (color) {
         LiturgicalColor.green => tokens.success,
         LiturgicalColor.white => tokens.brass,
         LiturgicalColor.red => tokens.oxblood,
-        LiturgicalColor.purple => const Color(0xFF5C4A72),
-        LiturgicalColor.rose => const Color(0xFFB56B7A),
+        LiturgicalColor.purple =>
+          onDark ? const Color(0xFFA99BC4) : const Color(0xFF5C4A72),
+        LiturgicalColor.rose =>
+          onDark ? const Color(0xFFDF858A) : const Color(0xFF9E475B),
       };
 }
 
@@ -1178,7 +1190,7 @@ class _DayDot extends StatelessWidget {
                 child: prayed
                     ? Opacity(
                         opacity: reveal,
-                        child: const Icon(Icons.check, size: 14, color: Color(0xFFFFFAF0)),
+                        child: Icon(Icons.check, size: 14, color: tokens.onSeasonAccent),
                       )
                     : null,
               ),

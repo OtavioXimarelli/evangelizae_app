@@ -57,9 +57,9 @@ class StorageKeys {
   static const String liturgySyncMeta = 'evangelizae-liturgy-sync-v1';
 
   /// Mobile-only UX settings (`MobileUxPreferences`), envelope
-  /// `{state: {...}, version: 6}` (migrates cleanly from v1–v5).
+  /// `{state: {...}, version: 7}` (migrates cleanly from v1–v6).
   static const String mobileUx = 'evangelizae-mobile-ux';
-  static const int mobileUxVersion = 6;
+  static const int mobileUxVersion = 7;
 
   /// Persistent intention book (`IntentionsBookState`), envelope
   /// `{state: {...}, version: 1}`.
@@ -351,6 +351,15 @@ Map<String, Object?> migrateMobileUx(Map<String, Object?> persisted, int version
   if (version < 6) {
     result['lastFeedbackPromptDate'] = result['lastFeedbackPromptDate'];
   }
+  if (version < 7) {
+    result['prayerDisplayMode'] = result['prayerDisplayMode'] ?? 'guided';
+    result['prayerLanguageMode'] = result['prayerLanguageMode'] ?? 'pt';
+    result['hailMaryClausesEnabled'] =
+        result['hailMaryClausesEnabled'] ?? false;
+    result['includeClosingLitany'] = result['includeClosingLitany'] ?? false;
+    result['mysterySilenceCueEnabled'] =
+        result['mysterySilenceCueEnabled'] ?? false;
+  }
   return result;
 }
 
@@ -364,6 +373,11 @@ Map<String, Object?> mobileUxToJson(MobileUxPreferences ux) => <String, Object?>
       'personalizePromptDismissed': ux.personalizePromptDismissed,
       'prayerTapHintSeen': ux.prayerTapHintSeen,
       'lastFeedbackPromptDate': ux.lastFeedbackPromptDate,
+      'prayerDisplayMode': prayerDisplayModeNames[ux.prayerDisplayMode],
+      'prayerLanguageMode': prayerLanguageModeNames[ux.prayerLanguageMode],
+      'hailMaryClausesEnabled': ux.hailMaryClausesEnabled,
+      'includeClosingLitany': ux.includeClosingLitany,
+      'mysterySilenceCueEnabled': ux.mysterySilenceCueEnabled,
     };
 
 MobileUxPreferences mobileUxFromEnvelope(Object? raw) {
@@ -399,5 +413,20 @@ MobileUxPreferences mobileUxFromEnvelope(Object? raw) {
     lastFeedbackPromptDate: state['lastFeedbackPromptDate'] is String
         ? state['lastFeedbackPromptDate'] as String
         : null,
+    prayerDisplayMode: prayerDisplayModeNames.entries
+        .firstWhere(
+          (entry) => entry.value == state['prayerDisplayMode'],
+          orElse: () => const MapEntry(PrayerDisplayMode.guided, 'guided'),
+        )
+        .key,
+    prayerLanguageMode: prayerLanguageModeNames.entries
+        .firstWhere(
+          (entry) => entry.value == state['prayerLanguageMode'],
+          orElse: () => const MapEntry(PrayerLanguageMode.pt, 'pt'),
+        )
+        .key,
+    hailMaryClausesEnabled: _jsBoolean(state['hailMaryClausesEnabled']),
+    includeClosingLitany: _jsBoolean(state['includeClosingLitany']),
+    mysterySilenceCueEnabled: _jsBoolean(state['mysterySilenceCueEnabled']),
   );
 }

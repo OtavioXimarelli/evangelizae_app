@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Terço de São José'), findsWidgets);
-    await tester.tap(find.text('Próxima oração'));
+    await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pausar'));
     await tester.pumpAndSettle();
@@ -254,7 +254,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Apagar todos os dados locais'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continuar'));
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Continuar')));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.descendant(of: find.byType(BottomSheet), matching: find.byType(TextField)),
@@ -280,7 +280,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Apagar todos os dados locais'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continuar'));
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Continuar')));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.descendant(of: find.byType(BottomSheet), matching: find.byType(TextField)),

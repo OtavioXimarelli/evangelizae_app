@@ -20,6 +20,23 @@ const widgetPaletteNames = {
   WidgetPalette.systemAuto: 'systemAuto',
 };
 
+/// How prayer text is framed during the Rosary.
+enum PrayerDisplayMode { guided, contemplative }
+
+const prayerDisplayModeNames = {
+  PrayerDisplayMode.guided: 'guided',
+  PrayerDisplayMode.contemplative: 'contemplative',
+};
+
+/// Language displayed inside the prayer folio card.
+enum PrayerLanguageMode { pt, la, both }
+
+const prayerLanguageModeNames = {
+  PrayerLanguageMode.pt: 'pt',
+  PrayerLanguageMode.la: 'la',
+  PrayerLanguageMode.both: 'both',
+};
+
 const prayerFamiliarityNames = {
   PrayerFamiliarity.unset: 'unset',
   PrayerFamiliarity.beginner: 'beginner',
@@ -38,6 +55,11 @@ class MobileUxPreferences {
     this.personalizePromptDismissed = false,
     this.prayerTapHintSeen = false,
     this.lastFeedbackPromptDate,
+    this.prayerDisplayMode = PrayerDisplayMode.guided,
+    this.prayerLanguageMode = PrayerLanguageMode.pt,
+    this.hailMaryClausesEnabled = false,
+    this.includeClosingLitany = false,
+    this.mysterySilenceCueEnabled = false,
   });
 
   /// Light prayer haptics (bead, decade boundary, completion).
@@ -71,6 +93,21 @@ class MobileUxPreferences {
   /// at most once a week.
   final String? lastFeedbackPromptDate;
 
+  /// Guided full-text view vs. contemplative minimal view (`v7`).
+  final PrayerDisplayMode prayerDisplayMode;
+
+  /// Prayer text language inside the prayer folio (`v7`).
+  final PrayerLanguageMode prayerLanguageMode;
+
+  /// Opt-in traditional contemplative Mystery clauses inside Hail Marys (`v7`).
+  final bool hailMaryClausesEnabled;
+
+  /// Opt-in traditional closing prayers: Oremus, Sub Tuum & Litany (`v7`).
+  final bool includeClosingLitany;
+
+  /// Opt-in quiet 5-second breathing silence cue on Mystery intros (`v7`).
+  final bool mysterySilenceCueEnabled;
+
   static const initial = MobileUxPreferences(
     hapticsEnabled: true,
     osReminderEnabled: false,
@@ -81,6 +118,11 @@ class MobileUxPreferences {
     personalizePromptDismissed: false,
     prayerTapHintSeen: false,
     lastFeedbackPromptDate: null,
+    prayerDisplayMode: PrayerDisplayMode.guided,
+    prayerLanguageMode: PrayerLanguageMode.pt,
+    hailMaryClausesEnabled: false,
+    includeClosingLitany: false,
+    mysterySilenceCueEnabled: false,
   );
 
   MobileUxPreferences copyWith({
@@ -93,6 +135,11 @@ class MobileUxPreferences {
     bool? personalizePromptDismissed,
     bool? prayerTapHintSeen,
     String? lastFeedbackPromptDate,
+    PrayerDisplayMode? prayerDisplayMode,
+    PrayerLanguageMode? prayerLanguageMode,
+    bool? hailMaryClausesEnabled,
+    bool? includeClosingLitany,
+    bool? mysterySilenceCueEnabled,
   }) {
     return MobileUxPreferences(
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
@@ -106,6 +153,14 @@ class MobileUxPreferences {
       prayerTapHintSeen: prayerTapHintSeen ?? this.prayerTapHintSeen,
       lastFeedbackPromptDate:
           lastFeedbackPromptDate ?? this.lastFeedbackPromptDate,
+      prayerDisplayMode: prayerDisplayMode ?? this.prayerDisplayMode,
+      prayerLanguageMode: prayerLanguageMode ?? this.prayerLanguageMode,
+      hailMaryClausesEnabled:
+          hailMaryClausesEnabled ?? this.hailMaryClausesEnabled,
+      includeClosingLitany:
+          includeClosingLitany ?? this.includeClosingLitany,
+      mysterySilenceCueEnabled:
+          mysterySilenceCueEnabled ?? this.mysterySilenceCueEnabled,
     );
   }
 }

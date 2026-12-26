@@ -21,6 +21,7 @@
 		A1B2C3D40000000000000012 /* MisterioDiaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000005 /* MisterioDiaWidget.swift */; };
 		A1B2C3D40000000000000013 /* EvangelhoDiaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000006 /* EvangelhoDiaWidget.swift */; };
 		A1B2C3D40000000000000014 /* RitmoIntencaoWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000007 /* RitmoIntencaoWidget.swift */; };
+		A1B2C3D4000000000000001A /* TercoRapidoWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4000000000000000E /* TercoRapidoWidget.swift */; };
 		A1B2C3D40000000000000015 /* EvangelizaeWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000008 /* EvangelizaeWidgetsBundle.swift */; };
 		A1B2C3D40000000000000016 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4000000000000000B /* PrivacyInfo.xcprivacy */; };
 		A1B2C3D40000000000000017 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4000000000000000C /* WidgetKit.framework */; };
@@ -94,6 +95,7 @@
 		A1B2C3D40000000000000005 /* MisterioDiaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MisterioDiaWidget.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000006 /* EvangelhoDiaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvangelhoDiaWidget.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000007 /* RitmoIntencaoWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RitmoIntencaoWidget.swift; sourceTree = "<group>"; };
+		A1B2C3D4000000000000000E /* TercoRapidoWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TercoRapidoWidget.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000008 /* EvangelizaeWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvangelizaeWidgetsBundle.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A1B2C3D4000000000000000A /* EvangelizaeWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = EvangelizaeWidgets.entitlements; sourceTree = "<group>"; };
@@ -173,6 +175,7 @@
 				A1B2C3D40000000000000005 /* MisterioDiaWidget.swift */,
 				A1B2C3D40000000000000006 /* EvangelhoDiaWidget.swift */,
 				A1B2C3D40000000000000007 /* RitmoIntencaoWidget.swift */,
+				A1B2C3D4000000000000000E /* TercoRapidoWidget.swift */,
 				A1B2C3D40000000000000008 /* EvangelizaeWidgetsBundle.swift */,
 				A1B2C3D40000000000000009 /* Info.plist */,
 				A1B2C3D4000000000000000A /* EvangelizaeWidgets.entitlements */,
@@ -406,6 +409,7 @@
 				A1B2C3D40000000000000012 /* MisterioDiaWidget.swift in Sources */,
 				A1B2C3D40000000000000013 /* EvangelhoDiaWidget.swift in Sources */,
 				A1B2C3D40000000000000014 /* RitmoIntencaoWidget.swift in Sources */,
+				A1B2C3D4000000000000001A /* TercoRapidoWidget.swift in Sources */,
 				A1B2C3D40000000000000015 /* EvangelizaeWidgetsBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -25,25 +25,38 @@ The app has four tabs:
   resume where you left off), a preview of today's Gospel, your private
   *Caderno de Intenções* (intentions book), and a discreet seven-day rhythm of
   your prayer — nothing more.
-- **Rosário** — the complete guided Rosary: all 73 steps from the Sign of the
-  Cross to the Salve Regina, with the mysteries of the day highlighted,
-  biblical contemplations and spiritual fruits, optional Latin, a visual
-  10-bead decade cord, an in-prayer map and guide, and automatic save/resume
-  if life interrupts. Two further traditional devotions are included in full:
-  the *Terço de São José* and the *Coroa de Nossa Senhora das Lágrimas*.
-  No prayer needs to be memorized — every text is shown on screen.
+- **Rosário** — redesigned into two quiet tabs, *Rezar* and *Como rezar*:
+  - *Rezar* highlights today's mysteries and brings together an interactive
+    four-mystery explorer (Scripture, spiritual fruit, and optional meditation
+    slots), a discreet prayer rhythm summary, your intentions card, and a
+    horizontal devotions carousel for the *Terço de São José* and the *Coroa de
+    Nossa Senhora das Lágrimas*.
+  - *Como rezar* offers a step-by-step guide and an inline complete prayer
+    library in Portuguese, complete Latin, and English.
+  - Inside prayer, a new **Prayer Folio** experience pairs a persistent
+    rotating **tactile bead rail** (tap any bead to jump directly back to a
+    previous prayer or advance, 1:1 thumb-drag parallax, bidirectional haptic
+    detents) with a tappable segmented progress bar, auto-dimming top chrome,
+    inline language toggle (`PT` / `LA` / `PT+LA` with complete Latin prayers
+    including *Oremus*, *Sub Tuum Praesidium*, and the full *Litaniae
+    Lauretanae*), *Contemplative* mode, per-decade intention pairing, optional
+    Hail Mary contemplative clauses, an optional Mystery silence cue, and
+    automatic save/resume if life interrupts. No prayer needs to be memorized —
+    every text is shown on screen.
 - **Liturgia** — the daily liturgy (readings, psalm, and Gospel) presented for
   _lectio divina_, with its source and freshness always declared honestly.
   After the Gospel, a quiet bridge invites you to carry the Word into the
   Rosary.
 - **Ajustes** — optional name, prayer window and gentle daily reminder,
-  reading size, light/dark/system appearance, widget palette, private prayer
-  history, and full ownership of your data: export a `.json` backup, restore
-  it on a new device, or erase everything — all from inside the app.
+  reading size, light/dark/system appearance, widget palette with a live
+  preview and one-tap Android widget pinning, private prayer history, and full
+  ownership of your data: export a `.json` backup, restore it on a new device,
+  or erase everything — all from inside the app.
 
-Home-screen widgets (Android and iOS) and `evangelizae://` deep links bring
-today's mystery, Gospel, rhythm, and intentions to the home/lock screen with
-one tap back into prayer.
+Five native home/lock-screen widgets for Android and iOS (*Capela Diária*,
+*Terço Rápido*, *Mistério & Tempo Litúrgico*, *Evangelho do Dia*, and
+*Ritmo Silencioso & Intenção*) feature layered chapel palettes, responsive
+layouts, and multi-target `evangelizae://` deep links back into prayer.
 
 ## What it deliberately is not
 
@@ -92,19 +105,25 @@ flutter test                                  # app
 ## Project structure
 
 - `packages/evangelizae_domain/` — pure-Dart domain (no Flutter imports):
-  the 73-step Rosary engine and devotions, liturgical day/season calculation
-  (`America/Sao_Paulo`), the hybrid liturgy client, prayer state, the intentions
-  book, and schema-validated JSON backup/restore. Its tests are a parity harness
-  against golden fixtures generated from the canonical TypeScript web code.
+  the canonical 73-step Rosary engine and devotions, enriched prayer sequences
+  (`rosary_enrichment.dart`), generic bead topology (`rosary_bead_track.dart`),
+  liturgical day/season calculation (`America/Sao_Paulo`), the hybrid liturgy
+  client, prayer state, the intentions book, and schema-validated JSON
+  backup/restore. Its tests are a parity harness against golden fixtures
+  generated from the canonical TypeScript web code.
 - `lib/features/` — onboarding (*O Limiar do Santuário*, 6 stages, skippable,
-  with a direct “pray now” path), Sanctuary, guided Rosary and devotions,
-  Daily Liturgy, and Settings.
-- `lib/theme/` — the “modern chapel” design language (`ChapelTokens`, bundled
-  Source Serif 4 / Source Sans 3, paper grain, liturgical season accents).
+  with a direct “pray now” path), Sanctuary, two-tab Rosary with Prayer Folio
+  and devotions, Daily Liturgy, and Settings (with live widget preview and
+  pinning).
+- `lib/theme/` — the “modern chapel” design language (`ChapelTokens`, WCAG AA
+  light and dark contrast tokens including `onOxblood` and `onSeasonAccent`,
+  bundled Source Serif 4 / Source Sans 3, paper grain, liturgical season
+  accents).
 - `lib/platform/`, `android/`, `ios/` — the native OS bridge: prayer chrome
-  (immersive bars, keep-awake, optional Do-Not-Disturb shortcut, haptics),
-  document picker/share for `.json` backup, reboot-safe reminders, deep links,
-  and the home/lock-screen widgets.
+  (immersive bars, keep-awake, optional Do-Not-Disturb shortcut, bidirectional
+  haptics), document picker/share for `.json` backup, reboot-safe reminders,
+  multi-target deep links, Android one-tap widget pinning, and the five native
+  home/lock-screen widgets.
 - `lib/l10n/app_pt.arb` — pt-BR strings ported verbatim from the web app's
   `src/messages/pt.json`, plus native-mobile copy. Never retranslate.
 - `MOBILE_PORT_GUIDE.md` — the governing product/design guide inherited from
@@ -119,9 +138,14 @@ liturgy, 100% browser-free native channels. The owner-only
 
 ## Status
 
-The core prayer experience — domain parity, onboarding, Sanctuary, guided
-Rosary and devotions, offline-capable liturgy, native widgets, backup/restore,
-CI and release signing setup — is implemented. What remains before public
-store release is human and real-device sign-off: production keystore/Apple
-provisioning, pastoral/editorial review, and TalkBack/VoiceOver and widget
-checks on physical devices (see `STORE_READINESS.md` §5).
+At **v1.3.0**, the core prayer experience is complete: domain parity,
+onboarding, Sanctuary, the redesigned two-tab Rosary and Prayer Folio UI with
+bidirectional tactile beads, complete Latin and enriched prayers, app-wide
+WCAG AA light/dark contrast, offline-capable liturgy, five native Android/iOS
+home/lock-screen widgets with live Settings preview and Android pinning,
+backup/restore, CI, and release signing setup.
+
+**Google Play Store version is coming soon.** While Play Store publishing,
+Apple provisioning, pastoral/editorial review, and final physical-device checks
+(see `STORE_READINESS.md` §5) are completed, signed Android APKs are available
+through [GitHub Releases](https://github.com/OtavioXimarelli/evangelizae_app/releases).

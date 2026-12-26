@@ -60,6 +60,8 @@ abstract class MobileUxPlatform {
 
   Future<void> syncHomeWidgetSnapshot(String json) async {}
   Future<void> clearHomeWidgetSnapshot() async {}
+  Future<bool> canPinWidgets() async => false;
+  Future<bool> requestPinWidget(String kind) async => false;
   Future<String?> getInitialDeepLink() async => null;
   Stream<String?> deepLinkStream() => const Stream.empty();
 }
@@ -307,6 +309,28 @@ class MethodChannelMobileUxPlatform implements MobileUxPlatform {
       return;
     }
     // Platform failures propagate so callers can report honestly.
+  }
+
+  @override
+  Future<bool> canPinWidgets() async {
+    try {
+      return await _channel.invokeMethod<bool>('canPinWidgets') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> requestPinWidget(String kind) async {
+    try {
+      return await _channel.invokeMethod<bool>('requestPinWidget', {'kind': kind}) ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
   }
 
   static const _deepLinkChannel = EventChannel('com.evangelizae.app/deep_links');

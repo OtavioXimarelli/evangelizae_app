@@ -27,6 +27,12 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
 
+        // Verify the "Como rezar" segmented tab and prayer library contrast too.
+        await tester.tap(find.text('Como rezar'));
+        await tester.pumpAndSettle();
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+
         await tester.tap(find.byType(NavigationDestination).at(2));
         await tester.pumpAndSettle();
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -44,6 +50,11 @@ void main() {
         await tester.tap(find.text('Rezar o terço de hoje'));
         await tester.pumpAndSettle();
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+        // Advance once to activate dimmed top chrome and verify contrast stays >= AA.
+        await tester.tap(find.byTooltip('Próxima oração'));
+        await tester.pumpAndSettle();
         await expectLater(tester, meetsGuideline(textContrastGuideline));
       }
     } finally {

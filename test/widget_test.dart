@@ -6,6 +6,7 @@ import 'package:evangelizae_app/main.dart';
 import 'package:evangelizae_app/platform/mobile_ux_platform.dart';
 import 'package:evangelizae_app/state/providers.dart';
 import 'package:evangelizae_app/theme/chapel_tokens.dart';
+import 'package:evangelizae_app/features/rosary/widgets/tactile_rosary_rail.dart';
 import 'package:evangelizae_domain/evangelizae_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +22,8 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   bool canOpenDnd;
   bool dndActive;
   bool permissionGranted;
+  bool canPinWidgetsSupported = false;
+  final List<String> pinnedWidgetKinds = [];
 
   bool? lastImmersive;
   bool? lastKeepScreenOn;
@@ -155,6 +158,15 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   Future<void> clearHomeWidgetSnapshot() async {}
 
   @override
+  Future<bool> canPinWidgets() async => canPinWidgetsSupported;
+
+  @override
+  Future<bool> requestPinWidget(String kind) async {
+    pinnedWidgetKinds.add(kind);
+    return true;
+  }
+
+  @override
   Future<String?> getInitialDeepLink() async => null;
 
   @override
@@ -287,15 +299,17 @@ void main() {
     // Open Rosary tab and start today's mysteries.
     await tester.tap(find.text('Rosário'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
     await tester.tap(find.text('Rezar os mistérios de hoje'));
     await tester.pumpAndSettle();
 
     // Step 1 of 73.
     expect(find.text('Passo 1 de 73'), findsOneWidget);
-    expect(find.text('Próxima oração'), findsOneWidget);
+    expect(find.byTooltip('Próxima oração'), findsOneWidget);
+    expect(find.byType(TactileRosaryRail), findsOneWidget);
 
     // Advance to step 2.
-    await tester.tap(find.text('Próxima oração'));
+    await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
     expect(find.text('Passo 2 de 73'), findsOneWidget);
 
@@ -320,10 +334,11 @@ void main() {
 
     await tester.tap(find.text('Rosário'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
     await tester.tap(find.text('Rezar os mistérios de hoje'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Próxima oração'));
+    await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
     expect(find.text('Passo 2 de 73'), findsOneWidget);
 
@@ -353,6 +368,7 @@ void main() {
 
     await tester.tap(find.text('Rosário'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
     await tester.tap(find.text('Rezar os mistérios de hoje'));
     await tester.pumpAndSettle();
 
@@ -368,11 +384,24 @@ void main() {
     // Disable haptics & immersive bars in Prayer Options: keep-screen-on stays active!
     await tester.tap(find.byTooltip('Opções da oração'));
     await tester.pumpAndSettle();
+    final sheetScroll = find
+        .descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Ocultar barras do sistema durante a oração'),
+      200,
+      scrollable: sheetScroll,
+    );
     await tester.tap(find.text('Ocultar barras do sistema durante a oração'));
     await tester.pumpAndSettle();
     expect(platform.lastImmersive, isFalse);
     expect(platform.lastKeepScreenOn, isTrue);
 
+    await tester.scrollUntilVisible(
+      find.text('Toque tátil discreto na oração'),
+      200,
+      scrollable: sheetScroll,
+    );
     await tester.tap(find.text('Toque tátil discreto na oração'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Fechar'));
@@ -380,7 +409,7 @@ void main() {
 
     // Haptics disabled: advancing to step 8 (1st Mystery intro) emits 0 ticks.
     for (var i = 0; i < 7; i++) {
-      await tester.tap(find.text('Próxima oração'));
+      await tester.tap(find.byTooltip('Próxima oração'));
       await tester.pumpAndSettle();
     }
     expect(find.text('Passo 8 de 73'), findsOneWidget);
@@ -390,6 +419,14 @@ void main() {
     // Re-enable haptics in Prayer Options.
     await tester.tap(find.byTooltip('Opções da oração'));
     await tester.pumpAndSettle();
+    final sheetScroll2 = find
+        .descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Toque tátil discreto na oração'),
+      200,
+      scrollable: sheetScroll2,
+    );
     await tester.tap(find.text('Toque tátil discreto na oração'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Fechar'));
@@ -400,7 +437,7 @@ void main() {
     await tester.tap(find.text('Iniciar a década'));
     await tester.pumpAndSettle();
     for (var i = 0; i < 11; i++) {
-      await tester.tap(find.text('Próxima oração'));
+      await tester.tap(find.byTooltip('Próxima oração'));
       await tester.pumpAndSettle();
     }
     expect(find.text('Passo 20 de 73'), findsOneWidget);
@@ -408,7 +445,7 @@ void main() {
     expect(platform.beadTickCount, 12);
 
     // Advance onto 2nd Mystery contemplation (step 21): exactly 1 boundary tick!
-    await tester.tap(find.text('Próxima oração'));
+    await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
     expect(find.text('Passo 21 de 73'), findsOneWidget);
     expect(platform.featherTickCount, 1);

@@ -162,7 +162,11 @@ class MainActivity : FlutterActivity() {
                             } else {
                                 HapticFeedbackConstants.LONG_PRESS
                             }
-                            else -> HapticFeedbackConstants.CLOCK_TICK
+                            else -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                                HapticFeedbackConstants.SEGMENT_TICK
+                            } else {
+                                HapticFeedbackConstants.KEYBOARD_TAP
+                            }
                         }
                         window.decorView.performHapticFeedback(constant)
                     }
@@ -258,6 +262,15 @@ class MainActivity : FlutterActivity() {
                         .edit().remove("snapshot").apply()
                     WidgetRefreshManager.updateAllWidgets(this)
                     result.success(null)
+                }
+
+                "canPinWidgets" -> {
+                    result.success(WidgetRefreshManager.canPinWidgets(this))
+                }
+
+                "requestPinWidget" -> {
+                    val kind = call.argument<String>("kind").orEmpty()
+                    result.success(WidgetRefreshManager.pinWidget(this, kind))
                 }
 
                 "getInitialDeepLink" -> {

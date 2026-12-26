@@ -21,6 +21,8 @@ export 'src/mobile_ux.dart';
 export 'src/persistence_service.dart';
 export 'src/preferences.dart';
 export 'src/prayer_state.dart';
+export 'src/rosary_bead_track.dart';
+export 'src/rosary_enrichment.dart';
 export 'src/rosary_engine.dart';
 export 'src/rosary_progress.dart';
 export 'src/storage_contract.dart';

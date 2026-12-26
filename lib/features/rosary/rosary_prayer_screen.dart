@@ -1,5 +1,4 @@
 import 'package:evangelizae_domain/evangelizae_domain.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +14,9 @@ import 'rosary_guide_sheet.dart';
 import 'rosary_intentions_sheet.dart';
 import 'rosary_map_sheet.dart';
 import 'rosary_options_sheet.dart';
+import 'widgets/prayer_folio_card.dart';
+import 'widgets/rosary_segmented_progress.dart';
+import 'widgets/tactile_rosary_rail.dart';
 
 /// Full-screen guided prayer screen ("sacred territory", MOBILE_PORT_GUIDE §7.4).
 /// Minimizes system chrome, keeps screen awake during prayer, offers opt-in
@@ -32,9 +34,14 @@ class RosaryPrayerScreen extends ConsumerStatefulWidget {
 }
 
 class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
-  bool _showLatin = false;
   bool _showAnchoredScripture = false;
+  bool _showTextPeek = false;
   bool _immersiveChrome = true;
+  bool _dimChromeEnabled = true;
+  bool _chromeDimmed = false;
+  bool _dragDetentTicked = false;
+  double _railDragProgress = 0.0;
+  String? _lastPrayerText;
   bool _canOfferDnd = false;
   bool _dndActive = false;
   int _transitionDirection = 1;
@@ -76,9 +83,21 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
     super.dispose();
   }
 
-  void _scrollToTop() {
-    if (_scrollController.hasClients) {
+  void _scrollToTop({bool animate = false}) {
+    if (!_scrollController.hasClients) return;
+    if (!animate) {
       _scrollController.jumpTo(0);
+      return;
+    }
+    final duration = chapelMotion(context, 220);
+    if (duration == Duration.zero) {
+      _scrollController.jumpTo(0);
+    } else {
+      _scrollController.animateTo(
+        0,
+        duration: duration,
+        curve: AppTheme.sacredCurve,
+      );
     }
   }
 
@@ -132,12 +151,31 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
     }
   }
 
+  Future<void> _emitStepHaptic(RosaryStep targetStep) async {
+    if (_dragDetentTicked) {
+      _dragDetentTicked = false;
+      return;
+    }
+    if (!ref.read(mobileUxProvider).hapticsEnabled) return;
+    final kind = hapticKindForStep(targetStep);
+    if (kind == PrayerHapticKind.boundaryMedium) {
+      await _platform.featherTick();
+    } else if (kind == PrayerHapticKind.beadLight) {
+      await _platform.beadTick();
+    }
+  }
+
   Future<void> _advanceStep(List<RosaryStep> steps, int currentIndex) async {
     final nextIndex = (currentIndex + 1).clamp(0, steps.length - 1);
     final prevDecade = steps[currentIndex].decadeNumber;
     final nextDecade = steps[nextIndex].decadeNumber;
     setState(() {
       _transitionDirection = 1;
+      _showTextPeek = false;
+      _lastPrayerText = steps[currentIndex].prayerTextPt;
+      if (_dimChromeEnabled) {
+        _chromeDimmed = true;
+      }
       if (prevDecade != nextDecade) {
         _showAnchoredScripture = false;
       }
@@ -146,21 +184,51 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
       ref.read(mobileUxProvider.notifier).markPrayerTapHintSeen();
     }
     ref.read(prayerSessionProvider.notifier).advance(steps.length);
-    _scrollToTop();
-    if (nextIndex != currentIndex && ref.read(mobileUxProvider).hapticsEnabled) {
-      final kind = hapticKindForStep(steps[nextIndex]);
-      if (kind == PrayerHapticKind.boundaryMedium) {
-        await _platform.featherTick();
-      } else if (kind == PrayerHapticKind.beadLight) {
-        await _platform.beadTick();
-      }
+    _scrollToTop(animate: true);
+    if (nextIndex != currentIndex) {
+      await _emitStepHaptic(steps[nextIndex]);
     }
   }
 
-  void _previousStep() {
-    setState(() => _transitionDirection = -1);
+  Future<void> _previousStep(List<RosaryStep> steps, int currentIndex) async {
+    final prevIndex = (currentIndex - 1).clamp(0, steps.length - 1);
+    final prevDecade = steps[currentIndex].decadeNumber;
+    final targetDecade = steps[prevIndex].decadeNumber;
+    setState(() {
+      _transitionDirection = -1;
+      _showTextPeek = false;
+      _lastPrayerText = steps[currentIndex].prayerTextPt;
+      if (prevDecade != targetDecade) {
+        _showAnchoredScripture = false;
+      }
+    });
     ref.read(prayerSessionProvider.notifier).back();
-    _scrollToTop();
+    _scrollToTop(animate: true);
+    if (prevIndex != currentIndex) {
+      await _emitStepHaptic(steps[prevIndex]);
+    }
+  }
+
+  Future<void> _jumpToStep(
+    List<RosaryStep> steps,
+    int currentIndex,
+    int targetIndex,
+  ) async {
+    final safeTarget = targetIndex.clamp(0, steps.length - 1);
+    if (safeTarget == currentIndex) return;
+    final prevDecade = steps[currentIndex].decadeNumber;
+    final targetDecade = steps[safeTarget].decadeNumber;
+    setState(() {
+      _transitionDirection = safeTarget >= currentIndex ? 1 : -1;
+      _showTextPeek = false;
+      _lastPrayerText = steps[currentIndex].prayerTextPt;
+      if (prevDecade != targetDecade) {
+        _showAnchoredScripture = false;
+      }
+    });
+    ref.read(prayerSessionProvider.notifier).jumpTo(safeTarget);
+    _scrollToTop(animate: true);
+    await _emitStepHaptic(steps[safeTarget]);
   }
 
   Future<void> _shareCompletion(
@@ -240,16 +308,33 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
       );
     }
 
-    final steps = buildDevotionSequence(
+    final steps = buildEnrichedDevotionSequence(
       session.activeDevotion,
       mysteryType: session.activeMysteryType,
+      includeHailMaryClauses: mobileUx.hailMaryClausesEnabled,
+      includeClosingLitany: mobileUx.includeClosingLitany,
     );
+    final beadTrack = buildRosaryBeadTrack(steps);
     final safeIndex = session.currentStepIndex.clamp(0, steps.length - 1);
     final step = steps[safeIndex];
+    final currentNode = beadTrack.nodes[safeIndex];
     final progress = getRosaryProgress(step, session.activeDevotion);
     final isFirst = safeIndex == 0;
     final isLast = safeIndex == steps.length - 1;
     final isMysteryIntro = step.type == PrayerStepType.mysteryIntro;
+    final decadeIntention = intentionForDecade(session.intentions, step.decadeNumber);
+    final latinContent = completeLatinForStep(
+      step,
+      mysteryType: session.activeDevotion == DevotionType.rosario
+          ? session.activeMysteryType
+          : null,
+      includeHailMaryClause: mobileUx.hailMaryClausesEnabled,
+    );
+    final isRepeatedPrayer =
+        _lastPrayerText != null && _lastPrayerText == step.prayerTextPt;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final chromeDimmed = _dimChromeEnabled && _chromeDimmed;
+    final chromeFadeDuration = chapelMotion(context, 360);
 
     final phaseLabel = switch (progress.phase) {
       RosaryPhase.opening => l10n.rosaryPhaseOpening,
@@ -262,12 +347,6 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
     final contextSubtitle = session.activeDevotion == DevotionType.rosario
         ? mysteryLabel(l10n, session.activeMysteryType)
         : devotionLabel(l10n, session.activeDevotion);
-
-    final primaryActionLabel = isLast
-        ? l10n.rosaryFinish
-        : (isMysteryIntro && session.activeDevotion == DevotionType.rosario)
-            ? l10n.rosaryStartDecade
-            : l10n.rosaryNext;
 
     final showFocusPrompt = isFirst &&
         _canOfferDnd &&
@@ -291,140 +370,240 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
             }
           },
           const SingleActivator(LogicalKeyboardKey.arrowLeft): () {
-            if (!isFirst) _previousStep();
+            if (!isFirst) _previousStep(steps, safeIndex);
           },
         },
         child: Focus(
           autofocus: true,
           child: Scaffold(
             backgroundColor: tokens.paper,
-            body: SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 800),
-                  child: FocusTraversalGroup(
-                    policy: OrderedTraversalPolicy(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Quiet top bar (collapses to 2 rows on narrow screens / large OS text scales)
-                        FocusTraversalOrder(
-                          order: const NumericFocusOrder(1),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-                        child: LayoutBuilder(
-                          builder: (context, barConstraints) {
-                            final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-                            final tightBar = barConstraints.maxWidth < 360 || textScale >= 1.5;
-                            final compactBar = barConstraints.maxWidth < 400 || textScale > 1.25;
-                            final pauseButton = TextButton(
-                              onPressed: _pauseAndSave,
-                              style: TextButton.styleFrom(
-                                foregroundColor: tokens.mutedInk,
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
-                                minimumSize: const Size(48, 48),
-                              ),
-                              child: Text(
-                                l10n.rosaryPauseAction,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            );
-                            final progressBlock = Column(
-                              children: [
-                                Text(
-                                  contextSubtitle,
-                                  style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  l10n.rosaryProgress(step.stepNumber, step.totalSteps),
-                                  style: textTheme.labelLarge?.copyWith(fontSize: 13),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            );
-
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Row(
-                                  children: [
-                                    IconButton(
-                                      tooltip: l10n.navigationLeavePrayer,
-                                      onPressed: _confirmExit,
-                                      icon: Icon(Icons.close, color: tokens.mutedInk),
-                                    ),
-                                    if (!tightBar) ...[
-                                      Flexible(child: pauseButton),
-                                    ],
-                                    if (!compactBar)
-                                      Expanded(child: progressBlock)
-                                    else
-                                      const Spacer(),
-                                    IconButton(
-                                      tooltip: l10n.rosaryIntentionsTitle,
-                                      onPressed: () => showRosaryIntentionsSheet(context),
-                                      icon: Badge(
-                                        isLabelVisible: session.intentions.isNotEmpty,
-                                        offset: const Offset(4, -4),
-                                        label: Text('${session.intentions.length}'),
-                                        backgroundColor: tokens.seasonAccent,
-                                        child: Icon(Icons.favorite_border, color: tokens.mutedInk),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      tooltip: l10n.rosaryMapTitle,
-                                      onPressed: () => showRosaryMapSheet(
-                                        context: context,
-                                        devotion: session.activeDevotion,
-                                        steps: steps,
-                                        currentStepIndex: safeIndex,
-                                        furthestStepIndex: session.furthestStepIndex,
-                                        onJumpTo: (index) {
-                                          ref.read(prayerSessionProvider.notifier).jumpTo(index);
-                                          _scrollToTop();
-                                        },
-                                      ),
-                                      icon: Icon(Icons.map_outlined, color: tokens.mutedInk),
-                                    ),
-                                    IconButton(
-                                      tooltip: l10n.rosaryOptionsTitle,
-                                      onPressed: () => showRosaryOptionsSheet(
-                                        context: context,
-                                        immersiveChrome: _immersiveChrome,
-                                        onImmersiveChanged: _setImmersive,
-                                      ),
-                                      icon: Icon(Icons.tune_outlined, color: tokens.mutedInk),
-                                    ),
-                                  ],
-                                ),
-                                if (compactBar || tightBar)
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-                                    child: Wrap(
-                                      alignment: WrapAlignment.center,
-                                      crossAxisAlignment: WrapCrossAlignment.center,
-                                      spacing: 8,
-                                      runSpacing: 4,
-                                      children: [
-                                        if (tightBar) pauseButton,
-                                        progressBlock,
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            );
-                          },
+            body: Stack(
+              children: [
+                // Static faint seasonal ambient light behind the prayer canvas.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 240,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: const Alignment(0, -1.05),
+                          radius: 1.15,
+                          colors: [
+                            tokens.seasonAccent.withValues(alpha: isDark ? 0.09 : 0.05),
+                            tokens.paper.withValues(alpha: 0.0),
+                          ],
                         ),
                       ),
-                      ),
-                      LinearProgressIndicator(
-                        value: step.stepNumber / step.totalSteps,
-                        minHeight: 2,
-                      ),
+                    ),
+                  ),
+                ),
+                SafeArea(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 800),
+                      child: FocusTraversalGroup(
+                        policy: OrderedTraversalPolicy(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Quiet top bar that softly dims while praying and wakes on tap.
+                            FocusTraversalOrder(
+                              order: const NumericFocusOrder(1),
+                              child: Listener(
+                                behavior: HitTestBehavior.translucent,
+                                onPointerDown: (_) {
+                                  if (_chromeDimmed) {
+                                    setState(() => _chromeDimmed = false);
+                                  }
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+                                  child: LayoutBuilder(
+                                    builder: (context, barConstraints) {
+                                      final textScale =
+                                          MediaQuery.textScalerOf(context).scale(14) / 14;
+                                      final tightBar =
+                                          barConstraints.maxWidth < 360 || textScale >= 1.5;
+                                      final compactBar =
+                                          barConstraints.maxWidth < 400 || textScale > 1.25;
+                                      final iconOpacity = chromeDimmed ? 0.60 : 1.0;
+
+                                      final pauseButton = TextButton(
+                                        onPressed: _pauseAndSave,
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: chromeDimmed
+                                              ? tokens.ink.withValues(alpha: 0.82)
+                                              : tokens.mutedInk,
+                                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                                          minimumSize: const Size(48, 48),
+                                        ),
+                                        child: Text(
+                                          l10n.rosaryPauseAction,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      );
+                                      final progressBlock = Column(
+                                        children: [
+                                          Text(
+                                            contextSubtitle,
+                                            style: textTheme.bodySmall?.copyWith(
+                                              color: tokens.mutedInk,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          Text(
+                                            l10n.rosaryProgress(
+                                              step.stepNumber,
+                                              step.totalSteps,
+                                            ),
+                                            style: textTheme.labelLarge?.copyWith(
+                                              fontSize: 13,
+                                              color: chromeDimmed
+                                                  ? tokens.ink.withValues(alpha: 0.82)
+                                                  : tokens.ink,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      );
+
+                                      Widget wrapDim(Widget child) => AnimatedOpacity(
+                                            opacity: iconOpacity,
+                                            duration: chromeFadeDuration,
+                                            curve: AppTheme.sacredCurve,
+                                            child: child,
+                                          );
+
+                                      return Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              wrapDim(
+                                                IconButton(
+                                                  tooltip: l10n.navigationLeavePrayer,
+                                                  onPressed: _confirmExit,
+                                                  icon: Icon(Icons.close, color: tokens.mutedInk),
+                                                ),
+                                              ),
+                                              if (!tightBar) Flexible(child: pauseButton),
+                                              if (!compactBar)
+                                                Expanded(child: progressBlock)
+                                              else
+                                                const Spacer(),
+                                              wrapDim(
+                                                IconButton(
+                                                  tooltip: l10n.rosaryIntentionsTitle,
+                                                  onPressed: () =>
+                                                      showRosaryIntentionsSheet(context),
+                                                  icon: Badge(
+                                                    isLabelVisible: session.intentions.isNotEmpty,
+                                                    offset: const Offset(4, -4),
+                                                    label: Text('${session.intentions.length}'),
+                                                    backgroundColor: tokens.seasonAccent,
+                                                    textColor: tokens.onSeasonAccent,
+                                                    child: Icon(
+                                                      Icons.favorite_border,
+                                                      color: tokens.mutedInk,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              wrapDim(
+                                                IconButton(
+                                                  tooltip: l10n.rosaryMapTitle,
+                                                  onPressed: () => showRosaryMapSheet(
+                                                    context: context,
+                                                    devotion: session.activeDevotion,
+                                                    steps: steps,
+                                                    currentStepIndex: safeIndex,
+                                                    furthestStepIndex: session.furthestStepIndex,
+                                                    onJumpTo: (index) {
+                                                      setState(() {
+                                                        _lastPrayerText = step.prayerTextPt;
+                                                        _transitionDirection =
+                                                            index >= safeIndex ? 1 : -1;
+                                                      });
+                                                      ref
+                                                          .read(prayerSessionProvider.notifier)
+                                                          .jumpTo(index);
+                                                      _scrollToTop(animate: true);
+                                                    },
+                                                  ),
+                                                  icon: Icon(
+                                                    Icons.map_outlined,
+                                                    color: tokens.mutedInk,
+                                                  ),
+                                                ),
+                                              ),
+                                              wrapDim(
+                                                IconButton(
+                                                  tooltip: l10n.rosaryOptionsTitle,
+                                                  onPressed: () => showRosaryOptionsSheet(
+                                                    context: context,
+                                                    isRosary: session.activeDevotion ==
+                                                        DevotionType.rosario,
+                                                    immersiveChrome: _immersiveChrome,
+                                                    onImmersiveChanged: _setImmersive,
+                                                    dimChromeDuringPrayer: _dimChromeEnabled,
+                                                    onDimChromeChanged: (enabled) => setState(() {
+                                                      _dimChromeEnabled = enabled;
+                                                      if (!enabled) _chromeDimmed = false;
+                                                    }),
+                                                    onOpenGuide:
+                                                        session.activeDevotion ==
+                                                                DevotionType.rosario
+                                                            ? () => showRosaryGuideSheet(context)
+                                                            : null,
+                                                  ),
+                                                  icon: Icon(
+                                                    Icons.tune_outlined,
+                                                    color: tokens.mutedInk,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          if (compactBar || tightBar)
+                                            Padding(
+                                              padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                                              child: Wrap(
+                                                alignment: WrapAlignment.center,
+                                                crossAxisAlignment: WrapCrossAlignment.center,
+                                                spacing: 8,
+                                                runSpacing: 4,
+                                                children: [
+                                                  if (tightBar) pauseButton,
+                                                  progressBlock,
+                                                ],
+                                              ),
+                                            ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ),
+                            RosarySegmentedProgress(
+                              segments: beadTrack.segments,
+                              currentIndex: safeIndex,
+                              tooltip: l10n.rosaryMapTitle,
+                              onTap: () => showRosaryMapSheet(
+                                context: context,
+                                devotion: session.activeDevotion,
+                                steps: steps,
+                                currentStepIndex: safeIndex,
+                                furthestStepIndex: session.furthestStepIndex,
+                                onJumpTo: (index) => _jumpToStep(steps, safeIndex, index),
+                              ),
+                            ),
 
                       // Scrollable prayer reading area with swipe navigation
                       Expanded(
@@ -441,12 +620,12 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                                 _advanceStep(steps, safeIndex);
                               }
                             } else if (velocity > 250 && !isFirst) {
-                              _previousStep();
+                              _previousStep(steps, safeIndex);
                             }
                           },
                           child: ListView(
                             controller: _scrollController,
-                            padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+                            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
                             children: [
                             if (showFocusPrompt) ...[
                               ChapelPanel(
@@ -486,204 +665,92 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                             if (step.mystery != null && !isMysteryIntro) ...[
                               _MysteryAnchorCard(
                                 mystery: step.mystery!,
+                                decadeIntention: decadeIntention,
                                 expanded: _showAnchoredScripture,
                                 scale: scale,
                                 onToggle: () => setState(
                                   () => _showAnchoredScripture = !_showAnchoredScripture,
                                 ),
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: 16),
                             ],
 
-                            AnimatedSwitcher(
-                              duration: chapelMotion(context, 180),
-                              switchInCurve: AppTheme.sacredCurve,
-                              switchOutCurve: AppTheme.sacredCurve,
-                              transitionBuilder: (child, animation) {
-                                if (reduceMotion) return child;
-                                final offsetTween = Tween<Offset>(
-                                  begin: Offset(0.04 * _transitionDirection, 0),
-                                  end: Offset.zero,
-                                );
-                                return FadeTransition(
-                                  opacity: animation,
-                                  child: SlideTransition(
-                                    position: offsetTween.animate(animation),
-                                    child: child,
-                                  ),
-                                );
-                              },
-                              child: Column(
-                                key: ValueKey<String>(step.id),
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Semantics(
-                                    customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
-                                      CustomSemanticsAction(
-                                        label: l10n.mobilePrayerNextBeadAction,
-                                      ): () {
-                                        if (isLast) {
-                                          _confirmFinish();
-                                        } else {
-                                          _advanceStep(steps, safeIndex);
-                                        }
-                                      },
-                                      if (!isFirst)
-                                        CustomSemanticsAction(
-                                          label: l10n.mobilePrayerPreviousBeadAction,
-                                        ): _previousStep,
-                                    },
-                                    child: GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: isLast
-                                          ? _confirmFinish
-                                          : () => _advanceStep(steps, safeIndex),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        children: [
-                                          ChapelEyebrow(phaseLabel, accent: true),
-                                          const SizedBox(height: 12),
-                                          _BeadStrip(
-                                            devotion: session.activeDevotion,
-                                            progress: progress,
-                                            reduceMotion: reduceMotion,
-                                          ),
-                                          Text(
-                                            step.titlePt,
-                                            style: textTheme.headlineMedium?.copyWith(
-                                              fontSize: 26 * scale,
-                                              height: 1.18,
-                                            ),
-                                          ),
-                                          if (step.mystery != null && isMysteryIntro) ...[
-                                            const SizedBox(height: 14),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                              decoration: BoxDecoration(
-                                                color: tokens.paperDeep,
-                                                borderRadius: BorderRadius.circular(12),
-                                                border: Border.all(color: tokens.rule),
-                                              ),
-                                              child: Text(
-                                                '${l10n.rosaryFruit}: ${step.mystery!.fruitPt}',
-                                                style: textTheme.bodyMedium?.copyWith(
-                                                  color: tokens.seasonAccent,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 20),
-                                            ChapelPanel(
-                                              padding: const EdgeInsets.all(18),
-                                              child: IntrinsicHeight(
-                                                child: Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                                  children: [
-                                                    Container(
-                                                      width: 3,
-                                                      decoration: BoxDecoration(
-                                                        color: tokens.seasonAccent,
-                                                        borderRadius: BorderRadius.circular(2),
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 14),
-                                                    Expanded(
-                                                      child: Text(
-                                                        step.prayerTextPt,
-                                                        style: textTheme.bodyLarge?.copyWith(
-                                                          fontFamily: 'Source Serif 4',
-                                                          fontStyle: FontStyle.italic,
-                                                          fontSize: 19 * scale,
-                                                          height: 1.72,
-                                                          color: tokens.ink,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ] else ...[
-                                            const SizedBox(height: 24),
-                                            Text(
-                                              step.prayerTextPt,
-                                              style: textTheme.bodyLarge?.copyWith(
-                                                fontFamily: 'Source Serif 4',
-                                                fontSize: 19 * scale,
-                                                height: 1.72,
-                                                color: tokens.ink,
-                                              ),
-                                            ),
-                                          ],
-                                          if (!mobileUx.prayerTapHintSeen) ...[
-                                            const SizedBox(height: 14),
-                                            Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(
-                                                  Icons.touch_app_outlined,
-                                                  size: 15,
-                                                  color: tokens.mutedInk,
-                                                ),
-                                                const SizedBox(width: 6),
-                                                Flexible(
-                                                  child: Text(
-                                                    l10n.mobilePrayerTapToAdvanceHint,
-                                                    style: textTheme.bodySmall?.copyWith(
-                                                      color: tokens.mutedInk,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  if (step.latinText != null) ...[
-                                    const SizedBox(height: 20),
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: TextButton(
-                                        onPressed: () => setState(() => _showLatin = !_showLatin),
-                                        child: Text(_showLatin ? l10n.rosaryHideLatin : l10n.rosaryShowLatin),
-                                      ),
-                                    ),
-                                    if (_showLatin)
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 8),
-                                        child: Text(
-                                          step.latinText!,
-                                          style: textTheme.bodyMedium?.copyWith(
-                                            fontFamily: 'Source Serif 4',
-                                            fontStyle: FontStyle.italic,
-                                            fontSize: 16 * scale,
-                                            height: 1.65,
-                                            color: tokens.mutedInk,
-                                          ),
+                            Transform.translate(
+                              offset: reduceMotion
+                                  ? Offset.zero
+                                  : Offset(-_railDragProgress * 22.0, 0),
+                              child: Transform.scale(
+                                scale: reduceMotion
+                                    ? 1.0
+                                    : 1.0 - _railDragProgress.abs() * 0.015,
+                                child: AnimatedSwitcher(
+                                  duration: chapelMotion(context, isRepeatedPrayer ? 200 : 280),
+                                  switchInCurve: AppTheme.sacredCurve,
+                                  switchOutCurve: AppTheme.sacredCurve,
+                                  layoutBuilder: (currentChild, previousChildren) {
+                                    return Stack(
+                                      alignment: Alignment.topCenter,
+                                      children: <Widget>[
+                                        ...previousChildren,
+                                        ?currentChild,
+                                      ],
+                                    );
+                                  },
+                                  transitionBuilder: (child, animation) {
+                                    if (reduceMotion) return child;
+                                    if (isRepeatedPrayer) {
+                                      return FadeTransition(
+                                        opacity: Tween<double>(begin: 0.80, end: 1.0)
+                                            .animate(animation),
+                                        child: child,
+                                      );
+                                    }
+                                    final offsetTween = Tween<Offset>(
+                                      begin: Offset(0.05 * _transitionDirection, 0),
+                                      end: Offset.zero,
+                                    );
+                                    final scaleTween = Tween<double>(begin: 0.975, end: 1.0);
+                                    return FadeTransition(
+                                      opacity: animation,
+                                      child: SlideTransition(
+                                        position: offsetTween.animate(animation),
+                                        child: ScaleTransition(
+                                          scale: scaleTween.animate(animation),
+                                          child: child,
                                         ),
                                       ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 28),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    l10n.rosaryAutosaveHint,
-                                    style: textTheme.bodySmall,
+                                    );
+                                  },
+                                  child: PrayerFolioCard(
+                                    key: ValueKey<String>(step.id),
+                                    step: step,
+                                    beadNode: currentNode,
+                                    devotion: session.activeDevotion,
+                                    mysteryType: session.activeMysteryType,
+                                    phaseLabel: phaseLabel,
+                                    scale: scale,
+                                    languageMode: mobileUx.prayerLanguageMode,
+                                    onLanguageChanged: ref
+                                        .read(mobileUxProvider.notifier)
+                                        .setPrayerLanguageMode,
+                                    displayMode: mobileUx.prayerDisplayMode,
+                                    showTextPeek: _showTextPeek,
+                                    onToggleTextPeek: () =>
+                                        setState(() => _showTextPeek = !_showTextPeek),
+                                    decadeIntention: decadeIntention,
+                                    hailMaryClauseEnabled: mobileUx.hailMaryClausesEnabled,
+                                    mysterySilenceCueEnabled: mobileUx.mysterySilenceCueEnabled,
+                                    transitionDirection: _transitionDirection,
+                                    reduceMotion: reduceMotion,
+                                    onAdvance: isLast
+                                        ? _confirmFinish
+                                        : () => _advanceStep(steps, safeIndex),
+                                    canGoBack: !isFirst,
+                                    onPrevious: () => _previousStep(steps, safeIndex),
+                                    latinContent: latinContent,
                                   ),
                                 ),
-                                if (session.activeDevotion == DevotionType.rosario)
-                                  TextButton(
-                                    onPressed: () => showRosaryGuideSheet(context),
-                                    child: Text(l10n.rosaryGuideTrigger),
-                                  ),
-                              ],
+                              ),
                             ),
                             ],
                           ),
@@ -691,65 +758,155 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                         ),
                       ),
 
-                      // Bottom one-handed reach controls (§7.1)
+                      // Persistent bottom tactile bead dock replacing the "Próxima oração" button.
                       FocusTraversalOrder(
                         order: const NumericFocusOrder(3),
                         child: Container(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                        decoration: BoxDecoration(
-                          color: tokens.paper,
-                          border: Border(top: BorderSide(color: tokens.rule)),
-                        ),
-                        child: LayoutBuilder(
-                          builder: (context, bottomConstraints) {
-                            final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-                            final stackVertically =
-                                bottomConstraints.maxWidth < 340 && textScale > 1.25;
-                            if (stackVertically) {
-                              return Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                tokens.paper.withValues(alpha: 0.0),
+                                tokens.paper.withValues(alpha: 0.96),
+                                tokens.paper,
+                              ],
+                              stops: const [0.0, 0.24, 1.0],
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              TactileRosaryRail(
+                                nodes: beadTrack.nodes,
+                                currentIndex: safeIndex,
+                                furthestIndex: session.furthestStepIndex,
+                                semanticsLabel: currentNode.labelPt,
+                                onJumpTo: (target) => _jumpToStep(steps, safeIndex, target),
+                                onDragProgress: (progress) {
+                                  if (reduceMotion) return;
+                                  if ((progress - _railDragProgress).abs() > 0.005 ||
+                                      (progress == 0.0 && _railDragProgress != 0.0)) {
+                                    setState(() => _railDragProgress = progress);
+                                  }
+                                },
+                                onDetent: () {
+                                  if (!ref.read(mobileUxProvider).hapticsEnabled) return;
+                                  _dragDetentTicked = true;
+                                  _platform.beadTick();
+                                },
+                                onDetentReset: () => _dragDetentTicked = false,
+                                onAdvance: isLast
+                                    ? _confirmFinish
+                                    : () => _advanceStep(steps, safeIndex),
+                                onBack: isFirst
+                                    ? () {}
+                                    : () => _previousStep(steps, safeIndex),
+                              ),
+                              const SizedBox(height: 2),
+                              Row(
                                 children: [
-                                  ChapelPrimaryButton(
-                                    label: primaryActionLabel,
-                                    onPressed: isLast
-                                        ? _confirmFinish
-                                        : () => _advanceStep(steps, safeIndex),
+                                  IconButton(
+                                    tooltip: l10n.rosaryPrevious,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 48,
+                                      minHeight: 48,
+                                    ),
+                                    onPressed: isFirst
+                                        ? null
+                                        : () => _previousStep(steps, safeIndex),
+                                    icon: Icon(
+                                      Icons.chevron_left,
+                                      color: isFirst
+                                          ? tokens.rule
+                                          : tokens.mutedInk,
+                                    ),
                                   ),
-                                  const SizedBox(height: 8),
-                                  ChapelSecondaryButton(
-                                    label: l10n.rosaryPrevious,
-                                    onPressed: isFirst ? null : _previousStep,
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        AnimatedScale(
+                                          scale: 1.0,
+                                          duration: chapelMotion(context, 180),
+                                          curve: AppTheme.sacredCurve,
+                                          child: Text(
+                                            currentNode.labelPt,
+                                            textAlign: TextAlign.center,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: textTheme.bodySmall?.copyWith(
+                                              color: tokens.seasonAccent,
+                                              fontWeight: FontWeight.w600,
+                                              letterSpacing: 0.2,
+                                            ),
+                                          ),
+                                        ),
+                                        if (!mobileUx.prayerTapHintSeen) ...[
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            l10n.mobilePrayerTapToAdvanceHint,
+                                            textAlign: TextAlign.center,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: textTheme.bodySmall?.copyWith(
+                                              fontSize: 11.5,
+                                              color: tokens.mutedInk,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
                                   ),
+                                  if (!isLast)
+                                    IconButton(
+                                      tooltip: l10n.rosaryNext,
+                                      constraints: const BoxConstraints(
+                                        minWidth: 48,
+                                        minHeight: 48,
+                                      ),
+                                      onPressed: () => _advanceStep(steps, safeIndex),
+                                      icon: Icon(
+                                        Icons.chevron_right,
+                                        color: tokens.oxblood,
+                                      ),
+                                    )
+                                  else
+                                    const SizedBox(width: 48),
                                 ],
-                              );
-                            }
-                            return Row(
-                              children: [
-                                ChapelSecondaryButton(
-                                  label: l10n.rosaryPrevious,
-                                  onPressed: isFirst ? null : _previousStep,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
+                              ),
+                              if (isLast) ...[
+                                const SizedBox(height: 8),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
                                   child: ChapelPrimaryButton(
-                                    label: primaryActionLabel,
-                                    onPressed: isLast
-                                        ? _confirmFinish
-                                        : () => _advanceStep(steps, safeIndex),
+                                    label: l10n.rosaryFinish,
+                                    onPressed: _confirmFinish,
+                                  ),
+                                ),
+                              ] else if (isMysteryIntro &&
+                                  session.activeDevotion == DevotionType.rosario) ...[
+                                const SizedBox(height: 6),
+                                Center(
+                                  child: ChapelSecondaryButton(
+                                    label: l10n.rosaryStartDecade,
+                                    onPressed: () => _advanceStep(steps, safeIndex),
                                   ),
                                 ),
                               ],
-                            );
-                          },
+                            ],
+                          ),
                         ),
-                      ),
                       ),
                     ],
                   ),
                   ),
                 ),
-              ),
+                ),
+                ),
+              ],
             ),
           ),
         ),
@@ -768,12 +925,14 @@ class _MysteryAnchorCard extends StatelessWidget {
     required this.expanded,
     required this.scale,
     required this.onToggle,
+    this.decadeIntention,
   });
 
   final DecadeMystery mystery;
   final bool expanded;
   final double scale;
   final VoidCallback onToggle;
+  final String? decadeIntention;
 
   @override
   Widget build(BuildContext context) {
@@ -808,120 +967,73 @@ class _MysteryAnchorCard extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                        if (decadeIntention != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            'Intenção: $decadeIntention',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: tokens.mutedInk,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                  Icon(
-                    expanded ? Icons.expand_less : Icons.expand_more,
-                    size: 20,
-                    color: tokens.mutedInk,
+                  AnimatedRotation(
+                    turns: expanded ? 0.5 : 0.0,
+                    duration: chapelMotion(context, 180),
+                    curve: AppTheme.sacredCurve,
+                    child: Icon(
+                      Icons.expand_more,
+                      size: 20,
+                      color: tokens.mutedInk,
+                    ),
                   ),
                 ],
               ),
-              if (expanded) ...[
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 10),
-                  child: Divider(height: 1),
-                ),
-                Text(
-                  mystery.scripturePt,
-                  style: textTheme.bodyMedium?.copyWith(
-                    fontFamily: 'Source Serif 4',
-                    fontStyle: FontStyle.italic,
-                    fontSize: 15.5 * scale,
-                    height: 1.6,
-                    color: tokens.ink,
-                  ),
-                ),
-              ],
+              AnimatedSize(
+                duration: chapelMotion(context, 180),
+                curve: AppTheme.sacredCurve,
+                alignment: Alignment.topCenter,
+                child: expanded
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 10),
+                            child: Divider(height: 1),
+                          ),
+                          Text(
+                            mystery.scripturePt,
+                            style: textTheme.bodyMedium?.copyWith(
+                              fontFamily: 'Source Serif 4',
+                              fontStyle: FontStyle.italic,
+                              fontSize: 15.5 * scale,
+                              height: 1.6,
+                              color: tokens.ink,
+                            ),
+                          ),
+                          if (mystery.meditationPt != null &&
+                              mystery.meditationPt!.trim().isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              mystery.meditationPt!,
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontSize: 15 * scale,
+                                height: 1.55,
+                                color: tokens.mutedInk,
+                              ),
+                            ),
+                          ],
+                        ],
+                      )
+                    : const SizedBox(width: double.infinity),
+              ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BeadStrip extends StatelessWidget {
-  const _BeadStrip({
-    required this.devotion,
-    required this.progress,
-    required this.reduceMotion,
-  });
-
-  final DevotionType devotion;
-  final RosaryProgress progress;
-  final bool reduceMotion;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = ChapelTokens.of(context);
-    final duration = chapelMotion(context, 180);
-
-    int? total;
-    int? current;
-    String? label;
-
-    if (progress.openingHailMary != null) {
-      total = 3;
-      current = progress.openingHailMary;
-      label = l10n.rosaryOpeningHailMaryOf(current!);
-    } else if (devotion == DevotionType.rosario && progress.beadInDecade != null) {
-      total = 10;
-      current = progress.beadInDecade;
-      label = l10n.rosaryHailMaryOf(current!, total);
-    } else if (devotion == DevotionType.saoJose && progress.beadInDecade != null && progress.beadInDecade! > 1) {
-      total = 10;
-      current = progress.beadInDecade! - 1;
-    } else if (devotion == DevotionType.lagrimas && progress.beadInDecade != null && progress.beadInDecade! > 1) {
-      total = 7;
-      current = progress.beadInDecade! - 1;
-    }
-
-    if (total == null || current == null) return const SizedBox.shrink();
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Semantics(
-        label: label ?? l10n.rosaryBeadsLabel,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (var i = 1; i <= total; i++)
-                  AnimatedScale(
-                    scale: i == current ? 1.2 : 1.0,
-                    duration: duration,
-                    curve: Curves.easeOut,
-                    child: AnimatedContainer(
-                      duration: duration,
-                      curve: Curves.easeOut,
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i < current
-                            ? tokens.seasonAccent
-                            : i == current
-                                ? tokens.oxblood
-                                : tokens.paperDeep,
-                        border: Border.all(
-                          color: i == current ? tokens.oxblood : tokens.rule,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            if (label != null) ...[
-              const SizedBox(height: 6),
-              Text(label, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ],
         ),
       ),
     );

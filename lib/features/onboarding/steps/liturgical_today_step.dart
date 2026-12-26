@@ -225,7 +225,7 @@ class _DecadeMedallionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = ChapelTokens.of(context);
     final fill = selected ? tokens.oxblood : tokens.paper;
-    final fg = selected ? const Color(0xFFFFFAF0) : tokens.ink;
+    final fg = selected ? tokens.onOxblood : tokens.ink;
     final border = selected ? tokens.oxblood : tokens.rule;
 
     return Semantics(

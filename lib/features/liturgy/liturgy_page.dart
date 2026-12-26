@@ -205,7 +205,8 @@ class _LiturgyContentState extends State<_LiturgyContent> {
         ),
     ];
 
-    final vestmentSwatch = _liturgicalSwatch(liturgy.color, tokens);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final vestmentSwatch = _liturgicalSwatch(liturgy.color, tokens, isDark: isDark);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -454,12 +455,19 @@ class _LiturgyContentState extends State<_LiturgyContent> {
         ReadingKind.extra => l10n.liturgyEXTRA,
       };
 
-  Color _liturgicalSwatch(LiturgicalColor color, ChapelTokens tokens) => switch (color) {
+  Color _liturgicalSwatch(
+    LiturgicalColor color,
+    ChapelTokens tokens, {
+    required bool isDark,
+  }) =>
+      switch (color) {
         LiturgicalColor.green => tokens.success,
         LiturgicalColor.white => tokens.brass,
         LiturgicalColor.red => tokens.oxblood,
-        LiturgicalColor.purple => const Color(0xFF5C4A72),
-        LiturgicalColor.rose => const Color(0xFFB56B7A),
+        LiturgicalColor.purple =>
+          isDark ? const Color(0xFFA99BC4) : const Color(0xFF5C4A72),
+        LiturgicalColor.rose =>
+          isDark ? const Color(0xFFDF858A) : const Color(0xFF9E475B),
       };
 
   String _formatIsoDate(String date) {

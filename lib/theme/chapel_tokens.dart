@@ -71,6 +71,20 @@ class ChapelTokens extends ThemeExtension<ChapelTokens> {
   /// never to primary actions. Defaults to [brass].
   final Color seasonAccent;
 
+  /// High-contrast foreground guaranteed legible on any solid background.
+  static Color contrastOn(Color surface) =>
+      surface.computeLuminance() > 0.22
+          ? const Color(0xFF171916)
+          : const Color(0xFFFFFAF0);
+
+  /// Contrast-safe foreground on [oxblood] (ivory in light, deep charcoal in dark).
+  Color get onOxblood => contrastOn(oxblood);
+
+  /// Contrast-safe foreground on [seasonAccent] across all 4 liturgical seasons.
+  Color get onSeasonAccent => seasonAccent.computeLuminance() > 0.22
+      ? const Color(0xFF101513)
+      : const Color(0xFFFFFAF0);
+
   static const light = ChapelTokens(
     paper: Color(0xFFF3ECDF),
     paperRaised: Color(0xFFFFFAF0),
