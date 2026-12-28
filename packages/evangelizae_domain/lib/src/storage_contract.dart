@@ -57,9 +57,9 @@ class StorageKeys {
   static const String liturgySyncMeta = 'evangelizae-liturgy-sync-v1';
 
   /// Mobile-only UX settings (`MobileUxPreferences`), envelope
-  /// `{state: {...}, version: 7}` (migrates cleanly from v1–v6).
+  /// `{state: {...}, version: 8}` (migrates cleanly from v1–v7).
   static const String mobileUx = 'evangelizae-mobile-ux';
-  static const int mobileUxVersion = 7;
+  static const int mobileUxVersion = 8;
 
   /// Persistent intention book (`IntentionsBookState`), envelope
   /// `{state: {...}, version: 1}`.
@@ -360,6 +360,14 @@ Map<String, Object?> migrateMobileUx(Map<String, Object?> persisted, int version
     result['mysterySilenceCueEnabled'] =
         result['mysterySilenceCueEnabled'] ?? false;
   }
+  if (version < 8) {
+    result['autoAdvanceEnabled'] = result['autoAdvanceEnabled'] ?? false;
+    result['autoAdvancePace'] = result['autoAdvancePace'] ?? 'moderate';
+    result['autoAdvanceCustomSeconds'] =
+        result['autoAdvanceCustomSeconds'] ?? kAutoAdvanceDefaultCustomSeconds;
+    result['autoAdvanceProportional'] =
+        result['autoAdvanceProportional'] ?? true;
+  }
   return result;
 }
 
@@ -378,6 +386,10 @@ Map<String, Object?> mobileUxToJson(MobileUxPreferences ux) => <String, Object?>
       'hailMaryClausesEnabled': ux.hailMaryClausesEnabled,
       'includeClosingLitany': ux.includeClosingLitany,
       'mysterySilenceCueEnabled': ux.mysterySilenceCueEnabled,
+      'autoAdvanceEnabled': ux.autoAdvanceEnabled,
+      'autoAdvancePace': autoAdvancePaceNames[ux.autoAdvancePace],
+      'autoAdvanceCustomSeconds': ux.autoAdvanceCustomSeconds,
+      'autoAdvanceProportional': ux.autoAdvanceProportional,
     };
 
 MobileUxPreferences mobileUxFromEnvelope(Object? raw) {
@@ -391,6 +403,11 @@ MobileUxPreferences mobileUxFromEnvelope(Object? raw) {
         orElse: () => const MapEntry(WidgetPalette.chapelGreen, 'chapelGreen'),
       )
       .key;
+  final rawCustomSeconds = state['autoAdvanceCustomSeconds'];
+  final customSeconds = rawCustomSeconds is num && !rawCustomSeconds.isNaN
+      ? clampAutoAdvanceSeconds(rawCustomSeconds.round())
+      : kAutoAdvanceDefaultCustomSeconds;
+  final rawProportional = state['autoAdvanceProportional'];
   return MobileUxPreferences(
     hapticsEnabled: _jsBoolean(state['hapticsEnabled']),
     osReminderEnabled: _jsBoolean(state['osReminderEnabled']),
@@ -428,5 +445,16 @@ MobileUxPreferences mobileUxFromEnvelope(Object? raw) {
     hailMaryClausesEnabled: _jsBoolean(state['hailMaryClausesEnabled']),
     includeClosingLitany: _jsBoolean(state['includeClosingLitany']),
     mysterySilenceCueEnabled: _jsBoolean(state['mysterySilenceCueEnabled']),
+    autoAdvanceEnabled: _jsBoolean(state['autoAdvanceEnabled']),
+    autoAdvancePace: autoAdvancePaceNames.entries
+        .firstWhere(
+          (entry) => entry.value == state['autoAdvancePace'],
+          orElse: () =>
+              const MapEntry(AutoAdvancePace.moderate, 'moderate'),
+        )
+        .key,
+    autoAdvanceCustomSeconds: customSeconds,
+    autoAdvanceProportional:
+        rawProportional == null ? true : _jsBoolean(rawProportional),
   );
 }

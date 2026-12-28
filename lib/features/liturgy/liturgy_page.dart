@@ -9,9 +9,8 @@ import '../../theme/chapel_tokens.dart';
 import '../shared/chapel_page_scaffold.dart';
 
 /// Daily liturgy screen — consumes `evangelizae-v1` via [LiturgyClient] with
-/// hybrid 100% offline pack fallback (`LIVE` / `CACHED` / `EMBEDDED`).
-/// Zero external browser redirects: unavailable states route directly to
-/// retry or offline Rosary, and Gospel sharing uses the native OS Share Sheet.
+/// a calm, missal-inspired focused reading view (one section at a time),
+/// unified Mass-order prayers & antiphons, and hybrid offline fallback.
 class LiturgyPage extends ConsumerWidget {
   const LiturgyPage({super.key, this.onOpenRosary, this.scrollController});
 
@@ -23,8 +22,8 @@ class LiturgyPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = ChapelTokens.of(context);
-    final textTheme = Theme.of(context).textTheme;
     final liturgyAsync = ref.watch(dailyLiturgyProvider);
+    final timeZone = ref.watch(deviceTimeZoneProvider).asData?.value ?? kLiturgicalTimeZone;
     final readerScale = ref.watch(preferencesProvider.select((p) => p.readerScale));
     final scale = readerScaleFactor(readerScale);
     final maxMeasure = MediaQuery.sizeOf(context).width < 700 ? 540.0 : 720.0;
@@ -40,50 +39,78 @@ class LiturgyPage extends ConsumerWidget {
             child: SingleChildScrollView(
               controller: scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 92),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 92),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ChapelEyebrow(l10n.liturgyEyebrow),
-                  const SizedBox(height: 10),
-                  Text(
-                    l10n.liturgyTitle,
-                    style: TextStyle(
-                      fontFamily: 'Source Serif 4',
-                      fontSize: 30,
-                      fontWeight: const FontWeight(600),
-                      letterSpacing: -0.5,
-                      height: 1.1,
-                      color: tokens.ink,
+                  Row(
+                    children: [
+                      Expanded(child: ChapelEyebrow(l10n.liturgyEyebrow)),
+                      if (liturgyAsync.hasValue)
+                        IconButton(
+                          tooltip: l10n.liturgyRetry,
+                          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                          onPressed: () =>
+                              ref.read(dailyLiturgyProvider.notifier).refresh(force: true),
+                          icon: Icon(Icons.refresh, size: 20, color: tokens.mutedInk),
+                        ),
+                    ],
+                  ),
+                  SizedBox(height: liturgyAsync.hasValue ? 2 : 10),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.liturgyTitle,
+                      style: TextStyle(
+                        fontFamily: 'Source Serif 4',
+                        fontSize: 28,
+                        fontWeight: const FontWeight(600),
+                        letterSpacing: -0.5,
+                        height: 1.1,
+                        color: tokens.ink,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.liturgySubtitle,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontSize: 15.5,
-                      color: tokens.mutedInk,
-                    ),
-                  ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 14),
                   liturgyAsync.when(
                     loading: () => ChapelSkeleton.liturgy(
                       semanticLabel: l10n.liturgyLoading,
                     ),
-                    error: (_, _) => ChapelErrorState(
-                      title: l10n.liturgyUnavailableTitle,
-                      body: l10n.mobileGenericErrorBody,
-                      retryLabel: l10n.liturgyRetry,
-                      onRetry: () => ref.read(dailyLiturgyProvider.notifier).refresh(force: true),
-                      fallbackEyebrow: l10n.offlineEyebrow,
-                      fallbackTitle: l10n.offlineTitle,
-                      fallbackBody: l10n.offlineBody,
-                      fallbackActionLabel: onOpenRosary != null ? l10n.offlineRosaryAction : null,
-                      onFallback: onOpenRosary,
-                    ),
+                    error: (error, _) {
+                      final isLiturgyUnavailable =
+                          error is LiturgyException && error.isLiturgyUnavailable;
+                      final isInvalidRequest =
+                          error is LiturgyException && error.isInvalidRequest;
+                      if (isInvalidRequest) {
+                        assert(() {
+                          debugPrint(
+                            'Liturgy INVALID_REQUEST (${error.statusCode}): '
+                            '${error.message ?? error}',
+                          );
+                          return true;
+                        }());
+                      }
+                      return ChapelErrorState(
+                        title: l10n.liturgyUnavailableTitle,
+                        body: isLiturgyUnavailable
+                            ? l10n.liturgyNotYetAvailableBody
+                            : l10n.mobileGenericErrorBody,
+                        retryLabel: isInvalidRequest ? null : l10n.liturgyRetry,
+                        onRetry: isInvalidRequest
+                            ? null
+                            : () => ref.read(dailyLiturgyProvider.notifier).refresh(force: true),
+                        fallbackEyebrow: l10n.offlineEyebrow,
+                        fallbackTitle: l10n.offlineTitle,
+                        fallbackBody: l10n.offlineBody,
+                        fallbackActionLabel: onOpenRosary != null ? l10n.offlineRosaryAction : null,
+                        onFallback: onOpenRosary,
+                      );
+                    },
                     data: (liturgy) => _LiturgyContent(
                       liturgy: liturgy,
+                      timeZone: timeZone,
                       scale: scale,
+                      scrollController: scrollController,
                       onRefresh: () => ref.read(dailyLiturgyProvider.notifier).refresh(force: true),
                       onShareGospel: (reading) {
                         final header = reading.reference != null && reading.reference!.isNotEmpty
@@ -121,29 +148,35 @@ class LiturgyPage extends ConsumerWidget {
   }
 }
 
-class _JumpTarget {
-  const _JumpTarget({
-    required this.label,
-    required this.key,
-    this.highlighted = false,
+enum _LiturgySectionKind { reading, prayersAndAntiphons, reflection }
+
+class _LiturgySection {
+  const _LiturgySection({
+    required this.kind,
+    required this.tabLabel,
+    this.group,
   });
 
-  final String label;
-  final GlobalKey key;
-  final bool highlighted;
+  final _LiturgySectionKind kind;
+  final String tabLabel;
+  final LiturgyGroup? group;
 }
 
 class _LiturgyContent extends StatefulWidget {
   const _LiturgyContent({
     required this.liturgy,
+    required this.timeZone,
     required this.scale,
     required this.onRefresh,
     required this.onShareGospel,
+    this.scrollController,
     this.onOpenRosary,
   });
 
   final DailyLiturgy liturgy;
+  final String timeZone;
   final double scale;
+  final ScrollController? scrollController;
   final VoidCallback onRefresh;
   final ValueChanged<LiturgyReading> onShareGospel;
   final VoidCallback? onOpenRosary;
@@ -153,19 +186,32 @@ class _LiturgyContent extends StatefulWidget {
 }
 
 class _LiturgyContentState extends State<_LiturgyContent> {
-  final Map<String, GlobalKey> _sectionKeys = <String, GlobalKey>{};
+  int _selectedIndex = 0;
 
-  GlobalKey _keyFor(String id) => _sectionKeys.putIfAbsent(id, GlobalKey.new);
+  @override
+  void didUpdateWidget(covariant _LiturgyContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.liturgy.date != widget.liturgy.date) {
+      _selectedIndex = 0;
+    }
+  }
 
-  Future<void> _scrollToKey(GlobalKey key) async {
-    final target = key.currentContext;
-    if (target == null) return;
-    await Scrollable.ensureVisible(
-      target,
-      duration: chapelMotion(context, 200),
-      curve: AppTheme.sacredCurve,
-      alignment: 0.03,
-    );
+  void _selectSection(int index) {
+    if (index == _selectedIndex) return;
+    setState(() => _selectedIndex = index);
+    final controller = widget.scrollController;
+    if (controller != null && controller.hasClients && controller.offset > 0) {
+      final duration = chapelMotion(context, 180);
+      if (duration == Duration.zero) {
+        controller.jumpTo(0);
+      } else {
+        controller.animateTo(
+          0,
+          duration: duration,
+          curve: AppTheme.sacredCurve,
+        );
+      }
+    }
   }
 
   @override
@@ -176,271 +222,271 @@ class _LiturgyContentState extends State<_LiturgyContent> {
     final liturgy = widget.liturgy;
     final scale = widget.scale;
 
-    final freshnessLabel = switch (liturgy.source.freshness) {
-      LiturgyFreshness.live => l10n.liturgyFreshnessLive,
-      LiturgyFreshness.cached => l10n.liturgyFreshnessCached,
-      LiturgyFreshness.embedded => l10n.liturgyFreshnessEmbedded,
-    };
+    final hasCollect = liturgy.collect != null && liturgy.collect!.trim().isNotEmpty;
+    final hasOfferings = liturgy.offerings != null && liturgy.offerings!.trim().isNotEmpty;
+    final hasCommunion = liturgy.communion != null && liturgy.communion!.trim().isNotEmpty;
+    final hasPresidentialPrayers = hasCollect || hasOfferings || hasCommunion;
 
-    final hasPresidentialPrayers = liturgy.collect != null ||
-        liturgy.offerings != null ||
-        liturgy.communion != null;
+    final entranceAntiphon = liturgy.antiphons?.entrance;
+    final communionAntiphon = liturgy.antiphons?.communion;
+    final hasEntranceAntiphon = entranceAntiphon != null && entranceAntiphon.trim().isNotEmpty;
+    final hasCommunionAntiphon = communionAntiphon != null && communionAntiphon.trim().isNotEmpty;
+    final hasAntiphons = hasEntranceAntiphon || hasCommunionAntiphon;
 
-    final jumpTargets = <_JumpTarget>[
-      for (var i = 0; i < liturgy.groups.length; i++)
-        _JumpTarget(
-          label: _groupLabel(l10n, liturgy.groups[i].kind),
-          key: _keyFor('group-$i-${liturgy.groups[i].kind.name}'),
+    final preferredGospel = selectPreferredGospelFromLiturgy(liturgy);
+    var gospelEmitted = false;
+    final sections = <_LiturgySection>[];
+    for (final group in liturgy.groups) {
+      if (group.kind == ReadingKind.gospel) {
+        if (!gospelEmitted && preferredGospel != null) {
+          gospelEmitted = true;
+          sections.add(
+            _LiturgySection(
+              kind: _LiturgySectionKind.reading,
+              tabLabel: _tabLabel(l10n, ReadingKind.gospel),
+              group: LiturgyGroup(
+                kind: ReadingKind.gospel,
+                items: [preferredGospel],
+              ),
+            ),
+          );
+        }
+      } else {
+        sections.add(
+          _LiturgySection(
+            kind: _LiturgySectionKind.reading,
+            tabLabel: _tabLabel(l10n, group.kind),
+            group: group,
+          ),
+        );
+      }
+    }
+    if (hasAntiphons || hasPresidentialPrayers) {
+      sections.add(
+        _LiturgySection(
+          kind: _LiturgySectionKind.prayersAndAntiphons,
+          tabLabel: hasPresidentialPrayers
+              ? l10n.liturgyTabPrayers
+              : l10n.liturgyAntiphonsEyebrow,
         ),
-      if (hasPresidentialPrayers)
-        _JumpTarget(
-          label: l10n.liturgyPrayersEyebrow,
-          key: _keyFor('prayers'),
+      );
+    }
+    if (liturgy.reflection != null) {
+      sections.add(
+        _LiturgySection(
+          kind: _LiturgySectionKind.reflection,
+          tabLabel: l10n.liturgyTabReflection,
         ),
-      if (liturgy.reflection != null)
-        _JumpTarget(
-          label: l10n.liturgyReflectionLink,
-          key: _keyFor('reflection'),
-          highlighted: true,
-        ),
-    ];
+      );
+    }
+
+    final activeIndex = sections.isEmpty ? 0 : _selectedIndex.clamp(0, sections.length - 1);
+    final activeSection = sections.isEmpty ? null : sections[activeIndex];
+    final isLastSection = sections.isNotEmpty && activeIndex == sections.length - 1;
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final vestmentSwatch = _liturgicalSwatch(liturgy.color, tokens, isDark: isDark);
 
+    final colophon = switch (liturgy.source.freshness) {
+      LiturgyFreshness.live => l10n.liturgySourceLiveCompact(
+          liturgy.source.provider,
+          _formatTime(liturgy.source.fetchedAt, widget.timeZone),
+        ),
+      LiturgyFreshness.cached => l10n.liturgySourceCachedCompact(
+          liturgy.source.provider,
+          _formatTime(liturgy.source.fetchedAt, widget.timeZone),
+        ),
+      LiturgyFreshness.embedded => l10n.liturgySourceEmbeddedCompact(
+          liturgy.source.provider,
+        ),
+    };
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Editorial celebration header with liturgical vestment accent bar
-        ChapelPanel(
-          elevated: true,
-          padding: const EdgeInsets.fromLTRB(18, 16, 12, 18),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  width: 4,
-                  decoration: BoxDecoration(
-                    color: vestmentSwatch,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+        // Lightweight celebration header directly on the paper
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                width: 3,
+                decoration: BoxDecoration(
+                  color: vestmentSwatch,
+                  borderRadius: BorderRadius.circular(2),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _formatIsoDate(liturgy.date),
-                              style: textTheme.bodySmall?.copyWith(
-                                color: tokens.mutedInk,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: l10n.liturgyRetry,
-                            onPressed: widget.onRefresh,
-                            icon: Icon(Icons.refresh, size: 20, color: tokens.mutedInk),
-                          ),
-                        ],
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      liturgy.title,
+                      style: TextStyle(
+                        fontFamily: 'Source Serif 4',
+                        fontSize: 16.5,
+                        fontWeight: const FontWeight(600),
+                        height: 1.3,
+                        color: tokens.ink,
                       ),
-                      Text(liturgy.title, style: textTheme.headlineMedium),
-                      if (liturgy.source.freshness != LiturgyFreshness.live) ...[
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: tokens.paperDeep,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: tokens.rule),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                liturgy.source.freshness == LiturgyFreshness.cached
-                                    ? l10n.liturgyCachedNotice
-                                    : l10n.mobileLiturgyOfflinePackNotice(_formatIsoDate(liturgy.date)),
-                                style: textTheme.bodySmall?.copyWith(color: tokens.ink),
-                              ),
-                              if (liturgy.source.freshness == LiturgyFreshness.embedded) ...[
-                                const SizedBox(height: 6),
-                                TextButton.icon(
-                                  style: TextButton.styleFrom(
-                                    minimumSize: const Size(64, 48),
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                                  ),
-                                  onPressed: widget.onRefresh,
-                                  icon: const Icon(Icons.sync_rounded, size: 17),
-                                  label: Text(l10n.mobileLiturgySyncOnlineAction),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${_formatCelebrationDate(liturgy.date)} · ${_liturgicalColorLabel(l10n, liturgy.color)}',
+                      style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
 
-        // In-app section jump pills ("Seções da celebração")
-        if (jumpTargets.length > 1) ...[
-          const SizedBox(height: 20),
-          Text(
-            l10n.mobileLiturgySectionsLabel.toUpperCase(),
-            style: textTheme.labelSmall?.copyWith(color: tokens.mutedInk),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final target in jumpTargets)
-                _SectionJumpPill(
-                  label: target.label,
-                  highlighted: target.highlighted,
-                  onTap: () => _scrollToKey(target.key),
-                ),
-            ],
-          ),
-        ],
-
-        const SizedBox(height: 28),
-
-        // Readings
-        for (var i = 0; i < liturgy.groups.length; i++) ...[
+        // Compact recessed offline banner only for embedded fallback pack
+        if (liturgy.source.freshness == LiturgyFreshness.embedded) ...[
+          const SizedBox(height: 12),
           Container(
-            key: _keyFor('group-$i-${liturgy.groups[i].kind.name}'),
-            child: _ReadingGroupSection(
-              group: liturgy.groups[i],
-              scale: scale,
-              onShareGospel: liturgy.groups[i].kind == ReadingKind.gospel
-                  ? widget.onShareGospel
-                  : null,
-              showBottomOrnament:
-                  i < liturgy.groups.length - 1 || hasPresidentialPrayers || liturgy.reflection != null,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: tokens.paperDeep,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: tokens.rule),
             ),
-          ),
-          const SizedBox(height: 24),
-        ],
-
-        // Presidential prayers
-        if (hasPresidentialPrayers) ...[
-          Container(
-            key: _keyFor('prayers'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 2,
               children: [
-                ChapelEyebrow(l10n.liturgyPrayersEyebrow),
-                const SizedBox(height: 14),
-                ChapelPanel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (liturgy.collect != null)
-                        _PrayerBlock(label: l10n.liturgyCollect, text: liturgy.collect!, scale: scale),
-                      if (liturgy.offerings != null) ...[
-                        if (liturgy.collect != null) const Divider(height: 28),
-                        _PrayerBlock(label: l10n.liturgyOfferings, text: liturgy.offerings!, scale: scale),
-                      ],
-                      if (liturgy.communion != null) ...[
-                        if (liturgy.collect != null || liturgy.offerings != null)
-                          const Divider(height: 28),
-                        _PrayerBlock(label: l10n.liturgyCommunion, text: liturgy.communion!, scale: scale),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 28),
-        ],
-
-        // Reflection (if published for today)
-        if (liturgy.reflection != null) ...[
-          Container(
-            key: _keyFor('reflection'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ChapelEyebrow(l10n.liturgyReflection, accent: true),
-                const SizedBox(height: 14),
-                ChapelPanel(
-                  highlighted: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        liturgy.reflection!.text,
-                        style: textTheme.bodyLarge?.copyWith(
-                          fontFamily: 'Source Serif 4',
-                          fontSize: 17 * scale,
-                          height: 1.7,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        liturgy.reflection!.reference != null
-                            ? '${liturgy.reflection!.attribution} · ${liturgy.reflection!.reference}'
-                            : liturgy.reflection!.attribution,
-                        style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 28),
-        ],
-
-        // Liturgy → Rosary Contemplation Bridge
-        if (widget.onOpenRosary != null) ...[
-          ChapelPanel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ChapelEyebrow(l10n.mobileLiturgyPrayBridgeEyebrow, accent: true),
-                const SizedBox(height: 8),
-                Text(l10n.mobileLiturgyPrayBridgeTitle, style: textTheme.titleLarge),
-                const SizedBox(height: 6),
                 Text(
-                  l10n.mobileLiturgyPrayBridgeBody,
-                  style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
+                  l10n.liturgyOfflineCompactNotice(_formatIsoDate(liturgy.date)),
+                  style: textTheme.bodySmall?.copyWith(color: tokens.ink),
                 ),
-                const SizedBox(height: 16),
-                ChapelSecondaryButton(
-                  label: l10n.rosaryPrayTodayAction,
-                  icon: Icons.spa_outlined,
-                  onPressed: widget.onOpenRosary,
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  ),
+                  onPressed: widget.onRefresh,
+                  icon: const Icon(Icons.sync_rounded, size: 17),
+                  label: Text(l10n.mobileLiturgySyncOnlineAction),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 24),
         ],
 
-        // Honest source attribution footer
-        const Divider(),
-        const SizedBox(height: 14),
-        Text(
-          l10n.liturgySource(
-            liturgy.source.provider,
-            _formatIsoDate(liturgy.date),
-            _formatTime(liturgy.source.fetchedAt),
-            kLiturgicalTimeZone,
-            freshnessLabel,
+        // Single-row horizontal missal section tabs
+        if (sections.length > 1) ...[
+          const SizedBox(height: 16),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < sections.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  _SectionTabChip(
+                    label: sections[i].tabLabel,
+                    selected: i == activeIndex,
+                    onTap: () => _selectSection(i),
+                  ),
+                ],
+              ],
+            ),
           ),
+        ],
+
+        const SizedBox(height: 16),
+        const Divider(height: 1),
+        const SizedBox(height: 20),
+
+        // Active focused section
+        if (activeSection != null)
+          switch (activeSection.kind) {
+            _LiturgySectionKind.reading => _ReadingGroupSection(
+                group: activeSection.group!,
+                scale: scale,
+                onShareGospel: activeSection.group!.kind == ReadingKind.gospel
+                    ? widget.onShareGospel
+                    : null,
+              ),
+            _LiturgySectionKind.prayersAndAntiphons => _PrayersAndAntiphonsSection(
+                hasPresidentialPrayers: hasPresidentialPrayers,
+                entranceAntiphon: hasEntranceAntiphon ? entranceAntiphon : null,
+                collect: hasCollect ? liturgy.collect : null,
+                offerings: hasOfferings ? liturgy.offerings : null,
+                communionAntiphon: hasCommunionAntiphon ? communionAntiphon : null,
+                communion: hasCommunion ? liturgy.communion : null,
+                scale: scale,
+              ),
+            _LiturgySectionKind.reflection => _ReflectionSection(
+                reflection: liturgy.reflection!,
+                scale: scale,
+              ),
+          },
+
+        // Quiet step-through navigation & Rosary link
+        const SizedBox(height: 12),
+        const ChapelRuleOrnament(),
+        const SizedBox(height: 16),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            if (activeIndex > 0)
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                ),
+                onPressed: () => _selectSection(activeIndex - 1),
+                icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                label: Text(l10n.liturgyPreviousSection),
+              ),
+            if (activeIndex < sections.length - 1)
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  shape: const StadiumBorder(),
+                  side: BorderSide(color: tokens.rule),
+                  foregroundColor: tokens.ink,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                ),
+                onPressed: () => _selectSection(activeIndex + 1),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        l10n.liturgyNextSection(sections[activeIndex + 1].tabLabel),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.arrow_forward_rounded, size: 18),
+                  ],
+                ),
+              ),
+            if (isLastSection && widget.onOpenRosary != null)
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                ),
+                onPressed: widget.onOpenRosary,
+                icon: const Icon(Icons.spa_outlined, size: 18),
+                label: Text(l10n.rosaryPrayTodayAction),
+              ),
+          ],
+        ),
+
+        // Quiet single-line provenance colophon
+        const SizedBox(height: 24),
+        const Divider(height: 1),
+        const SizedBox(height: 12),
+        Text(
+          colophon,
           style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
         ),
       ],
@@ -453,6 +499,23 @@ class _LiturgyContentState extends State<_LiturgyContent> {
         ReadingKind.secondReading => l10n.liturgySECONDREADING,
         ReadingKind.gospel => l10n.liturgyGOSPEL,
         ReadingKind.extra => l10n.liturgyEXTRA,
+      };
+
+  static String _tabLabel(AppLocalizations l10n, ReadingKind kind) => switch (kind) {
+        ReadingKind.firstReading => l10n.liturgyTabFirstReading,
+        ReadingKind.psalm => l10n.liturgyTabPsalm,
+        ReadingKind.secondReading => l10n.liturgyTabSecondReading,
+        ReadingKind.gospel => l10n.liturgyTabGospel,
+        ReadingKind.extra => l10n.liturgyTabExtra,
+      };
+
+  static String _liturgicalColorLabel(AppLocalizations l10n, LiturgicalColor color) =>
+      switch (color) {
+        LiturgicalColor.green => l10n.liturgyColorGreen,
+        LiturgicalColor.white => l10n.liturgyColorWhite,
+        LiturgicalColor.red => l10n.liturgyColorRed,
+        LiturgicalColor.purple => l10n.liturgyColorPurple,
+        LiturgicalColor.rose => l10n.liturgyColorRose,
       };
 
   Color _liturgicalSwatch(
@@ -470,31 +533,55 @@ class _LiturgyContentState extends State<_LiturgyContent> {
           isDark ? const Color(0xFFDF858A) : const Color(0xFF9E475B),
       };
 
+  static const _monthsPt = <String>[
+    'janeiro',
+    'fevereiro',
+    'março',
+    'abril',
+    'maio',
+    'junho',
+    'julho',
+    'agosto',
+    'setembro',
+    'outubro',
+    'novembro',
+    'dezembro',
+  ];
+
+  String _formatCelebrationDate(String date) {
+    final parts = date.split('-');
+    if (parts.length != 3) return date;
+    final day = int.tryParse(parts[2]);
+    final month = int.tryParse(parts[1]);
+    if (day == null || month == null || month < 1 || month > 12) return date;
+    return '$day de ${_monthsPt[month - 1]}';
+  }
+
   String _formatIsoDate(String date) {
     final parts = date.split('-');
     if (parts.length != 3) return date;
     return '${parts[2]}/${parts[1]}/${parts[0]}';
   }
 
-  String _formatTime(String iso) {
+  String _formatTime(String iso, String timeZone) {
     final parsed = DateTime.tryParse(iso);
     if (parsed == null) return iso;
-    final parts = getDatePartsInTimeZone(parsed);
+    final parts = getDatePartsInTimeZone(parsed, timeZone: timeZone);
     final hh = parts.hour.toString().padLeft(2, '0');
     final mm = parts.minute.toString().padLeft(2, '0');
     return '$hh:$mm';
   }
 }
 
-class _SectionJumpPill extends StatelessWidget {
-  const _SectionJumpPill({
+class _SectionTabChip extends StatelessWidget {
+  const _SectionTabChip({
     required this.label,
-    required this.highlighted,
+    required this.selected,
     required this.onTap,
   });
 
   final String label;
-  final bool highlighted;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
@@ -504,12 +591,12 @@ class _SectionJumpPill extends StatelessWidget {
 
     return Semantics(
       button: true,
+      selected: selected,
       child: Material(
-        color: highlighted ? tokens.paperDeep : tokens.paperRaised,
+        color: selected ? tokens.oxblood : tokens.paperRaised,
         shape: StadiumBorder(
           side: BorderSide(
-            color: highlighted ? tokens.seasonAccent : tokens.rule,
-            width: highlighted ? 1.4 : 1.0,
+            color: selected ? tokens.oxblood : tokens.rule,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -519,12 +606,15 @@ class _SectionJumpPill extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Center(
+              child: Align(
+                alignment: Alignment.center,
+                widthFactor: 1.0,
+                heightFactor: 1.0,
                 child: Text(
                   label,
                   style: textTheme.bodySmall?.copyWith(
-                    color: highlighted ? tokens.seasonAccent : tokens.ink,
-                    fontWeight: highlighted ? FontWeight.w700 : FontWeight.w600,
+                    color: selected ? tokens.onOxblood : tokens.ink,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                   ),
                 ),
               ),
@@ -536,17 +626,69 @@ class _SectionJumpPill extends StatelessWidget {
   }
 }
 
+String _normalizeLabel(String raw) {
+  const map = <String, String>{
+    'á': 'a',
+    'à': 'a',
+    'â': 'a',
+    'ã': 'a',
+    'ä': 'a',
+    'é': 'e',
+    'è': 'e',
+    'ê': 'e',
+    'ë': 'e',
+    'í': 'i',
+    'ì': 'i',
+    'î': 'i',
+    'ï': 'i',
+    'ó': 'o',
+    'ò': 'o',
+    'ô': 'o',
+    'õ': 'o',
+    'ö': 'o',
+    'ú': 'u',
+    'ù': 'u',
+    'û': 'u',
+    'ü': 'u',
+    'ç': 'c',
+  };
+  final buffer = StringBuffer();
+  for (final rune in raw.toLowerCase().trim().runes) {
+    final ch = String.fromCharCode(rune);
+    buffer.write(map[ch] ?? ch);
+  }
+  return buffer.toString().replaceAll(RegExp(r'\s+'), ' ');
+}
+
+bool _isRedundantReadingTitle(String title, ReadingKind kind, String groupLabel) {
+  final normalized = _normalizeLabel(title);
+  if (normalized.isEmpty) return true;
+  if (normalized == _normalizeLabel(groupLabel)) return true;
+  const redundantByKind = <ReadingKind, Set<String>>{
+    ReadingKind.firstReading: {'primeira leitura', '1ª leitura', '1a leitura'},
+    ReadingKind.psalm: {'salmo', 'salmo responsorial'},
+    ReadingKind.secondReading: {'segunda leitura', '2ª leitura', '2a leitura'},
+    ReadingKind.gospel: {'evangelho'},
+    ReadingKind.extra: {'outros', 'outros textos'},
+  };
+  return redundantByKind[kind]?.contains(normalized) ?? false;
+}
+
+bool _endsWithLiturgicalAcclamation(String text) {
+  final normalized = _normalizeLabel(text);
+  return normalized.endsWith('palavra do senhor.') ||
+      normalized.endsWith('palavra da salvacao.');
+}
+
 class _ReadingGroupSection extends StatelessWidget {
   const _ReadingGroupSection({
     required this.group,
     required this.scale,
-    required this.showBottomOrnament,
     this.onShareGospel,
   });
 
   final LiturgyGroup group;
   final double scale;
-  final bool showBottomOrnament;
   final ValueChanged<LiturgyReading>? onShareGospel;
 
   @override
@@ -574,56 +716,252 @@ class _ReadingGroupSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        for (final reading in group.items) ...[
-          if (reading.title.isNotEmpty)
-            Text(
-              reading.title,
-              style: textTheme.titleLarge?.copyWith(fontSize: 20 * scale),
-            ),
-          if (reading.reference != null && reading.reference!.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              reading.reference!,
-              style: textTheme.bodySmall?.copyWith(
-                color: tokens.seasonAccent,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-          const SizedBox(height: 14),
-          if (group.kind == ReadingKind.psalm)
-            _PsalmBody(reading: reading, scale: scale)
-          else
-            _ProseReadingBody(
-              reading: reading,
-              kindName: readingKindNames[group.kind]!,
-              scale: scale,
-            ),
-          if (group.kind == ReadingKind.firstReading || group.kind == ReadingKind.secondReading) ...[
-            const SizedBox(height: 12),
-            Text(
-              '— ${l10n.liturgyWordOfTheLord}  ${l10n.liturgyThanksBeToGod}',
-              style: textTheme.bodySmall?.copyWith(
-                fontStyle: FontStyle.italic,
-                color: tokens.mutedInk,
-              ),
-            ),
-          ] else if (group.kind == ReadingKind.gospel) ...[
-            const SizedBox(height: 12),
-            Text(
-              '— ${l10n.liturgyWordOfSalvation}  ${l10n.liturgyGloryToYouLord}',
-              style: textTheme.bodySmall?.copyWith(
-                fontStyle: FontStyle.italic,
-                color: tokens.mutedInk,
-              ),
-            ),
-          ],
-          const SizedBox(height: 16),
+        for (var i = 0; i < group.items.length; i++) ...[
+          if (i > 0) const Divider(height: 28),
+          Builder(
+            builder: (context) {
+              final reading = group.items[i];
+              final hasCustomTitle =
+                  !_isRedundantReadingTitle(reading.title, group.kind, groupLabel);
+              final hasRef = reading.reference != null && reading.reference!.isNotEmpty;
+              final showReadingAcclamation =
+                  (group.kind == ReadingKind.firstReading ||
+                      group.kind == ReadingKind.secondReading) &&
+                  !_endsWithLiturgicalAcclamation(reading.text);
+              final showGospelAcclamation =
+                  group.kind == ReadingKind.gospel &&
+                  !_endsWithLiturgicalAcclamation(reading.text);
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (hasCustomTitle) ...[
+                    if (hasRef) ...[
+                      Text(
+                        reading.reference!,
+                        style: TextStyle(
+                          fontFamily: 'Source Sans 3',
+                          fontSize: 13.5 * scale,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.3,
+                          color: tokens.seasonAccent,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                    ],
+                    Text(
+                      reading.title,
+                      style: TextStyle(
+                        fontFamily: 'Source Serif 4',
+                        fontSize: 15.5 * scale,
+                        fontStyle: FontStyle.italic,
+                        height: 1.45,
+                        color: tokens.mutedInk,
+                      ),
+                    ),
+                  ] else if (hasRef) ...[
+                    Text(
+                      reading.reference!,
+                      style: TextStyle(
+                        fontFamily: 'Source Serif 4',
+                        fontSize: 16.5 * scale,
+                        fontWeight: const FontWeight(600),
+                        color: tokens.seasonAccent,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  if (group.kind == ReadingKind.psalm)
+                    _PsalmBody(reading: reading, scale: scale)
+                  else
+                    _ProseReadingBody(
+                      reading: reading,
+                      kindName: readingKindNames[group.kind]!,
+                      scale: scale,
+                    ),
+                  if (showReadingAcclamation) ...[
+                    const SizedBox(height: 14),
+                    Text.rich(
+                      TextSpan(
+                        style: textTheme.bodySmall?.copyWith(fontSize: 13.5 * scale),
+                        children: [
+                          TextSpan(
+                            text: '— ${l10n.liturgyWordOfTheLord}  ',
+                            style: TextStyle(
+                              fontStyle: FontStyle.italic,
+                              color: tokens.mutedInk,
+                            ),
+                          ),
+                          TextSpan(
+                            text: l10n.liturgyThanksBeToGod,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: tokens.ink,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else if (showGospelAcclamation) ...[
+                    const SizedBox(height: 14),
+                    Text.rich(
+                      TextSpan(
+                        style: textTheme.bodySmall?.copyWith(fontSize: 13.5 * scale),
+                        children: [
+                          TextSpan(
+                            text: '— ${l10n.liturgyWordOfSalvation}  ',
+                            style: TextStyle(
+                              fontStyle: FontStyle.italic,
+                              color: tokens.mutedInk,
+                            ),
+                          ),
+                          TextSpan(
+                            text: l10n.liturgyGloryToYouLord,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: tokens.ink,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                ],
+              );
+            },
+          ),
         ],
-        if (showBottomOrnament) const ChapelRuleOrnament(),
       ],
     );
   }
+}
+
+class _PrayersAndAntiphonsSection extends StatelessWidget {
+  const _PrayersAndAntiphonsSection({
+    required this.hasPresidentialPrayers,
+    required this.scale,
+    this.entranceAntiphon,
+    this.collect,
+    this.offerings,
+    this.communionAntiphon,
+    this.communion,
+  });
+
+  final bool hasPresidentialPrayers;
+  final double scale;
+  final String? entranceAntiphon;
+  final String? collect;
+  final String? offerings;
+  final String? communionAntiphon;
+  final String? communion;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final entries = <(String, String, bool)>[
+      if (entranceAntiphon != null) (l10n.liturgyEntranceAntiphon, entranceAntiphon!, true),
+      if (collect != null) (l10n.liturgyCollect, collect!, false),
+      if (offerings != null) (l10n.liturgyOfferings, offerings!, false),
+      if (communionAntiphon != null) (l10n.liturgyCommunionAntiphon, communionAntiphon!, true),
+      if (communion != null) (l10n.liturgyCommunion, communion!, false),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ChapelEyebrow(
+          hasPresidentialPrayers ? l10n.liturgyPrayersEyebrow : l10n.liturgyAntiphonsEyebrow,
+        ),
+        const SizedBox(height: 14),
+        ChapelPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < entries.length; i++) ...[
+                if (i > 0) const Divider(height: 28),
+                _PrayerBlock(
+                  label: entries[i].$1,
+                  text: entries[i].$2,
+                  scale: scale,
+                  isAntiphon: entries[i].$3,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReflectionSection extends StatelessWidget {
+  const _ReflectionSection({
+    required this.reflection,
+    required this.scale,
+  });
+
+  final LiturgyReflection reflection;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = ChapelTokens.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final paragraphs = formatLiturgyParagraphs(reflection.text, 'FIRST_READING');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ChapelEyebrow(l10n.liturgyReflection, accent: true),
+        const SizedBox(height: 14),
+        ChapelPanel(
+          highlighted: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < paragraphs.length; i++)
+                Padding(
+                  padding: EdgeInsets.only(bottom: i < paragraphs.length - 1 ? 12 : 0),
+                  child: Text(
+                    paragraphs[i],
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontFamily: 'Source Serif 4',
+                      fontSize: 17 * scale,
+                      height: 1.74,
+                    ),
+                  ),
+                ),
+              const Divider(height: 24),
+              Text(
+                reflection.reference != null
+                    ? '${reflection.attribution} · ${reflection.reference}'
+                    : reflection.attribution,
+                style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+List<String> _splitPsalmStanzaLines(String cleanStanza) {
+  final primary = cleanStanza
+      .split(RegExp(r'\s*/\s*|\n|\s+—\s+'))
+      .map((line) => line.replaceFirst(RegExp(r'^—\s*'), '').trim())
+      .where((line) => line.isNotEmpty)
+      .toList();
+  if (primary.length > 1) return primary;
+  if (primary.isEmpty) return const [];
+  final clauses = primary.first
+      .split(RegExp(r'(?<=[.!?;])\s+'))
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
+      .toList();
+  return clauses.isNotEmpty ? clauses : primary;
 }
 
 class _PsalmBody extends StatelessWidget {
@@ -641,6 +979,19 @@ class _PsalmBody extends StatelessWidget {
       reading.text,
       reading.reference ?? '',
       reading.refrain,
+    );
+
+    final verseStyle = textTheme.bodyLarge!.copyWith(
+      fontFamily: 'Source Serif 4',
+      fontSize: 17 * scale,
+      height: 1.7,
+      color: tokens.ink,
+    );
+    final cueStyle = TextStyle(
+      fontFamily: 'Source Sans 3',
+      fontSize: 13 * scale,
+      fontWeight: FontWeight.w700,
+      color: tokens.seasonAccent,
     );
 
     return Column(
@@ -670,13 +1021,23 @@ class _PsalmBody extends StatelessWidget {
                           style: textTheme.labelSmall?.copyWith(color: tokens.seasonAccent),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          'R. ${psalm.refrain!}',
-                          style: textTheme.bodyLarge?.copyWith(
-                            fontFamily: 'Source Serif 4',
-                            fontWeight: FontWeight.w600,
-                            fontSize: 17 * scale,
-                            height: 1.6,
+                        Text.rich(
+                          TextSpan(
+                            style: verseStyle.copyWith(
+                              fontWeight: FontWeight.w600,
+                              height: 1.6,
+                            ),
+                            children: [
+                              TextSpan(
+                                text: 'R. ',
+                                style: TextStyle(
+                                  fontFamily: 'Source Sans 3',
+                                  fontWeight: FontWeight.w700,
+                                  color: tokens.seasonAccent,
+                                ),
+                              ),
+                              TextSpan(text: psalm.refrain!),
+                            ],
                           ),
                         ),
                       ],
@@ -686,20 +1047,53 @@ class _PsalmBody extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
         ],
-        for (final stanza in psalm.stanzas)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              stanza,
-              style: textTheme.bodyLarge?.copyWith(
-                fontFamily: 'Source Serif 4',
-                fontSize: 17 * scale,
-                height: 1.7,
-              ),
-            ),
+        for (final rawStanza in psalm.stanzas) ...[
+          Builder(
+            builder: (context) {
+              final hasCue = RegExp(r'\s*–\s*R\.$', caseSensitive: false).hasMatch(rawStanza);
+              final cleanStanza = rawStanza
+                  .replaceFirst(RegExp(r'\s*–\s*R\.$', caseSensitive: false), '')
+                  .trim();
+              final lines = _splitPsalmStanzaLines(cleanStanza);
+
+              if (lines.isEmpty) return const SizedBox.shrink();
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 18),
+                padding: const EdgeInsets.only(left: 14),
+                decoration: BoxDecoration(
+                  border: Border(
+                    left: BorderSide(color: tokens.rule, width: 1.5),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < lines.length; i++)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          left: i == 0 ? 0 : 10,
+                          top: i == 0 ? 0 : 2,
+                        ),
+                        child: Text.rich(
+                          TextSpan(
+                            style: verseStyle,
+                            children: [
+                              TextSpan(text: lines[i]),
+                              if (hasCue && i == lines.length - 1)
+                                TextSpan(text: '  – R.', style: cueStyle),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
           ),
+        ],
       ],
     );
   }
@@ -722,17 +1116,25 @@ class _ProseReadingBody extends StatelessWidget {
     final baseStyle = Theme.of(context).textTheme.bodyLarge!.copyWith(
           fontFamily: 'Source Serif 4',
           fontSize: 17.5 * scale,
-          height: 1.72,
+          height: 1.78,
           color: tokens.ink,
         );
-    final paragraphs = formatLiturgyParagraphs(reading.text, kindName);
+    final cleanedText = reading.text
+        .replaceAll('\r\n', '\n')
+        .replaceAll('\r', '\n')
+        .replaceAllMapped(
+          RegExp(r'(^|\n)[ \t]*([⁰¹²³⁴⁵⁶⁷⁸⁹]+|\d{1,3}[a-d]{0,3})[ \t]*\n[ \t]*'),
+          (m) => '${m.group(1)}${m.group(2)} ',
+        )
+        .replaceAll(RegExp(r'[ \t]{2,}'), ' ');
+    final paragraphs = formatLiturgyParagraphs(cleanedText, kindName);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final paragraph in paragraphs)
           Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.only(bottom: 16),
             child: Text.rich(
               TextSpan(
                 style: baseStyle,
@@ -751,21 +1153,42 @@ class _ProseReadingBody extends StatelessWidget {
     TextStyle baseStyle,
   ) {
     final spans = <InlineSpan>[];
-    for (final segment in tokenizeLiturgyVerseMarkers(paragraph, reference)) {
+    final segments = tokenizeLiturgyVerseMarkers(paragraph, reference);
+    final verseFontSize = (baseStyle.fontSize ?? 17.5) * 0.54;
+    final verseLift = (baseStyle.fontSize ?? 17.5) * 0.36;
+    var afterVerse = false;
+
+    for (final segment in segments) {
       if (segment.type == 'verse') {
         spans.add(
-          TextSpan(
-            text: '${segment.value} ',
-            style: baseStyle.copyWith(
-              fontFamily: 'Source Sans 3',
-              fontSize: (baseStyle.fontSize ?? 17) * 0.68,
-              fontWeight: FontWeight.w700,
-              color: tokens.mutedInk,
+          WidgetSpan(
+            alignment: PlaceholderAlignment.aboveBaseline,
+            baseline: TextBaseline.alphabetic,
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom: verseLift,
+                left: spans.isEmpty ? 0 : 2.0,
+                right: 2.5,
+              ),
+              child: Text(
+                segment.value,
+                style: TextStyle(
+                  fontFamily: 'Source Sans 3',
+                  fontSize: verseFontSize,
+                  fontWeight: FontWeight.w500,
+                  height: 1.0,
+                  color: tokens.mutedInk,
+                ),
+              ),
             ),
           ),
         );
+        afterVerse = true;
       } else {
-        for (final q in tokenizeLiturgyQuotes(segment.value)) {
+        final value = afterVerse ? segment.value.replaceFirst(RegExp(r'^ '), '') : segment.value;
+        afterVerse = false;
+        if (value.isEmpty) continue;
+        for (final q in tokenizeLiturgyQuotes(value)) {
           spans.add(
             TextSpan(
               text: q.value,
@@ -784,28 +1207,43 @@ class _PrayerBlock extends StatelessWidget {
     required this.label,
     required this.text,
     required this.scale,
+    this.isAntiphon = false,
   });
 
   final String label;
   final String text;
   final double scale;
+  final bool isAntiphon;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = ChapelTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final paragraphs = formatLiturgyParagraphs(text, 'PRAYER');
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: textTheme.titleMedium),
-        const SizedBox(height: 6),
         Text(
-          text,
-          style: textTheme.bodyLarge?.copyWith(
-            fontFamily: 'Source Serif 4',
-            fontSize: 16.5 * scale,
-            height: 1.65,
+          label.toUpperCase(),
+          style: textTheme.labelSmall?.copyWith(
+            color: isAntiphon ? tokens.seasonAccent : tokens.mutedInk,
+            letterSpacing: 0.9,
           ),
         ),
+        const SizedBox(height: 8),
+        for (var i = 0; i < paragraphs.length; i++)
+          Padding(
+            padding: EdgeInsets.only(bottom: i < paragraphs.length - 1 ? 10 : 0),
+            child: Text(
+              paragraphs[i],
+              style: textTheme.bodyLarge?.copyWith(
+                fontFamily: 'Source Serif 4',
+                fontSize: 16.5 * scale,
+                height: 1.72,
+              ),
+            ),
+          ),
       ],
     );
   }

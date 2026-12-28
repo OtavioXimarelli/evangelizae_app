@@ -32,6 +32,24 @@ abstract class KeyValueStore {
 /// liturgy pack entry (`assets/liturgy/offline_liturgy_pack.json`) by ISO date.
 typedef OfflineLiturgyLookup = FutureOr<DailyLiturgy?> Function(String date);
 
+/// Optional callback providing the device's IANA time zone (e.g.
+/// `America/Sao_Paulo`). Invalid values fall back to [kLiturgicalTimeZone].
+typedef TimeZoneProvider = FutureOr<String?> Function();
+
+/// Optional callback providing the app's current locale tag (e.g. `pt-BR`).
+typedef LocaleProvider = String? Function();
+
+/// Normalizes a locale tag for the `Accept-Language` header. Until the API
+/// supports additional locales, always returns `pt-BR` so raw OS locales such
+/// as `pt` or `en-US` never trigger `400 INVALID_REQUEST`.
+String normalizeLiturgyLocale(String? raw) {
+  final normalized = raw?.replaceAll('_', '-').trim() ?? '';
+  if (normalized == LiturgyClient.defaultLocale) {
+    return LiturgyClient.defaultLocale;
+  }
+  return LiturgyClient.defaultLocale;
+}
+
 /// Metadata persisted under [StorageKeys.liturgySyncMeta] tracking when the
 /// 7-day rolling liturgy cache was last synchronized.
 class LiturgySyncMeta {
@@ -47,15 +65,32 @@ class LiturgySyncMeta {
 }
 
 class LiturgyException implements Exception {
-  const LiturgyException(this.code);
+  const LiturgyException(
+    this.code, {
+    this.statusCode,
+    this.apiCode,
+    this.message,
+  });
 
-  /// Stable error code, identical to the web: `LITURGY_API_<status>`,
-  /// `LITURGY_RESPONSE_INVALID`, `LITURGY_API_TIMEOUT`,
-  /// `LITURGY_API_URL_MISSING`.
+  /// Stable error code: structured API code (`INVALID_REQUEST`,
+  /// `LITURGY_UNAVAILABLE`, `STORAGE_UNAVAILABLE`) when returned by the
+  /// backend, otherwise `LITURGY_API_<status>`, `LITURGY_RESPONSE_INVALID`,
+  /// `LITURGY_API_TIMEOUT`, or `LITURGY_API_URL_MISSING`.
   final String code;
+  final int? statusCode;
+  final String? apiCode;
+  final String? message;
+
+  bool get isInvalidRequest => apiCode == 'INVALID_REQUEST' || code == 'INVALID_REQUEST';
+  bool get isLiturgyUnavailable =>
+      apiCode == 'LITURGY_UNAVAILABLE' || code == 'LITURGY_UNAVAILABLE';
+  bool get isStorageUnavailable =>
+      apiCode == 'STORAGE_UNAVAILABLE' || code == 'STORAGE_UNAVAILABLE';
 
   @override
-  String toString() => 'LiturgyException($code)';
+  String toString() => statusCode != null
+      ? 'LiturgyException($code, status=$statusCode, apiCode=$apiCode, message=$message)'
+      : 'LiturgyException($code)';
 }
 
 class LiturgyClient {
@@ -66,17 +101,22 @@ class LiturgyClient {
     Duration timeout = defaultTimeout,
     DateTime Function()? now,
     OfflineLiturgyLookup? offlinePackLookup,
+    TimeZoneProvider? timeZoneProvider,
+    LocaleProvider? localeProvider,
   })  : _apiBaseUrl = apiBaseUrl,
         _store = store,
         _httpClient = httpClient ?? http.Client(),
         _timeout = timeout,
         _now = now ?? DateTime.now,
-        _offlinePackLookup = offlinePackLookup;
+        _offlinePackLookup = offlinePackLookup,
+        _timeZoneProvider = timeZoneProvider,
+        _localeProvider = localeProvider;
 
   static const String cachePrefix = 'evangelizae-liturgy-v3-';
   static const String liturgyPath = '/liturgy/today';
   static const String liturgyWindowPath = '/liturgy/window';
-  static const Duration defaultTimeout = Duration(seconds: 12);
+  static const String defaultLocale = 'pt-BR';
+  static const Duration defaultTimeout = Duration(seconds: 15);
   static const int weeklyWindowDays = 7;
   static const int defaultKeepPastDays = 7;
 
@@ -86,18 +126,78 @@ class LiturgyClient {
   final Duration _timeout;
   final DateTime Function() _now;
   final OfflineLiturgyLookup? _offlinePackLookup;
+  final TimeZoneProvider? _timeZoneProvider;
+  final LocaleProvider? _localeProvider;
+  String _lastResolvedTimeZone = kLiturgicalTimeZone;
+
+  /// Resolves the active IANA time zone from [_timeZoneProvider], falling back
+  /// to [kLiturgicalTimeZone] if unavailable or invalid.
+  Future<String> resolveTimeZone() async {
+    String? candidate;
+    if (_timeZoneProvider != null) {
+      try {
+        candidate = await _timeZoneProvider();
+      } catch (_) {
+        candidate = null;
+      }
+    }
+    final resolved = resolveValidIanaTimeZone(candidate);
+    _lastResolvedTimeZone = resolved;
+    return resolved;
+  }
+
+  Map<String, String> _requestHeaders(String timeZone) => <String, String>{
+        'X-Timezone': timeZone,
+        'Accept-Language': normalizeLiturgyLocale(_localeProvider?.call()),
+        'Accept': 'application/json',
+      };
+
+  LiturgyException _apiExceptionFromResponse(http.Response response) {
+    String? apiCode;
+    String? message;
+    try {
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is Map) {
+        final rawCode = decoded['code'];
+        if (rawCode is String && rawCode.trim().isNotEmpty) {
+          apiCode = rawCode.trim();
+        }
+        final rawMessage = decoded['message'];
+        if (rawMessage is String && rawMessage.trim().isNotEmpty) {
+          message = rawMessage.trim();
+        }
+      }
+    } catch (_) {
+      // Non-JSON or empty error body — keep fallback LITURGY_API_<status>.
+    }
+    return LiturgyException(
+      apiCode ?? 'LITURGY_API_${response.statusCode}',
+      statusCode: response.statusCode,
+      apiCode: apiCode,
+      message: message,
+    );
+  }
 
   /// Resolves today's liturgy with honest freshness precedence:
   /// fresh cache (marked CACHED) → API (LIVE) → cache fallback (CACHED) →
   /// bundled offline pack / embedded entries (EMBEDDED) → the original error.
+  ///
+  /// When the backend explicitly responds with `400 INVALID_REQUEST` or
+  /// `503 LITURGY_UNAVAILABLE`, the exception is always rethrown rather than
+  /// substituting cached or embedded content.
   Future<DailyLiturgy> getDailyLiturgy({bool force = false}) async {
-    final date = getDateKeyInTimeZone(_now());
+    final timeZone = await resolveTimeZone();
+    final date = getDateKeyInTimeZone(_now(), timeZone: timeZone);
     DailyLiturgy? cached;
     if (!force) cached = _readCache(date);
     if (cached != null) return cached.asCached();
     try {
-      return await _fetchDailyLiturgy(date);
-    } catch (_) {
+      return await _fetchDailyLiturgy(date, timeZone);
+    } catch (error) {
+      if (error is LiturgyException &&
+          (error.isInvalidRequest || error.isLiturgyUnavailable)) {
+        rethrow;
+      }
       final fallback = _readCache(date);
       if (fallback != null) return fallback.asCached();
       if (_offlinePackLookup != null) {
@@ -114,21 +214,33 @@ class LiturgyClient {
   /// `/liturgy/window` whenever online. Silently returns `0` if offline or if
   /// the server has not enabled the rolling window endpoint yet (`404`).
   Future<int> prefetchUpcomingDays({int days = weeklyWindowDays}) async {
-    if (days <= 0) return 0;
+    final result = await _prefetchUpcomingDaysInternal(days: days);
+    return result.written;
+  }
+
+  Future<({int written, bool invalidRequest})> _prefetchUpcomingDaysInternal({
+    int days = weeklyWindowDays,
+    String? timeZone,
+  }) async {
+    if (days <= 0) return (written: 0, invalidRequest: false);
     final baseUrl = _apiBaseUrl().trim();
-    if (baseUrl.isEmpty) return 0;
-    final fromDate = getDateKeyInTimeZone(_now());
+    if (baseUrl.isEmpty) return (written: 0, invalidRequest: false);
+    final resolvedTz = timeZone ?? await resolveTimeZone();
+    final fromDate = getDateKeyInTimeZone(_now(), timeZone: resolvedTz);
     final url = Uri.parse('${baseUrl.replaceAll(RegExp(r'/+$'), '')}$liturgyWindowPath').replace(
       queryParameters: {
         'from': fromDate,
         'days': '$days',
-        'timezone': kLiturgicalTimeZone,
-        'locale': 'pt-BR',
       },
     );
     try {
-      final response = await _httpClient.get(url).timeout(_timeout);
-      if (response.statusCode < 200 || response.statusCode >= 300) return 0;
+      final response = await _httpClient
+          .get(url, headers: _requestHeaders(resolvedTz))
+          .timeout(_timeout);
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        final exception = _apiExceptionFromResponse(response);
+        return (written: 0, invalidRequest: exception.isInvalidRequest);
+      }
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       final rawItems = switch (decoded) {
         final List<Object?> list => list,
@@ -145,16 +257,22 @@ class LiturgyClient {
           }
         }
       }
-      return written;
+      return (written: written, invalidRequest: false);
     } catch (_) {
-      return 0;
+      return (written: 0, invalidRequest: false);
     }
   }
 
   /// Removes cached liturgy entries older than [keepPastDays] before today in
-  /// `America/Sao_Paulo` so local device storage stays bounded.
-  int pruneStaleCache(EnumerableStore enumerable, {int keepPastDays = defaultKeepPastDays}) {
-    final todayCal = getCalendarDateInTimeZone(_now());
+  /// [timeZone] (or the last resolved device IANA zone) so local storage
+  /// stays bounded.
+  int pruneStaleCache(
+    EnumerableStore enumerable, {
+    int keepPastDays = defaultKeepPastDays,
+    String? timeZone,
+  }) {
+    final tz = timeZone != null ? resolveValidIanaTimeZone(timeZone) : _lastResolvedTimeZone;
+    final todayCal = getCalendarDateInTimeZone(_now(), timeZone: tz);
     final cutoff = todayCal.subtract(Duration(days: keepPastDays));
     final cutoffKey =
         '${cutoff.year.toString().padLeft(4, '0')}-${cutoff.month.toString().padLeft(2, '0')}-${cutoff.day.toString().padLeft(2, '0')}';
@@ -175,8 +293,9 @@ class LiturgyClient {
 
   /// Counts how many dates from today onward have validated liturgy entries
   /// cached locally in [enumerable].
-  int countUpcomingCachedDays(EnumerableStore enumerable) {
-    final todayKey = getDateKeyInTimeZone(_now());
+  int countUpcomingCachedDays(EnumerableStore enumerable, {String? timeZone}) {
+    final tz = timeZone != null ? resolveValidIanaTimeZone(timeZone) : _lastResolvedTimeZone;
+    final todayKey = getDateKeyInTimeZone(_now(), timeZone: tz);
     var count = 0;
     for (final key in enumerable.keys()) {
       if (!key.startsWith(cachePrefix)) continue;
@@ -245,10 +364,12 @@ class LiturgyClient {
   }
 
   /// Counts how many days in `[today .. today + windowDays - 1]` (in
-  /// `America/Sao_Paulo`) have a validated liturgy entry cached in [_store].
-  int countCachedInWindow({int windowDays = weeklyWindowDays}) {
+  /// [timeZone], or the last resolved device IANA zone) have a validated
+  /// liturgy entry cached in [_store].
+  int countCachedInWindow({int windowDays = weeklyWindowDays, String? timeZone}) {
     if (windowDays <= 0) return 0;
-    final todayCal = getCalendarDateInTimeZone(_now());
+    final tz = timeZone != null ? resolveValidIanaTimeZone(timeZone) : _lastResolvedTimeZone;
+    final todayCal = getCalendarDateInTimeZone(_now(), timeZone: tz);
     var count = 0;
     for (var offset = 0; offset < windowDays; offset += 1) {
       final dateKey = getDateKeyFromLocalDate(todayCal.add(Duration(days: offset)));
@@ -261,16 +382,17 @@ class LiturgyClient {
 
   /// Returns `true` when the 7-day rolling liturgy cache is due for a sync:
   /// - never synced or invalid `lastSyncAt`,
-  /// - `>= windowDays` calendar days have elapsed in `America/Sao_Paulo`, or
+  /// - `>= windowDays` calendar days have elapsed in [timeZone], or
   /// - today's reading is missing from cache.
-  bool shouldSyncWeeklyWindow({int windowDays = weeklyWindowDays}) {
+  bool shouldSyncWeeklyWindow({int windowDays = weeklyWindowDays, String? timeZone}) {
     final meta = readSyncMeta();
     if (meta.lastSyncAt == null) return true;
     final lastSyncInstant = DateTime.tryParse(meta.lastSyncAt!);
     if (lastSyncInstant == null) return true;
-    final todayKey = getLocalDateKey(_now());
+    final tz = timeZone != null ? resolveValidIanaTimeZone(timeZone) : _lastResolvedTimeZone;
+    final todayKey = getLocalDateKey(_now(), timeZone: tz);
     final daysSinceSync = calendarDayDifference(
-      getLocalDateKey(lastSyncInstant),
+      getLocalDateKey(lastSyncInstant, timeZone: tz),
       todayKey,
     );
     if (daysSinceSync >= windowDays) return true;
@@ -280,13 +402,23 @@ class LiturgyClient {
 
   /// Fetches and caches the upcoming [days] window from `/liturgy/window`,
   /// falling back to `/liturgy/today` when the window endpoint is unavailable
-  /// (e.g. `404`). Updates [StorageKeys.liturgySyncMeta] only when at least one
-  /// day is stored; if offline or failing, leaves existing metadata untouched.
+  /// (e.g. `404`). Never falls back when `/liturgy/window` responds with
+  /// `400 INVALID_REQUEST`. Updates [StorageKeys.liturgySyncMeta] only when at
+  /// least one day is stored; if offline or failing, leaves existing metadata
+  /// untouched.
   Future<int> syncWeeklyWindow({int days = weeklyWindowDays}) async {
-    var written = await prefetchUpcomingDays(days: days);
-    if (written == 0) {
+    final timeZone = await resolveTimeZone();
+    final prefetchResult = await _prefetchUpcomingDaysInternal(
+      days: days,
+      timeZone: timeZone,
+    );
+    var written = prefetchResult.written;
+    if (written == 0 && !prefetchResult.invalidRequest) {
       try {
-        await _fetchDailyLiturgy(getDateKeyInTimeZone(_now()));
+        await _fetchDailyLiturgy(
+          getDateKeyInTimeZone(_now(), timeZone: timeZone),
+          timeZone,
+        );
         written = 1;
       } catch (_) {
         written = 0;
@@ -304,21 +436,20 @@ class LiturgyClient {
   }
 
   /// Removes today's cached entry, forcing the next request to hit the API.
-  void clearLiturgyCache() {
-    _store.removeItem(_cacheKey(getDateKeyInTimeZone(_now())));
+  void clearLiturgyCache({String? timeZone}) {
+    final tz = timeZone != null ? resolveValidIanaTimeZone(timeZone) : _lastResolvedTimeZone;
+    _store.removeItem(_cacheKey(getDateKeyInTimeZone(_now(), timeZone: tz)));
   }
 
-  Future<DailyLiturgy> _fetchDailyLiturgy(String date) async {
+  Future<DailyLiturgy> _fetchDailyLiturgy(String date, String timeZone) async {
     final baseUrl = _apiBaseUrl().trim();
     if (baseUrl.isEmpty) throw const LiturgyException('LITURGY_API_URL_MISSING');
-    final url = Uri.parse('${baseUrl.replaceAll(RegExp(r'/+$'), '')}$liturgyPath').replace(
-      queryParameters: {'timezone': kLiturgicalTimeZone, 'locale': 'pt-BR'},
-    );
+    final url = Uri.parse('${baseUrl.replaceAll(RegExp(r'/+$'), '')}$liturgyPath');
     final response = await _httpClient
-        .get(url)
+        .get(url, headers: _requestHeaders(timeZone))
         .timeout(_timeout, onTimeout: () => throw const LiturgyException('LITURGY_API_TIMEOUT'));
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw LiturgyException('LITURGY_API_${response.statusCode}');
+      throw _apiExceptionFromResponse(response);
     }
     final Object? value;
     try {

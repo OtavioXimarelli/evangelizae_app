@@ -280,6 +280,8 @@ class MainActivity : FlutterActivity() {
 
                 "getAppVersion" -> result.success(resolveAppVersion())
 
+                "getLocalTimeZone" -> result.success(java.util.TimeZone.getDefault().id)
+
                 "getDeviceDiagnostics" -> {
                     val model = listOf(Build.MANUFACTURER, Build.MODEL)
                         .map { it.orEmpty().trim() }

@@ -125,7 +125,7 @@ class PrayerFolioCard extends StatelessWidget {
         );
       },
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -159,9 +159,9 @@ class PrayerFolioCard extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 6),
             Divider(color: tokens.rule.withValues(alpha: 0.65), height: 1),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
 
             // Tappable prayer body with TalkBack custom actions
             Semantics(
@@ -202,27 +202,39 @@ class PrayerFolioCard extends StatelessWidget {
                         onPeekText: onToggleTextPeek,
                       )
                     else ...[
-                      if (isCrucifix) ...[
-                        _OrnamentBadge(
-                          icon: Icons.add,
-                          color: tokens.oxblood,
+                      // Title (with inline Crucifix / Medal badge when applicable)
+                      if (isCrucifix || isClosing)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            _OrnamentBadge(
+                              icon: isCrucifix
+                                  ? Icons.add
+                                  : Icons.auto_awesome_outlined,
+                              color: isCrucifix
+                                  ? tokens.oxblood
+                                  : tokens.seasonAccent,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                _resolveTitle(step, latinContent, languageMode),
+                                style: textTheme.headlineMedium?.copyWith(
+                                  fontSize: 22 * scale,
+                                  height: 1.22,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      else
+                        Text(
+                          _resolveTitle(step, latinContent, languageMode),
+                          style: textTheme.headlineMedium?.copyWith(
+                            fontSize: 22 * scale,
+                            height: 1.22,
+                          ),
                         ),
-                        const SizedBox(height: 12),
-                      ] else if (isClosing) ...[
-                        _OrnamentBadge(
-                          icon: Icons.auto_awesome_outlined,
-                          color: tokens.seasonAccent,
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                      // Title
-                      Text(
-                        _resolveTitle(step, latinContent, languageMode),
-                        style: textTheme.headlineMedium?.copyWith(
-                          fontSize: 22 * scale,
-                          height: 1.22,
-                        ),
-                      ),
                       if (languageMode == PrayerLanguageMode.both &&
                           latinContent != null) ...[
                         const SizedBox(height: 2),
@@ -235,7 +247,7 @@ class PrayerFolioCard extends StatelessWidget {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 12),
                       // Prayer body (PT, complete LA, or Both)
                       if (languageMode == PrayerLanguageMode.la &&
                           latinContent != null)
@@ -487,18 +499,15 @@ class _OrnamentBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color.withValues(alpha: 0.12),
-          border: Border.all(color: color.withValues(alpha: 0.42)),
-        ),
-        child: Icon(icon, size: 18, color: color),
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withValues(alpha: 0.12),
+        border: Border.all(color: color.withValues(alpha: 0.42)),
       ),
+      child: Icon(icon, size: 16, color: color),
     );
   }
 }

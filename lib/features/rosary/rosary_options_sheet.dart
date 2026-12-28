@@ -1,4 +1,5 @@
 import 'package:evangelizae_domain/evangelizae_domain.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,7 +27,7 @@ Future<void> showRosaryOptionsSheet({
     title: l10n.rosaryOptionsTitle,
     initialChildSize: 0.85,
     minChildSize: 0.48,
-    keyboardAware: false,
+    keyboardAware: true,
     scrollableBuilder: (sheetContext, controller) => _RosaryOptionsSheet(
       controller: controller,
       isRosary: isRosary,
@@ -68,15 +69,93 @@ class _RosaryOptionsSheet extends ConsumerStatefulWidget {
 }
 
 class _RosaryOptionsSheetState extends ConsumerState<_RosaryOptionsSheet> {
+  static const _quickSecondsPresets = [10, 15, 20, 30, 45, 60];
+  static const _sampleHailMary = RosaryStep(
+    id: 'preview-hail-mary',
+    stepNumber: 10,
+    totalSteps: 73,
+    type: PrayerStepType.decadeHailMary,
+    titlePt: 'Ave Maria',
+    titleEn: 'Hail Mary',
+    prayerTextPt: '',
+    prayerTextEn: '',
+  );
+  static const _sampleOurFather = RosaryStep(
+    id: 'preview-our-father',
+    stepNumber: 9,
+    totalSteps: 73,
+    type: PrayerStepType.decadeOurFather,
+    titlePt: 'Pai Nosso',
+    titleEn: 'Our Father',
+    prayerTextPt: '',
+    prayerTextEn: '',
+  );
+  static const _sampleCreed = RosaryStep(
+    id: 'preview-creed',
+    stepNumber: 2,
+    totalSteps: 73,
+    type: PrayerStepType.creed,
+    titlePt: 'Credo',
+    titleEn: 'Creed',
+    prayerTextPt: '',
+    prayerTextEn: '',
+  );
+
   late bool _immersive = widget.initialImmersive;
   late bool _dimChrome = widget.initialDimChrome;
   bool _canOpenDnd = false;
   bool _dndActive = false;
+  late final TextEditingController _customSecondsController;
+  late final FocusNode _customSecondsFocus;
 
   @override
   void initState() {
     super.initState();
+    final initialSeconds = ref.read(mobileUxProvider).autoAdvanceCustomSeconds;
+    _customSecondsController = TextEditingController(text: '$initialSeconds');
+    _customSecondsFocus = FocusNode()..addListener(_handleCustomSecondsFocus);
     _loadDndState();
+  }
+
+  @override
+  void dispose() {
+    _customSecondsFocus
+      ..removeListener(_handleCustomSecondsFocus)
+      ..dispose();
+    _customSecondsController.dispose();
+    super.dispose();
+  }
+
+  void _handleCustomSecondsFocus() {
+    if (!_customSecondsFocus.hasFocus) {
+      _commitCustomSecondsText(_customSecondsController.text);
+    }
+  }
+
+  void _syncCustomSecondsText(int seconds) {
+    final text = '$seconds';
+    if (_customSecondsController.text == text) return;
+    _customSecondsController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  void _applyCustomSeconds(int seconds) {
+    final clamped = clampAutoAdvanceSeconds(seconds);
+    ref.read(mobileUxProvider.notifier).setAutoAdvanceCustomSeconds(clamped);
+    _syncCustomSecondsText(clamped);
+  }
+
+  void _commitCustomSecondsText(String raw) {
+    final parsed = int.tryParse(raw.trim());
+    if (parsed == null) {
+      _syncCustomSecondsText(
+        ref.read(mobileUxProvider).autoAdvanceCustomSeconds,
+      );
+      return;
+    }
+    _applyCustomSeconds(parsed);
   }
 
   Future<void> _loadDndState() async {
@@ -98,6 +177,37 @@ class _RosaryOptionsSheetState extends ConsumerState<_RosaryOptionsSheet> {
     final mobileUx = ref.watch(mobileUxProvider);
     final uxNotifier = ref.read(mobileUxProvider.notifier);
     final readerScale = ref.watch(preferencesProvider.select((p) => p.readerScale));
+    if (!_customSecondsFocus.hasFocus) {
+      _syncCustomSecondsText(mobileUx.autoAdvanceCustomSeconds);
+    }
+
+    final previewAve = computeAutoAdvanceDuration(
+      step: _sampleHailMary,
+      pace: mobileUx.autoAdvancePace,
+      customSeconds: mobileUx.autoAdvanceCustomSeconds,
+      proportional: mobileUx.autoAdvanceProportional,
+      languageMode: mobileUx.prayerLanguageMode,
+      hailMaryClausesEnabled: mobileUx.hailMaryClausesEnabled,
+      mysterySilenceCueEnabled: mobileUx.mysterySilenceCueEnabled,
+    ).inSeconds;
+    final previewPater = computeAutoAdvanceDuration(
+      step: _sampleOurFather,
+      pace: mobileUx.autoAdvancePace,
+      customSeconds: mobileUx.autoAdvanceCustomSeconds,
+      proportional: mobileUx.autoAdvanceProportional,
+      languageMode: mobileUx.prayerLanguageMode,
+      hailMaryClausesEnabled: mobileUx.hailMaryClausesEnabled,
+      mysterySilenceCueEnabled: mobileUx.mysterySilenceCueEnabled,
+    ).inSeconds;
+    final previewCreed = computeAutoAdvanceDuration(
+      step: _sampleCreed,
+      pace: mobileUx.autoAdvancePace,
+      customSeconds: mobileUx.autoAdvanceCustomSeconds,
+      proportional: mobileUx.autoAdvanceProportional,
+      languageMode: mobileUx.prayerLanguageMode,
+      hailMaryClausesEnabled: mobileUx.hailMaryClausesEnabled,
+      mysterySilenceCueEnabled: mobileUx.mysterySilenceCueEnabled,
+    ).inSeconds;
 
     return ListView(
       controller: widget.controller,
@@ -193,6 +303,195 @@ class _RosaryOptionsSheetState extends ConsumerState<_RosaryOptionsSheet> {
             ),
             value: mobileUx.mysterySilenceCueEnabled,
             onChanged: uxNotifier.setMysterySilenceCueEnabled,
+          ),
+        ],
+        const Divider(height: 16),
+        const ChapelEyebrow('Ritmo automático (mãos livres)', accent: true),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            'Avançar orações automaticamente',
+            style: textTheme.titleMedium,
+          ),
+          subtitle: Text(
+            'Optativo. Pausa ao navegar manualmente e nunca conclui a oração sozinho.',
+            style: textTheme.bodySmall,
+          ),
+          value: mobileUx.autoAdvanceEnabled,
+          onChanged: uxNotifier.setAutoAdvanceEnabled,
+        ),
+        if (mobileUx.autoAdvanceEnabled) ...[
+          const SizedBox(height: 10),
+          ChapelOptionGroup<AutoAdvancePace>(
+            semanticLabel: 'Velocidade do ritmo automático',
+            options: [
+              const ChapelOption(
+                value: AutoAdvancePace.slow,
+                label: 'Lento',
+                subtitle: '${kAutoAdvanceSlowBaseSeconds}s base · ritmo contemplativo',
+              ),
+              const ChapelOption(
+                value: AutoAdvancePace.moderate,
+                label: 'Moderado',
+                subtitle: '${kAutoAdvanceModerateBaseSeconds}s base · ritmo equilibrado',
+              ),
+              const ChapelOption(
+                value: AutoAdvancePace.brisk,
+                label: 'Ágil',
+                subtitle: '${kAutoAdvanceBriskBaseSeconds}s base · ritmo contínuo',
+              ),
+              ChapelOption(
+                value: AutoAdvancePace.custom,
+                label: 'Personalizado',
+                subtitle:
+                    '${mobileUx.autoAdvanceCustomSeconds}s · escolha o tempo em segundos',
+              ),
+            ],
+            selected: mobileUx.autoAdvancePace,
+            onSelected: uxNotifier.setAutoAdvancePace,
+          ),
+          if (mobileUx.autoAdvancePace == AutoAdvancePace.custom) ...[
+            const SizedBox(height: 12),
+            ChapelPanel(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Tempo personalizado (${kAutoAdvanceMinSeconds}s a ${kAutoAdvanceMaxSeconds}s)',
+                          style: textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: tokens.ink,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 84,
+                        child: Semantics(
+                          label: 'Segundos por oração',
+                          child: TextField(
+                            controller: _customSecondsController,
+                            focusNode: _customSecondsFocus,
+                            keyboardType: TextInputType.number,
+                            textInputAction: TextInputAction.done,
+                            textAlign: TextAlign.center,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(3),
+                            ],
+                            decoration: InputDecoration(
+                              isDense: true,
+                              suffixText: 's',
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 10,
+                              ),
+                              filled: true,
+                              fillColor: tokens.paper,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: tokens.rule),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: tokens.rule),
+                              ),
+                            ),
+                            onSubmitted: _commitCustomSecondsText,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: 'Diminuir 1 segundo',
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        onPressed: mobileUx.autoAdvanceCustomSeconds <=
+                                kAutoAdvanceMinSeconds
+                            ? null
+                            : () => _applyCustomSeconds(
+                                  mobileUx.autoAdvanceCustomSeconds - 1,
+                                ),
+                        icon: const Icon(Icons.remove_circle_outline),
+                      ),
+                      Expanded(
+                        child: Slider(
+                          min: kAutoAdvanceMinSeconds.toDouble(),
+                          max: kAutoAdvanceMaxSeconds.toDouble(),
+                          divisions:
+                              kAutoAdvanceMaxSeconds - kAutoAdvanceMinSeconds,
+                          value: mobileUx.autoAdvanceCustomSeconds.toDouble(),
+                          label: '${mobileUx.autoAdvanceCustomSeconds}s',
+                          onChanged: (value) =>
+                              _applyCustomSeconds(value.round()),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Aumentar 1 segundo',
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        onPressed: mobileUx.autoAdvanceCustomSeconds >=
+                                kAutoAdvanceMaxSeconds
+                            ? null
+                            : () => _applyCustomSeconds(
+                                  mobileUx.autoAdvanceCustomSeconds + 1,
+                                ),
+                        icon: const Icon(Icons.add_circle_outline),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final preset in _quickSecondsPresets)
+                        ChoiceChip(
+                          label: Text('${preset}s'),
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.padded,
+                          selected:
+                              mobileUx.autoAdvanceCustomSeconds == preset,
+                          onSelected: (_) => _applyCustomSeconds(preset),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 6),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              'Ajustar tempo ao tamanho da oração',
+              style: textTheme.titleMedium,
+            ),
+            subtitle: Text(
+              'Orações mais longas (Credo, Mistério e Salve Rainha) recebem mais tempo proporcionalmente.',
+              style: textTheme.bodySmall,
+            ),
+            value: mobileUx.autoAdvanceProportional,
+            onChanged: uxNotifier.setAutoAdvanceProportional,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              'Previsão: Ave Maria ${previewAve}s · Pai Nosso ${previewPater}s · Credo ${previewCreed}s',
+              style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+            ),
           ),
         ],
         const Divider(height: 16),

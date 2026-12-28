@@ -17,11 +17,13 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
     this.canOpenDnd = false,
     this.dndActive = false,
     this.permissionGranted = true,
+    this.localTimeZone,
   });
 
   bool canOpenDnd;
   bool dndActive;
   bool permissionGranted;
+  String? localTimeZone;
   bool canPinWidgetsSupported = false;
   final List<String> pinnedWidgetKinds = [];
 
@@ -138,6 +140,9 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
 
   @override
   Future<String> getAppVersion() async => appVersion;
+
+  @override
+  Future<String?> getLocalTimeZone() async => localTimeZone;
 
   @override
   Future<DeviceDiagnostics> getDeviceDiagnostics() async => DeviceDiagnostics(
@@ -432,9 +437,9 @@ void main() {
     await tester.tap(find.byTooltip('Fechar'));
     await tester.pumpAndSettle();
 
-    // Advance across Mystery Intro ("Iniciar a década"), Our Father (step 9),
+    // Advance across Mystery Intro, Our Father (step 9),
     // and 10 Hail Marys (steps 10..19) onto Glory (step 20): light bead ticks only!
-    await tester.tap(find.text('Iniciar a década'));
+    await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
     for (var i = 0; i < 11; i++) {
       await tester.tap(find.byTooltip('Próxima oração'));

@@ -199,6 +199,154 @@ void main() {
       service.saveMobileUx(migrated.copyWith(lastFeedbackPromptDate: '2026-08-25'));
       expect(service.loadMobileUx().lastFeedbackPromptDate, '2026-08-25');
     });
+
+    test('defaults auto-advance to opt-in false, migrates v7 to v8, and round-trips custom pace', () {
+      expect(MobileUxPreferences.initial.autoAdvanceEnabled, isFalse);
+      expect(MobileUxPreferences.initial.autoAdvancePace, AutoAdvancePace.moderate);
+      expect(
+        MobileUxPreferences.initial.autoAdvanceCustomSeconds,
+        kAutoAdvanceDefaultCustomSeconds,
+      );
+      expect(MobileUxPreferences.initial.autoAdvanceProportional, isTrue);
+
+      final store = MemoryStore({
+        StorageKeys.mobileUx: jsonEncode({
+          'state': {
+            'hapticsEnabled': true,
+            'osReminderEnabled': false,
+            'focusPromptDismissed': false,
+            'familiarity': 'regular',
+            'preferredDevotion': 'rosario',
+            'widgetPalette': 'chapelGreen',
+            'personalizePromptDismissed': false,
+            'prayerTapHintSeen': true,
+            'lastFeedbackPromptDate': null,
+            'prayerDisplayMode': 'guided',
+            'prayerLanguageMode': 'pt',
+            'hailMaryClausesEnabled': false,
+            'includeClosingLitany': false,
+            'mysterySilenceCueEnabled': false,
+          },
+          'version': 7,
+        }),
+      });
+
+      final service = PersistenceService(store: store);
+      final migrated = service.loadMobileUx();
+      expect(migrated.autoAdvanceEnabled, isFalse);
+      expect(migrated.autoAdvancePace, AutoAdvancePace.moderate);
+      expect(migrated.autoAdvanceCustomSeconds, kAutoAdvanceDefaultCustomSeconds);
+      expect(migrated.autoAdvanceProportional, isTrue);
+
+      final persisted =
+          jsonDecode(store.getItem(StorageKeys.mobileUx)!) as Map<String, Object?>;
+      expect(persisted['version'], StorageKeys.mobileUxVersion);
+      expect(StorageKeys.mobileUxVersion, 8);
+
+      service.saveMobileUx(
+        migrated.copyWith(
+          autoAdvanceEnabled: true,
+          autoAdvancePace: AutoAdvancePace.custom,
+          autoAdvanceCustomSeconds: 35,
+          autoAdvanceProportional: false,
+        ),
+      );
+      final exported = service.exportJson();
+      service.deleteAll();
+      expect(service.loadMobileUx().autoAdvanceEnabled, isFalse);
+
+      service.importJson(exported);
+      final restored = service.loadMobileUx();
+      expect(restored.autoAdvanceEnabled, isTrue);
+      expect(restored.autoAdvancePace, AutoAdvancePace.custom);
+      expect(restored.autoAdvanceCustomSeconds, 35);
+      expect(restored.autoAdvanceProportional, isFalse);
+    });
+  });
+
+  group('auto-advance timing engine', () {
+    test('clampAutoAdvanceSeconds keeps custom seconds within safe bounds', () {
+      expect(clampAutoAdvanceSeconds(-5), kAutoAdvanceMinSeconds);
+      expect(clampAutoAdvanceSeconds(0), kAutoAdvanceMinSeconds);
+      expect(clampAutoAdvanceSeconds(4), kAutoAdvanceMinSeconds);
+      expect(clampAutoAdvanceSeconds(18), 18);
+      expect(clampAutoAdvanceSeconds(121), kAutoAdvanceMaxSeconds);
+      expect(clampAutoAdvanceSeconds(999), kAutoAdvanceMaxSeconds);
+    });
+
+    test('non-proportional mode returns exact base seconds for every preset and custom value', () {
+      final steps = buildRosarySequence(MysteryType.gozosos);
+      final creed = steps.firstWhere((s) => s.type == PrayerStepType.creed);
+      final hailMary =
+          steps.firstWhere((s) => s.type == PrayerStepType.decadeHailMary);
+
+      for (final (pace, custom, expected) in [
+        (AutoAdvancePace.slow, 9, kAutoAdvanceSlowBaseSeconds),
+        (AutoAdvancePace.moderate, 9, kAutoAdvanceModerateBaseSeconds),
+        (AutoAdvancePace.brisk, 9, kAutoAdvanceBriskBaseSeconds),
+        (AutoAdvancePace.custom, 9, 9),
+      ]) {
+        expect(
+          computeAutoAdvanceDuration(
+            step: creed,
+            pace: pace,
+            customSeconds: custom,
+            proportional: false,
+          ).inSeconds,
+          expected,
+        );
+        expect(
+          computeAutoAdvanceDuration(
+            step: hailMary,
+            pace: pace,
+            customSeconds: custom,
+            proportional: false,
+          ).inSeconds,
+          expected,
+        );
+      }
+    });
+
+    test('proportional mode scales by prayer length, bilingual mode, clauses, and silence cue', () {
+      final steps = buildRosarySequence(MysteryType.gozosos);
+      final creed = steps.firstWhere((s) => s.type == PrayerStepType.creed);
+      final salve =
+          steps.firstWhere((s) => s.type == PrayerStepType.salveRegina);
+      final intro =
+          steps.firstWhere((s) => s.type == PrayerStepType.mysteryIntro);
+      final ourFather =
+          steps.firstWhere((s) => s.type == PrayerStepType.decadeOurFather);
+      final hailMary =
+          steps.firstWhere((s) => s.type == PrayerStepType.decadeHailMary);
+
+      int dur(
+        RosaryStep step, {
+        PrayerLanguageMode languageMode = PrayerLanguageMode.pt,
+        bool clauses = false,
+        bool silence = false,
+      }) =>
+          computeAutoAdvanceDuration(
+            step: step,
+            pace: AutoAdvancePace.moderate,
+            customSeconds: 18,
+            proportional: true,
+            languageMode: languageMode,
+            hailMaryClausesEnabled: clauses,
+            mysterySilenceCueEnabled: silence,
+          ).inSeconds;
+
+      expect(dur(creed), greaterThan(dur(salve)));
+      expect(dur(salve), greaterThan(dur(intro)));
+      expect(dur(intro), greaterThan(dur(ourFather)));
+      expect(dur(ourFather), greaterThan(dur(hailMary)));
+
+      expect(dur(intro, silence: true), dur(intro) + 5);
+      expect(dur(hailMary, clauses: true), greaterThan(dur(hailMary)));
+      expect(
+        dur(hailMary, languageMode: PrayerLanguageMode.both),
+        greaterThan(dur(hailMary)),
+      );
+    });
   });
 
   group('shouldShowCompletionFeedbackPrompt', () {

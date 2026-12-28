@@ -49,6 +49,24 @@ class LiturgyReflection {
   final String? reference;
 }
 
+class LiturgyAntiphons {
+  const LiturgyAntiphons({this.entrance, this.communion});
+
+  final String? entrance;
+  final String? communion;
+
+  bool get isEmpty =>
+      (entrance == null || entrance!.trim().isEmpty) &&
+      (communion == null || communion!.trim().isEmpty);
+
+  bool get isNotEmpty => !isEmpty;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        if (entrance != null) 'entrance': entrance,
+        if (communion != null) 'communion': communion,
+      };
+}
+
 class LiturgyReading {
   const LiturgyReading({required this.title, required this.text, this.reference, this.refrain});
 
@@ -76,6 +94,7 @@ class DailyLiturgy {
     required this.groups,
     required this.source,
     this.reflection,
+    this.antiphons,
   });
 
   final String date;
@@ -86,6 +105,7 @@ class DailyLiturgy {
   final String? communion;
   final List<LiturgyGroup> groups;
   final LiturgyReflection? reflection;
+  final LiturgyAntiphons? antiphons;
   final LiturgySource source;
 
   DailyLiturgy asCached() => _copyWith(source: LiturgySource(
@@ -103,6 +123,7 @@ class DailyLiturgy {
         communion: communion,
         groups: groups,
         reflection: reflection,
+        antiphons: antiphons,
         source: source ?? this.source,
       );
 
@@ -136,6 +157,7 @@ class DailyLiturgy {
             'attribution': reflection!.attribution,
             if (reflection!.reference != null) 'reference': reflection!.reference,
           },
+        if (antiphons != null) 'antiphons': antiphons!.toJson(),
         'source': {
           'provider': source.provider,
           'fetchedAt': source.fetchedAt,
@@ -174,6 +196,13 @@ bool _isLiturgyReflection(Object? value) {
   return value['reference'] == null || value['reference'] is String;
 }
 
+bool _isLiturgyAntiphons(Object? value) {
+  if (value is! Map) return false;
+  const antiphonKeys = {'entrance', 'communion'};
+  if (value.keys.any((key) => !antiphonKeys.contains(key))) return false;
+  return value.values.every((entry) => entry == null || entry is String);
+}
+
 /// Validates an untrusted JSON payload against the daily-liturgy contract
 /// for [expectedDate]. Exactly as strict as the web's `isDailyLiturgy`.
 bool isDailyLiturgy(Object? value, String expectedDate) {
@@ -210,6 +239,7 @@ bool isDailyLiturgy(Object? value, String expectedDate) {
     return false;
   }
   if (value['reflection'] != null && !_isLiturgyReflection(value['reflection'])) return false;
+  if (value['antiphons'] != null && !_isLiturgyAntiphons(value['antiphons'])) return false;
   return source['freshness'] == 'LIVE' || source['freshness'] == 'CACHED';
 }
 
@@ -250,6 +280,7 @@ bool isTrustedOfflineLiturgy(Object? value, String expectedDate) {
     return false;
   }
   if (value['reflection'] != null && !_isLiturgyReflection(value['reflection'])) return false;
+  if (value['antiphons'] != null && !_isLiturgyAntiphons(value['antiphons'])) return false;
   return source['freshness'] == 'EMBEDDED';
 }
 
@@ -268,6 +299,7 @@ bool isEmbeddedLiturgy(Object? value, String expectedDate) =>
 DailyLiturgy dailyLiturgyFromJson(Object? value) {
   final map = value as Map;
   final reflection = map['reflection'];
+  final antiphons = map['antiphons'];
   final prayers = map['prayers'] as Map;
   return DailyLiturgy(
     date: map['date'] as String,
@@ -299,6 +331,12 @@ DailyLiturgy dailyLiturgyFromJson(Object? value) {
             text: reflection['text'] as String,
             attribution: reflection['attribution'] as String,
             reference: reflection['reference'] as String?,
+          ),
+    antiphons: antiphons == null
+        ? null
+        : LiturgyAntiphons(
+            entrance: (antiphons as Map)['entrance'] as String?,
+            communion: antiphons['communion'] as String?,
           ),
     source: LiturgySource(
       provider: map['source']['provider'] as String,

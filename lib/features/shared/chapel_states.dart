@@ -272,8 +272,8 @@ class ChapelErrorState extends StatelessWidget {
     super.key,
     required this.title,
     required this.body,
-    required this.retryLabel,
-    required this.onRetry,
+    this.retryLabel,
+    this.onRetry,
     this.fallbackEyebrow,
     this.fallbackTitle,
     this.fallbackBody,
@@ -284,8 +284,8 @@ class ChapelErrorState extends StatelessWidget {
 
   final String title;
   final String body;
-  final String retryLabel;
-  final VoidCallback onRetry;
+  final String? retryLabel;
+  final VoidCallback? onRetry;
   final String? fallbackEyebrow;
   final String? fallbackTitle;
   final String? fallbackBody;
@@ -300,18 +300,21 @@ class ChapelErrorState extends StatelessWidget {
     final hasFallback = fallbackTitle != null ||
         (fallbackActionLabel != null && onFallback != null);
 
-    final retryWidget = compact
-        ? Align(
-            alignment: Alignment.centerLeft,
-            child: ChapelSecondaryButton(
-              label: retryLabel,
-              onPressed: onRetry,
-            ),
-          )
-        : ChapelPrimaryButton(
-            label: retryLabel,
-            onPressed: onRetry,
-          );
+    final hasRetry = retryLabel != null && onRetry != null;
+    final Widget? retryWidget = !hasRetry
+        ? null
+        : compact
+            ? Align(
+                alignment: Alignment.centerLeft,
+                child: ChapelSecondaryButton(
+                  label: retryLabel!,
+                  onPressed: onRetry,
+                ),
+              )
+            : ChapelPrimaryButton(
+                label: retryLabel!,
+                onPressed: onRetry,
+              );
 
     if (compact && !hasFallback) {
       return Column(
@@ -330,8 +333,10 @@ class ChapelErrorState extends StatelessWidget {
             body,
             style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
           ),
-          const SizedBox(height: 14),
-          retryWidget,
+          if (retryWidget != null) ...[
+            const SizedBox(height: 14),
+            retryWidget,
+          ],
         ],
       );
     }
@@ -356,8 +361,10 @@ class ChapelErrorState extends StatelessWidget {
                 body,
                 style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
               ),
-              const SizedBox(height: 20),
-              retryWidget,
+              if (retryWidget != null) ...[
+                const SizedBox(height: 20),
+                retryWidget,
+              ],
             ],
           ),
         ),

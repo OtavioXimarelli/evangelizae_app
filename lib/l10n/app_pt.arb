@@ -366,6 +366,10 @@
   "liturgyLoading": "Preparando as leituras de hoje…",
   "liturgyUnavailableTitle": "A liturgia não está disponível agora.",
   "liturgyUnavailableBody": "Não exibiremos uma leitura antiga como se fosse a de hoje. Tente novamente ou consulte a Liturgia Diária da CNBB.",
+  "liturgyNotYetAvailableBody": "A liturgia de hoje ainda não está disponível. Não exibiremos uma leitura de outro dia como se fosse a de hoje.",
+  "liturgyAntiphonsEyebrow": "Antífonas",
+  "liturgyEntranceAntiphon": "Antífona de entrada",
+  "liturgyCommunionAntiphon": "Antífona da comunhão",
   "liturgyOfficialLink": "Consultar a CNBB",
   "liturgyRetry": "Tentar novamente",
   "liturgyCachedNotice": "Exibindo a cópia de hoje guardada neste dispositivo.",
@@ -410,6 +414,65 @@
   "liturgyGloryToYouLord": "Glória a vós, Senhor.",
   "liturgyReflection": "Reflexão",
   "liturgyReflectionLink": "Ler a reflexão do dia",
+  "liturgyTabFirstReading": "1ª Leitura",
+  "liturgyTabPsalm": "Salmo",
+  "liturgyTabSecondReading": "2ª Leitura",
+  "liturgyTabGospel": "Evangelho",
+  "liturgyTabExtra": "Outros",
+  "liturgyTabPrayers": "Orações",
+  "liturgyTabReflection": "Reflexão",
+  "liturgyNextSection": "Próxima: {section}",
+  "@liturgyNextSection": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "liturgyPreviousSection": "Anterior",
+  "liturgyColorGreen": "Verde",
+  "liturgyColorWhite": "Branco",
+  "liturgyColorRed": "Vermelho",
+  "liturgyColorPurple": "Roxo",
+  "liturgyColorRose": "Rosa",
+  "liturgyOfflineCompactNotice": "Modo sem conexão · pacote anual integrado ({date})",
+  "@liturgyOfflineCompactNotice": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "liturgySourceLiveCompact": "Fonte: {provider} · {time}",
+  "@liturgySourceLiveCompact": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liturgySourceCachedCompact": "Fonte: {provider} · cópia local · {time}",
+  "@liturgySourceCachedCompact": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liturgySourceEmbeddedCompact": "Fonte: {provider} · edição local",
+  "@liturgySourceEmbeddedCompact": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "adminReflectionsEyebrow": "Área editorial",
   "adminReflectionsTitle": "Reflexões da liturgia",
   "adminReflectionsSubtitle": "Escreva e revise as reflexões publicadas junto à liturgia diária.",

@@ -586,9 +586,7 @@ void main() {
 
       // Advance from step 2 to 1st Hail Mary of 1st decade (step 10) and check Mystery anchor + semantics + bead animation.
       for (var i = 0; i < 8; i++) {
-        await tester.tap(
-          i == 6 ? find.text('Iniciar a década') : find.byTooltip('Próxima oração'),
-        );
+        await tester.tap(find.byTooltip('Próxima oração'));
         await tester.pumpAndSettle();
       }
       expect(find.text('Passo 10 de 73'), findsOneWidget);
@@ -1367,6 +1365,8 @@ void main() {
 
       await tester.tap(find.text('Liturgia'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Evangelho'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byTooltip('Compartilhar Evangelho'));
       await tester.tap(find.byTooltip('Compartilhar Evangelho'));
       await tester.pumpAndSettle();
@@ -1684,10 +1684,7 @@ void main() {
 
       // Advance 12 beads at 60fps frame budget intervals (16ms steps).
       for (var i = 0; i < 12; i++) {
-        final nextBtn = find.text('Iniciar a década').evaluate().isNotEmpty
-            ? find.text('Iniciar a década')
-            : find.byTooltip('Próxima oração');
-        await tester.tap(nextBtn);
+        await tester.tap(find.byTooltip('Próxima oração'));
         await tester.pump(const Duration(milliseconds: 16));
         await tester.pump(const Duration(milliseconds: 16));
       }

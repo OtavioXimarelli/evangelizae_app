@@ -31,7 +31,7 @@ class RosarySegmentedProgress extends StatelessWidget {
     final fillColor = tokens.seasonAccent;
 
     final bar = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: SizedBox(
         height: 3,
         child: Row(

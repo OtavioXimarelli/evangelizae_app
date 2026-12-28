@@ -68,3 +68,34 @@ int calendarDayDifference(String earlier, String later) {
 }
 
 String getResolvedTimeZone() => kLiturgicalTimeZone;
+
+final RegExp _nonIanaOffsetPrefix = RegExp(
+  r'^(?:[+-]\d|GMT|UTC[+-])',
+  caseSensitive: false,
+);
+
+/// Returns `true` when [candidate] is a valid IANA time-zone identifier
+/// present in the bundled tz database (e.g. `America/Sao_Paulo`, `UTC`).
+/// Rejects fixed offsets such as `-03:00` or `GMT-03:00`.
+bool isValidIanaTimeZone(String? candidate) {
+  if (candidate == null) return false;
+  final trimmed = candidate.trim();
+  if (trimmed.isEmpty) return false;
+  if (_nonIanaOffsetPrefix.hasMatch(trimmed)) return false;
+  if (trimmed != 'UTC' && !trimmed.contains('/')) return false;
+  try {
+    tz.getLocation(trimmed);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Returns [candidate] trimmed when it passes [isValidIanaTimeZone],
+/// otherwise falls back to [kLiturgicalTimeZone].
+String resolveValidIanaTimeZone(String? candidate) {
+  if (isValidIanaTimeZone(candidate)) {
+    return candidate!.trim();
+  }
+  return kLiturgicalTimeZone;
+}

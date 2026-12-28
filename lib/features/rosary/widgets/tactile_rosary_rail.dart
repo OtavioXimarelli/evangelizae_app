@@ -57,7 +57,7 @@ class TactileRosaryRail extends StatefulWidget {
 class _TactileRosaryRailState extends State<TactileRosaryRail>
     with SingleTickerProviderStateMixin {
   static const double _beadSpacing = 50.0;
-  static const double _railHeight = 92.0;
+  static const double _railHeight = 76.0;
   static const double _detentThreshold = 0.30;
   static const double _maxSingleDrag = 1.15;
 

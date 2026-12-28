@@ -36,10 +36,10 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.text('Passo 8 de 73'), findsOneWidget);
-    expect(find.text('Iniciar a década'), findsOneWidget);
+    expect(find.text('Iniciar a década'), findsNothing);
 
     // Enter decade -> Our Father (step 9) -> 1st Hail Mary (step 10).
-    await tester.tap(find.text('Iniciar a década'));
+    await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();

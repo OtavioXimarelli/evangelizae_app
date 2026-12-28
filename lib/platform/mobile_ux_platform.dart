@@ -51,6 +51,7 @@ abstract class MobileUxPlatform {
       false;
   Future<bool> sendNativeFeedback({required String subject, required String body});
   Future<String> getAppVersion();
+  Future<String?> getLocalTimeZone() async => null;
   Future<DeviceDiagnostics> getDeviceDiagnostics() async => DeviceDiagnostics(
         appVersion: await getAppVersion(),
         osVersion: 'Android',
@@ -363,6 +364,18 @@ class MethodChannelMobileUxPlatform implements MobileUxPlatform {
       return '1.0.0+1';
     } on PlatformException {
       return '1.0.0+1';
+    }
+  }
+
+  @override
+  Future<String?> getLocalTimeZone() async {
+    try {
+      final tz = await _channel.invokeMethod<String>('getLocalTimeZone');
+      return (tz != null && tz.trim().isNotEmpty) ? tz.trim() : null;
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
     }
   }
 

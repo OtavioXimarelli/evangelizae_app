@@ -26,13 +26,16 @@ final mobileUxPlatformProvider = Provider<MobileUxPlatform>(
 
 /// Base URL of the `evangelizae-v1` API. Defaults to production; override
 /// at build time for staging/local backends:
-/// `flutter run --dart-define=EVANGELIZAE_API_BASE_URL=http://10.0.2.2:8080/api/v1`.
+/// `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1`
+/// (legacy `EVANGELIZAE_API_BASE_URL` is also accepted).
 /// An empty override means "not configured": the client then reports
 /// `LITURGY_API_URL_MISSING` and falls back honestly (cache → embedded).
-const apiBaseUrl = String.fromEnvironment(
-  'EVANGELIZAE_API_BASE_URL',
-  defaultValue: 'https://api.evangelizae.com/api/v1',
-);
+const apiBaseUrl = bool.hasEnvironment('API_BASE_URL')
+    ? String.fromEnvironment('API_BASE_URL')
+    : String.fromEnvironment(
+        'EVANGELIZAE_API_BASE_URL',
+        defaultValue: 'https://api.evangelizae.com/api/v1',
+      );
 
 /// Normalizes a configured API base URL so bare hosts (e.g.
 /// `https://api.evangelizae.com` or `http://10.0.2.2:8080`) automatically
@@ -61,14 +64,24 @@ final offlineLiturgyCoverageProvider = FutureProvider<String>((ref) async {
   return pack.coverageLabel;
 });
 
+/// Active IANA time zone reported by the device (falls back to
+/// [kLiturgicalTimeZone] when unavailable or invalid).
+final deviceTimeZoneProvider = FutureProvider<String>((ref) async {
+  return resolveValidIanaTimeZone(
+    await ref.watch(mobileUxPlatformProvider).getLocalTimeZone(),
+  );
+});
+
 final liturgyClientProvider = Provider<LiturgyClient>(
   (ref) {
     final pack = ref.watch(offlineLiturgyPackProvider);
+    final platform = ref.watch(mobileUxPlatformProvider);
     return LiturgyClient(
       apiBaseUrl: () => resolveApiBaseUrl(apiBaseUrl),
       store: ref.watch(storeProvider),
       now: ref.watch(clockProvider),
       offlinePackLookup: pack.lookup,
+      timeZoneProvider: platform.getLocalTimeZone,
     );
   },
 );
@@ -287,6 +300,21 @@ class MobileUxNotifier extends Notifier<MobileUxPreferences> {
 
   void setMysterySilenceCueEnabled(bool enabled) =>
       _save(state.copyWith(mysterySilenceCueEnabled: enabled));
+
+  void setAutoAdvanceEnabled(bool enabled) =>
+      _save(state.copyWith(autoAdvanceEnabled: enabled));
+
+  void setAutoAdvancePace(AutoAdvancePace pace) =>
+      _save(state.copyWith(autoAdvancePace: pace));
+
+  void setAutoAdvanceCustomSeconds(int seconds) => _save(
+        state.copyWith(
+          autoAdvanceCustomSeconds: clampAutoAdvanceSeconds(seconds),
+        ),
+      );
+
+  void setAutoAdvanceProportional(bool proportional) =>
+      _save(state.copyWith(autoAdvanceProportional: proportional));
 
   /// Enables or disables the single daily OS notification reminder.
   /// Requests runtime permission when turning on; cancels immediately when

@@ -62,20 +62,21 @@ class SanctuaryPage extends ConsumerWidget {
         isReminderDue(preferences.reminderTime, preferences.reminderDismissedDate, now);
 
     final liturgyAsync = ref.watch(dailyLiturgyProvider);
-    final todayKey = getDateKeyFromLocalDate(getCalendarDateInTimeZone(now));
+    final timeZone = ref.watch(deviceTimeZoneProvider).asData?.value ?? kLiturgicalTimeZone;
+    final todayKey = getDateKeyFromLocalDate(getCalendarDateInTimeZone(now, timeZone: timeZone));
     final isLiturgyLoading = liturgyAsync.isLoading && !liturgyAsync.hasValue;
     final isLiturgyError = liturgyAsync.hasError && !liturgyAsync.hasValue;
-    final fallbackLiturgy = isLiturgyError ? getEmbeddedDailyLiturgy(todayKey) : null;
+    final liturgyError = liturgyAsync.error;
+    final isExplicitLiturgyUnavailable =
+        liturgyError is LiturgyException && liturgyError.isLiturgyUnavailable;
+    final isExplicitInvalidRequest =
+        liturgyError is LiturgyException && liturgyError.isInvalidRequest;
+    final fallbackLiturgy =
+        isLiturgyError && !isExplicitLiturgyUnavailable && !isExplicitInvalidRequest
+            ? getEmbeddedDailyLiturgy(todayKey)
+            : null;
     final displayLiturgy = liturgyAsync.asData?.value ?? fallbackLiturgy;
-    String? gospelReference;
-    if (displayLiturgy != null) {
-      for (final group in displayLiturgy.groups) {
-        if (group.kind == ReadingKind.gospel && group.items.isNotEmpty) {
-          gospelReference = group.items.first.reference;
-          break;
-        }
-      }
-    }
+    final gospelReference = selectPreferredGospelFromLiturgy(displayLiturgy)?.reference;
     final gospelExcerpt = extractGospelExcerpt(displayLiturgy);
     final isFirstTime = session.completions.isEmpty && !hasInProgress;
 
@@ -661,9 +662,13 @@ class SanctuaryPage extends ConsumerWidget {
                       ChapelErrorState(
                         compact: true,
                         title: l10n.liturgyUnavailableTitle,
-                        body: l10n.mobileGenericErrorBody,
-                        retryLabel: l10n.liturgyRetry,
-                        onRetry: () => ref.read(dailyLiturgyProvider.notifier).refresh(force: true),
+                        body: isExplicitLiturgyUnavailable
+                            ? l10n.liturgyNotYetAvailableBody
+                            : l10n.mobileGenericErrorBody,
+                        retryLabel: isExplicitInvalidRequest ? null : l10n.liturgyRetry,
+                        onRetry: isExplicitInvalidRequest
+                            ? null
+                            : () => ref.read(dailyLiturgyProvider.notifier).refresh(force: true),
                       )
                     else
                       Text(

@@ -86,7 +86,7 @@ void main() {
     expect(find.text('Passo 8 de 73'), findsOneWidget);
     expect(find.text('1º mistério'), findsWidgets);
 
-    await tester.tap(find.text('Iniciar a década'));
+    await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
     expect(find.text('Conta maior · Pai Nosso'), findsOneWidget);
 
@@ -315,9 +315,7 @@ void main() {
 
     // Advance to step 10 (1st Hail Mary of 1st decade).
     for (var i = 0; i < 9; i++) {
-      await tester.tap(
-        i == 7 ? find.text('Iniciar a década') : find.byTooltip('Próxima oração'),
-      );
+      await tester.tap(find.byTooltip('Próxima oração'));
       await tester.pumpAndSettle();
     }
     expect(find.text('Passo 10 de 76'), findsOneWidget);
@@ -330,6 +328,262 @@ void main() {
     await tester.tap(find.text('Ver texto da oração'));
     await tester.pumpAndSettle();
     expect(find.textContaining('suou sangue no Horto'), findsOneWidget);
+  });
+
+  testWidgets('advancing and backing across decade beads preserves scroll offset and resets on new mystery',
+      (tester) async {
+    final now = DateTime.parse('2026-08-25T14:00:00Z');
+    final store = onboardedStore();
+    final service = PersistenceService(store: store, now: () => now);
+    service.savePreferences(
+      service.loadPreferences().copyWith(readerScale: ReaderScale.xl),
+    );
+    service.saveMobileUx(
+      MobileUxPreferences.initial.copyWith(prayerLanguageMode: PrayerLanguageMode.both),
+    );
+    var session = initRosary(service.loadPrayerSession(), now: now);
+    // Advance to Step 10 (index 9: 1st Hail Mary of 1st decade).
+    for (var i = 0; i < 9; i++) {
+      session = advanceStep(session, 73, now: now);
+    }
+    service.savePrayerSession(session);
+
+    await tester.pumpWidget(appOver(store, now: now));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Continuar —'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Passo 10 de 73'), findsOneWidget);
+    final scrollable = find.byType(Scrollable).first;
+    await tester.drag(scrollable, const Offset(0, -160));
+    await tester.pumpAndSettle();
+    final scrolledOffset = tester.state<ScrollableState>(scrollable).position.pixels;
+    expect(scrolledOffset, greaterThan(80));
+
+    // Advance to Step 11 (next Hail Mary in same decade) -> offset preserved!
+    await tester.tap(find.byTooltip('Próxima oração'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 11 de 73'), findsOneWidget);
+    expect(
+      tester.state<ScrollableState>(scrollable).position.pixels,
+      closeTo(scrolledOffset, 2.0),
+    );
+
+    // Go back to Step 10 -> offset still preserved!
+    await tester.tap(find.byTooltip('Voltar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 10 de 73'), findsOneWidget);
+    expect(
+      tester.state<ScrollableState>(scrollable).position.pixels,
+      closeTo(scrolledOffset, 2.0),
+    );
+
+    // Advance through the rest of the 1st decade to Step 21 (2º mistério intro) -> resets to top!
+    for (var i = 0; i < 11; i++) {
+      await tester.tap(find.byTooltip('Próxima oração'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Passo 21 de 73'), findsOneWidget);
+    expect(tester.state<ScrollableState>(scrollable).position.pixels, 0.0);
+  });
+
+  testWidgets('auto-advance is opt-in by default and never runs unless enabled',
+      (tester) async {
+    await _openRosaryTab(tester);
+    await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
+    await tester.tap(find.text('Rezar os mistérios de hoje'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Passo 1 de 73'), findsOneWidget);
+    expect(find.text('Pausar ritmo'), findsNothing);
+    expect(find.text('Retomar'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+    expect(find.text('Passo 1 de 73'), findsOneWidget);
+  });
+
+  testWidgets('auto-advance custom seconds advances with haptics, keeps running on scroll, pauses manually, and resumes',
+      (tester) async {
+    final store = onboardedStore();
+    final platform = FakeMobileUxPlatform();
+    PersistenceService(store: store).saveMobileUx(
+      MobileUxPreferences.initial.copyWith(hapticsEnabled: true),
+    );
+
+    await tester.pumpWidget(appOver(store, platform: platform));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rosário'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
+    await tester.tap(find.text('Rezar os mistérios de hoje'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Opções da oração'));
+    await tester.pumpAndSettle();
+    final sheetScroll = find
+        .descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Avançar orações automaticamente'),
+      200,
+      scrollable: sheetScroll,
+    );
+    await tester.ensureVisible(find.text('Avançar orações automaticamente'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Avançar orações automaticamente'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Personalizado'),
+      200,
+      scrollable: sheetScroll,
+    );
+    await tester.ensureVisible(find.text('Personalizado'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Personalizado'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('10s'),
+      200,
+      scrollable: sheetScroll,
+    );
+    await tester.ensureVisible(find.text('10s'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('10s'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Ajustar tempo ao tamanho da oração'),
+      200,
+      scrollable: sheetScroll,
+    );
+    await tester.ensureVisible(find.text('Ajustar tempo ao tamanho da oração'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ajustar tempo ao tamanho da oração'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Fechar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Personalizado · 10s'), findsOneWidget);
+    expect(find.text('Passo 1 de 73'), findsOneWidget);
+    final ticksBefore = platform.beadTickCount + platform.featherTickCount;
+
+    // Wait 10s -> advances to Step 2 and emits haptic tick.
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump();
+    expect(find.text('Passo 2 de 73'), findsOneWidget);
+    expect(
+      platform.beadTickCount + platform.featherTickCount,
+      greaterThan(ticksBefore),
+    );
+
+    // Manual scroll must NOT pause auto-advance (users scroll longer prayers like Creed / Salve Regina).
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -100));
+    await tester.pump();
+    expect(find.text('Pausar ritmo'), findsOneWidget);
+    expect(find.text('Retomar'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump();
+    expect(find.text('Passo 3 de 73'), findsOneWidget);
+
+    // Explicit manual navigation pauses auto-advance immediately.
+    await tester.tap(find.byTooltip('Voltar'));
+    await tester.pump();
+    expect(find.text('Passo 2 de 73'), findsOneWidget);
+    expect(find.text('Retomar'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pump();
+    expect(find.text('Passo 2 de 73'), findsOneWidget);
+
+    // Resuming advances after another 10s.
+    await tester.tap(find.text('Retomar'));
+    await tester.pump();
+    expect(find.text('Pausar ritmo'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump();
+    expect(find.text('Passo 3 de 73'), findsOneWidget);
+  });
+
+  testWidgets('auto-advance stops cleanly on the final step and never auto-finishes',
+      (tester) async {
+    final now = DateTime.parse('2026-08-25T14:00:00Z');
+    final store = onboardedStore();
+    final service = PersistenceService(store: store, now: () => now);
+    service.saveMobileUx(
+      MobileUxPreferences.initial.copyWith(
+        autoAdvanceEnabled: true,
+        autoAdvancePace: AutoAdvancePace.custom,
+        autoAdvanceCustomSeconds: 5,
+        autoAdvanceProportional: false,
+      ),
+    );
+    var session = initRosary(service.loadPrayerSession(), now: now);
+    // Start at step 72 (index 71).
+    for (var i = 0; i < 71; i++) {
+      session = advanceStep(session, 73, now: now);
+    }
+    service.savePrayerSession(session);
+
+    await tester.pumpWidget(appOver(store, now: now));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Continuar —'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Passo 72 de 73'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+
+    expect(find.text('Passo 73 de 73'), findsOneWidget);
+    expect(find.text('Última oração · conclua quando quiser'), findsOneWidget);
+    expect(find.text('Concluir o Rosário'), findsOneWidget);
+
+    // Wait 30s on the last step -> still must NOT finish automatically.
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+    expect(find.text('Passo 73 de 73'), findsOneWidget);
+    expect(find.text('Concluir o Rosário'), findsOneWidget);
+  });
+
+  testWidgets('auto-advance strip meets tap target and contrast guidelines in light and dark',
+      (tester) async {
+    final semanticsHandle = tester.ensureSemantics();
+    try {
+      for (final theme in ['light', 'dark']) {
+        final store = onboardedStore(theme: theme);
+        PersistenceService(store: store).saveMobileUx(
+          MobileUxPreferences.initial.copyWith(
+            autoAdvanceEnabled: true,
+            autoAdvancePace: AutoAdvancePace.moderate,
+          ),
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        await tester.pumpWidget(appOver(store));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Rosário'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Rezar os mistérios de hoje'));
+        await tester.tap(find.text('Rezar os mistérios de hoje'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+        // Pause cleanly before teardown.
+        await tester.tap(find.text('Pausar ritmo'));
+        await tester.pump();
+      }
+    } finally {
+      semanticsHandle.dispose();
+    }
   });
 
   test('ChapelTokens maintains WCAG AA contrast across light, dark, and all liturgical seasons',

@@ -6,6 +6,7 @@ library;
 import 'day_context.dart';
 import 'liturgical_date.dart';
 import 'liturgy_dtos.dart';
+import 'liturgy_format.dart' show selectPreferredGospelFromLiturgy;
 import 'prayer_state.dart' show jsIsoString;
 import 'rosary_engine.dart'
     show
@@ -157,14 +158,7 @@ class HomeWidgetSnapshot {
 
 /// Extracts the Gospel excerpt per spec §4.3.
 String? extractGospelExcerpt(DailyLiturgy? liturgy) {
-  if (liturgy == null) return null;
-  LiturgyReading? gospel;
-  for (final group in liturgy.groups) {
-    if (group.kind == ReadingKind.gospel && group.items.isNotEmpty) {
-      gospel = group.items.first;
-      break;
-    }
-  }
+  final gospel = selectPreferredGospelFromLiturgy(liturgy);
   if (gospel == null) return null;
   var text = gospel.text.trim().replaceAll(RegExp(r'\s+'), ' ');
   if (text.isEmpty) return null;
@@ -345,14 +339,8 @@ String _weekdayLabel(DateTime d) {
   return labels[d.weekday % 7];
 }
 
-String? _firstGospelReference(DailyLiturgy liturgy) {
-  for (final group in liturgy.groups) {
-    if (group.kind == ReadingKind.gospel && group.items.isNotEmpty) {
-      return group.items.first.reference;
-    }
-  }
-  return null;
-}
+String? _firstGospelReference(DailyLiturgy liturgy) =>
+    selectPreferredGospelFromLiturgy(liturgy)?.reference;
 
 // Alias for builder
 HomeWidgetSnapshot buildSnapshot({

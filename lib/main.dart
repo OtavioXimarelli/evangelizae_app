@@ -64,7 +64,8 @@ class EvangelizaeApp extends ConsumerStatefulWidget {
   ConsumerState<EvangelizaeApp> createState() => _EvangelizaeAppState();
 }
 
-class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
+class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp>
+    with WidgetsBindingObserver {
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _deepLinkCoordinator = DeepLinkCoordinator();
   final _shellTabIndex = ValueNotifier<int>(0);
@@ -74,6 +75,7 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final platform = ref.read(mobileUxPlatformProvider);
     platform.getInitialDeepLink().then(_handleDeepLink);
     _deepLinkSubscription = platform.deepLinkStream().listen(
@@ -106,9 +108,28 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _deepLinkSubscription?.cancel();
     _widgetCoordinator?.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final current = ref.read(dailyLiturgyProvider).asData?.value;
+    if (current == null) return;
+    final client = ref.read(liturgyClientProvider);
+    final now = ref.read(clockProvider)();
+    unawaited(() async {
+      final timeZone = await client.resolveTimeZone();
+      if (!mounted) return;
+      final todayKey = getDateKeyInTimeZone(now, timeZone: timeZone);
+      if (current.date != todayKey) {
+        ref.invalidate(dailyLiturgyProvider);
+        ref.read(liturgySyncProvider.notifier).refreshStatus();
+      }
+    }());
   }
 
   void _handleDeepLink(String? raw) {

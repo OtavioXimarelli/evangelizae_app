@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:evangelizae_domain/evangelizae_domain.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,7 +35,10 @@ class RosaryPrayerScreen extends ConsumerStatefulWidget {
   ConsumerState<RosaryPrayerScreen> createState() => _RosaryPrayerScreenState();
 }
 
-class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
+class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen>
+    with WidgetsBindingObserver {
+  static const int _autoAdvanceTickMs = 250;
+
   bool _showAnchoredScripture = false;
   bool _showTextPeek = false;
   bool _immersiveChrome = true;
@@ -45,6 +50,12 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
   bool _canOfferDnd = false;
   bool _dndActive = false;
   int _transitionDirection = 1;
+  Timer? _autoAdvanceTimer;
+  bool _autoAdvancePaused = false;
+  int _autoAdvanceOverlayDepth = 0;
+  String? _autoAdvanceContextKey;
+  int _autoAdvanceTotalMs = 0;
+  int _autoAdvanceRemainingMs = 0;
   late final MobileUxPlatform _platform;
   late final TextEditingController _reflectionController;
   final _scrollController = ScrollController();
@@ -52,11 +63,21 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _platform = ref.read(mobileUxPlatformProvider);
     _reflectionController = TextEditingController(
       text: ref.read(prayerSessionProvider).reflection,
     );
     _enterSacredTerritory();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      _pauseAutoAdvance();
+    }
   }
 
   Future<void> _enterSacredTerritory() async {
@@ -77,10 +98,130 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
 
   @override
   void dispose() {
+    _stopAutoAdvanceTimer();
+    WidgetsBinding.instance.removeObserver(this);
     _platform.setPrayerChrome(immersive: false, keepScreenOn: false);
     _reflectionController.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _stopAutoAdvanceTimer() {
+    _autoAdvanceTimer?.cancel();
+    _autoAdvanceTimer = null;
+  }
+
+  void _pauseAutoAdvance() {
+    if (!ref.read(mobileUxProvider).autoAdvanceEnabled) return;
+    _stopAutoAdvanceTimer();
+    if (!_autoAdvancePaused && mounted) {
+      setState(() => _autoAdvancePaused = true);
+    }
+  }
+
+  void _resumeAutoAdvance() {
+    if (_autoAdvanceRemainingMs <= 0) {
+      _autoAdvanceRemainingMs = _autoAdvanceTotalMs;
+    }
+    setState(() => _autoAdvancePaused = false);
+  }
+
+  Future<T?> _withAutoAdvanceSuspended<T>(Future<T?> Function() action) async {
+    _autoAdvanceOverlayDepth += 1;
+    _stopAutoAdvanceTimer();
+    try {
+      return await action();
+    } finally {
+      _autoAdvanceOverlayDepth =
+          (_autoAdvanceOverlayDepth - 1).clamp(0, 1 << 20);
+      if (mounted) {
+        setState(() {});
+      }
+    }
+  }
+
+  void _syncAutoAdvance({
+    required MobileUxPreferences mobileUx,
+    required bool isCompleted,
+    required bool isLast,
+    required RosaryStep step,
+  }) {
+    if (!mobileUx.autoAdvanceEnabled) {
+      _stopAutoAdvanceTimer();
+      _autoAdvancePaused = false;
+      _autoAdvanceContextKey = null;
+      _autoAdvanceTotalMs = 0;
+      _autoAdvanceRemainingMs = 0;
+      return;
+    }
+    if (isCompleted || isLast) {
+      _stopAutoAdvanceTimer();
+      _autoAdvanceContextKey = step.id;
+      _autoAdvanceTotalMs = 0;
+      _autoAdvanceRemainingMs = 0;
+      return;
+    }
+
+    final key =
+        '${step.id}|${mobileUx.autoAdvancePace.name}|${mobileUx.autoAdvanceCustomSeconds}|'
+        '${mobileUx.autoAdvanceProportional}|${mobileUx.prayerLanguageMode.name}|'
+        '${mobileUx.hailMaryClausesEnabled}|${mobileUx.mysterySilenceCueEnabled}';
+    final targetMs = computeAutoAdvanceDuration(
+      step: step,
+      pace: mobileUx.autoAdvancePace,
+      customSeconds: mobileUx.autoAdvanceCustomSeconds,
+      proportional: mobileUx.autoAdvanceProportional,
+      languageMode: mobileUx.prayerLanguageMode,
+      hailMaryClausesEnabled: mobileUx.hailMaryClausesEnabled,
+      mysterySilenceCueEnabled: mobileUx.mysterySilenceCueEnabled,
+    ).inMilliseconds;
+
+    if (_autoAdvanceContextKey != key) {
+      _autoAdvanceContextKey = key;
+      _autoAdvanceTotalMs = targetMs;
+      _autoAdvanceRemainingMs = targetMs;
+      _stopAutoAdvanceTimer();
+    }
+
+    if (_autoAdvanceOverlayDepth > 0 || _autoAdvancePaused) {
+      _stopAutoAdvanceTimer();
+      return;
+    }
+
+    _autoAdvanceTimer ??= Timer.periodic(
+      const Duration(milliseconds: _autoAdvanceTickMs),
+      (_) => _onAutoAdvanceTick(),
+    );
+  }
+
+  void _onAutoAdvanceTick() {
+    if (!mounted) {
+      _stopAutoAdvanceTimer();
+      return;
+    }
+    _autoAdvanceRemainingMs -= _autoAdvanceTickMs;
+    if (_autoAdvanceRemainingMs > 0) {
+      setState(() {});
+      return;
+    }
+    _stopAutoAdvanceTimer();
+    final session = ref.read(prayerSessionProvider);
+    final mobileUx = ref.read(mobileUxProvider);
+    final steps = buildEnrichedDevotionSequence(
+      session.activeDevotion,
+      mysteryType: session.activeMysteryType,
+      includeHailMaryClauses: mobileUx.hailMaryClausesEnabled,
+      includeClosingLitany: mobileUx.includeClosingLitany,
+    );
+    final safeIndex = session.currentStepIndex.clamp(0, steps.length - 1);
+    if (!mobileUx.autoAdvanceEnabled ||
+        _autoAdvancePaused ||
+        _autoAdvanceOverlayDepth > 0 ||
+        session.isCompleted ||
+        safeIndex >= steps.length - 1) {
+      return;
+    }
+    _advanceStep(steps, safeIndex, fromAutoAdvance: true);
   }
 
   void _scrollToTop({bool animate = false}) {
@@ -109,21 +250,23 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
 
   Future<void> _confirmExit() async {
     final l10n = AppLocalizations.of(context);
-    final choice = await showChapelChoiceDialog<_ExitAction>(
-      context: context,
-      title: l10n.rosaryExitTitle,
-      body: l10n.rosaryExitBody,
-      destructiveAction: ChapelDialogAction(
-        label: l10n.mobilePrayerExitDiscard,
-        value: _ExitAction.discard,
-      ),
-      neutralAction: ChapelDialogAction(
-        label: l10n.rosaryExitKeep,
-        value: _ExitAction.keep,
-      ),
-      safeAction: ChapelDialogAction(
-        label: l10n.mobilePrayerExitPauseSave,
-        value: _ExitAction.saveAndExit,
+    final choice = await _withAutoAdvanceSuspended(
+      () => showChapelChoiceDialog<_ExitAction>(
+        context: context,
+        title: l10n.rosaryExitTitle,
+        body: l10n.rosaryExitBody,
+        destructiveAction: ChapelDialogAction(
+          label: l10n.mobilePrayerExitDiscard,
+          value: _ExitAction.discard,
+        ),
+        neutralAction: ChapelDialogAction(
+          label: l10n.rosaryExitKeep,
+          value: _ExitAction.keep,
+        ),
+        safeAction: ChapelDialogAction(
+          label: l10n.mobilePrayerExitPauseSave,
+          value: _ExitAction.saveAndExit,
+        ),
       ),
     );
     if (!mounted || choice == null || choice == _ExitAction.keep) return;
@@ -135,13 +278,15 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
 
   Future<void> _confirmFinish() async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showChapelConfirm(
-      context: context,
-      title: l10n.rosaryFinishConfirmTitle,
-      body: l10n.rosaryFinishConfirmBody,
-      confirmLabel: l10n.rosaryFinishConfirmAction,
-      cancelLabel: l10n.rosaryFinishCancelAction,
-      isDestructive: false,
+    final confirmed = await _withAutoAdvanceSuspended(
+      () => showChapelConfirm(
+        context: context,
+        title: l10n.rosaryFinishConfirmTitle,
+        body: l10n.rosaryFinishConfirmBody,
+        confirmLabel: l10n.rosaryFinishConfirmAction,
+        cancelLabel: l10n.rosaryFinishCancelAction,
+        isDestructive: false,
+      ),
     );
     if (confirmed == true) {
       ref.read(prayerSessionProvider.notifier).complete();
@@ -165,8 +310,30 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
     }
   }
 
-  Future<void> _advanceStep(List<RosaryStep> steps, int currentIndex) async {
+  bool _shouldPreserveScroll(RosaryStep from, RosaryStep to) {
+    if (from.prayerTextPt == to.prayerTextPt &&
+        from.decadeNumber == to.decadeNumber) {
+      return true;
+    }
+    if (from.decadeNumber != null &&
+        from.decadeNumber == to.decadeNumber &&
+        from.type != PrayerStepType.mysteryIntro &&
+        to.type != PrayerStepType.mysteryIntro) {
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> _advanceStep(
+    List<RosaryStep> steps,
+    int currentIndex, {
+    bool fromAutoAdvance = false,
+  }) async {
+    if (!fromAutoAdvance) {
+      _pauseAutoAdvance();
+    }
     final nextIndex = (currentIndex + 1).clamp(0, steps.length - 1);
+    final preserveScroll = _shouldPreserveScroll(steps[currentIndex], steps[nextIndex]);
     final prevDecade = steps[currentIndex].decadeNumber;
     final nextDecade = steps[nextIndex].decadeNumber;
     setState(() {
@@ -180,18 +347,22 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
         _showAnchoredScripture = false;
       }
     });
-    if (!ref.read(mobileUxProvider).prayerTapHintSeen) {
+    if (!fromAutoAdvance && !ref.read(mobileUxProvider).prayerTapHintSeen) {
       ref.read(mobileUxProvider.notifier).markPrayerTapHintSeen();
     }
     ref.read(prayerSessionProvider.notifier).advance(steps.length);
-    _scrollToTop(animate: true);
+    if (!preserveScroll) {
+      _scrollToTop(animate: true);
+    }
     if (nextIndex != currentIndex) {
       await _emitStepHaptic(steps[nextIndex]);
     }
   }
 
   Future<void> _previousStep(List<RosaryStep> steps, int currentIndex) async {
+    _pauseAutoAdvance();
     final prevIndex = (currentIndex - 1).clamp(0, steps.length - 1);
+    final preserveScroll = _shouldPreserveScroll(steps[currentIndex], steps[prevIndex]);
     final prevDecade = steps[currentIndex].decadeNumber;
     final targetDecade = steps[prevIndex].decadeNumber;
     setState(() {
@@ -203,7 +374,9 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
       }
     });
     ref.read(prayerSessionProvider.notifier).back();
-    _scrollToTop(animate: true);
+    if (!preserveScroll) {
+      _scrollToTop(animate: true);
+    }
     if (prevIndex != currentIndex) {
       await _emitStepHaptic(steps[prevIndex]);
     }
@@ -214,8 +387,10 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
     int currentIndex,
     int targetIndex,
   ) async {
+    _pauseAutoAdvance();
     final safeTarget = targetIndex.clamp(0, steps.length - 1);
     if (safeTarget == currentIndex) return;
+    final preserveScroll = _shouldPreserveScroll(steps[currentIndex], steps[safeTarget]);
     final prevDecade = steps[currentIndex].decadeNumber;
     final targetDecade = steps[safeTarget].decadeNumber;
     setState(() {
@@ -227,7 +402,9 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
       }
     });
     ref.read(prayerSessionProvider.notifier).jumpTo(safeTarget);
-    _scrollToTop(animate: true);
+    if (!preserveScroll) {
+      _scrollToTop(animate: true);
+    }
     await _emitStepHaptic(steps[safeTarget]);
   }
 
@@ -276,6 +453,7 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     if (session.isCompleted) {
+      _stopAutoAdvanceTimer();
       final now = ref.read(clockProvider)();
       final showFeedbackLink = shouldShowCompletionFeedbackPrompt(
         mobileUx.lastFeedbackPromptDate,
@@ -321,6 +499,12 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
     final progress = getRosaryProgress(step, session.activeDevotion);
     final isFirst = safeIndex == 0;
     final isLast = safeIndex == steps.length - 1;
+    _syncAutoAdvance(
+      mobileUx: mobileUx,
+      isCompleted: session.isCompleted,
+      isLast: isLast,
+      step: step,
+    );
     final isMysteryIntro = step.type == PrayerStepType.mysteryIntro;
     final decadeIntention = intentionForDecade(session.intentions, step.decadeNumber);
     final latinContent = completeLatinForStep(
@@ -420,7 +604,7 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                                   }
                                 },
                                 child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+                                  padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
                                   child: LayoutBuilder(
                                     builder: (context, barConstraints) {
                                       final textScale =
@@ -428,7 +612,7 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                                       final tightBar =
                                           barConstraints.maxWidth < 360 || textScale >= 1.5;
                                       final compactBar =
-                                          barConstraints.maxWidth < 400 || textScale > 1.25;
+                                          barConstraints.maxWidth < 350 || textScale > 1.25;
                                       final iconOpacity = chromeDimmed ? 0.60 : 1.0;
 
                                       final pauseButton = TextButton(
@@ -501,7 +685,11 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                                                 IconButton(
                                                   tooltip: l10n.rosaryIntentionsTitle,
                                                   onPressed: () =>
-                                                      showRosaryIntentionsSheet(context),
+                                                      _withAutoAdvanceSuspended(
+                                                    () => showRosaryIntentionsSheet(
+                                                      context,
+                                                    ),
+                                                  ),
                                                   icon: Badge(
                                                     isLabelVisible: session.intentions.isNotEmpty,
                                                     offset: const Offset(4, -4),
@@ -518,23 +706,37 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                                               wrapDim(
                                                 IconButton(
                                                   tooltip: l10n.rosaryMapTitle,
-                                                  onPressed: () => showRosaryMapSheet(
-                                                    context: context,
-                                                    devotion: session.activeDevotion,
-                                                    steps: steps,
-                                                    currentStepIndex: safeIndex,
-                                                    furthestStepIndex: session.furthestStepIndex,
-                                                    onJumpTo: (index) {
-                                                      setState(() {
-                                                        _lastPrayerText = step.prayerTextPt;
-                                                        _transitionDirection =
-                                                            index >= safeIndex ? 1 : -1;
-                                                      });
-                                                      ref
-                                                          .read(prayerSessionProvider.notifier)
-                                                          .jumpTo(index);
-                                                      _scrollToTop(animate: true);
-                                                    },
+                                                  onPressed: () =>
+                                                      _withAutoAdvanceSuspended(
+                                                    () => showRosaryMapSheet(
+                                                      context: context,
+                                                      devotion: session.activeDevotion,
+                                                      steps: steps,
+                                                      currentStepIndex: safeIndex,
+                                                      furthestStepIndex:
+                                                          session.furthestStepIndex,
+                                                      onJumpTo: (index) {
+                                                        _pauseAutoAdvance();
+                                                        final safeTarget =
+                                                            index.clamp(0, steps.length - 1);
+                                                        final preserveScroll =
+                                                            _shouldPreserveScroll(
+                                                          steps[safeIndex],
+                                                          steps[safeTarget],
+                                                        );
+                                                        setState(() {
+                                                          _lastPrayerText = step.prayerTextPt;
+                                                          _transitionDirection =
+                                                              safeTarget >= safeIndex ? 1 : -1;
+                                                        });
+                                                        ref
+                                                            .read(prayerSessionProvider.notifier)
+                                                            .jumpTo(safeTarget);
+                                                        if (!preserveScroll) {
+                                                          _scrollToTop(animate: true);
+                                                        }
+                                                      },
+                                                    ),
                                                   ),
                                                   icon: Icon(
                                                     Icons.map_outlined,
@@ -545,22 +747,31 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                                               wrapDim(
                                                 IconButton(
                                                   tooltip: l10n.rosaryOptionsTitle,
-                                                  onPressed: () => showRosaryOptionsSheet(
-                                                    context: context,
-                                                    isRosary: session.activeDevotion ==
-                                                        DevotionType.rosario,
-                                                    immersiveChrome: _immersiveChrome,
-                                                    onImmersiveChanged: _setImmersive,
-                                                    dimChromeDuringPrayer: _dimChromeEnabled,
-                                                    onDimChromeChanged: (enabled) => setState(() {
-                                                      _dimChromeEnabled = enabled;
-                                                      if (!enabled) _chromeDimmed = false;
-                                                    }),
-                                                    onOpenGuide:
-                                                        session.activeDevotion ==
-                                                                DevotionType.rosario
-                                                            ? () => showRosaryGuideSheet(context)
-                                                            : null,
+                                                  onPressed: () =>
+                                                      _withAutoAdvanceSuspended(
+                                                    () => showRosaryOptionsSheet(
+                                                      context: context,
+                                                      isRosary: session.activeDevotion ==
+                                                          DevotionType.rosario,
+                                                      immersiveChrome: _immersiveChrome,
+                                                      onImmersiveChanged: _setImmersive,
+                                                      dimChromeDuringPrayer: _dimChromeEnabled,
+                                                      onDimChromeChanged: (enabled) => setState(() {
+                                                        _dimChromeEnabled = enabled;
+                                                        if (!enabled) _chromeDimmed = false;
+                                                      }),
+                                                      onOpenGuide:
+                                                          session.activeDevotion ==
+                                                                  DevotionType.rosario
+                                                              ? () =>
+                                                                  _withAutoAdvanceSuspended(
+                                                                    () =>
+                                                                        showRosaryGuideSheet(
+                                                                      context,
+                                                                    ),
+                                                                  )
+                                                              : null,
+                                                    ),
                                                   ),
                                                   icon: Icon(
                                                     Icons.tune_outlined,
@@ -595,13 +806,16 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                               segments: beadTrack.segments,
                               currentIndex: safeIndex,
                               tooltip: l10n.rosaryMapTitle,
-                              onTap: () => showRosaryMapSheet(
-                                context: context,
-                                devotion: session.activeDevotion,
-                                steps: steps,
-                                currentStepIndex: safeIndex,
-                                furthestStepIndex: session.furthestStepIndex,
-                                onJumpTo: (index) => _jumpToStep(steps, safeIndex, index),
+                              onTap: () => _withAutoAdvanceSuspended(
+                                () => showRosaryMapSheet(
+                                  context: context,
+                                  devotion: session.activeDevotion,
+                                  steps: steps,
+                                  currentStepIndex: safeIndex,
+                                  furthestStepIndex: session.furthestStepIndex,
+                                  onJumpTo: (index) =>
+                                      _jumpToStep(steps, safeIndex, index),
+                                ),
                               ),
                             ),
 
@@ -625,7 +839,7 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                           },
                           child: ListView(
                             controller: _scrollController,
-                            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+                            padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
                             children: [
                             if (showFocusPrompt) ...[
                               ChapelPanel(
@@ -668,11 +882,15 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                                 decadeIntention: decadeIntention,
                                 expanded: _showAnchoredScripture,
                                 scale: scale,
-                                onToggle: () => setState(
-                                  () => _showAnchoredScripture = !_showAnchoredScripture,
-                                ),
+                                onToggle: () {
+                                  _pauseAutoAdvance();
+                                  setState(
+                                    () => _showAnchoredScripture =
+                                        !_showAnchoredScripture,
+                                  );
+                                },
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 8),
                             ],
 
                             Transform.translate(
@@ -730,13 +948,20 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                                     phaseLabel: phaseLabel,
                                     scale: scale,
                                     languageMode: mobileUx.prayerLanguageMode,
-                                    onLanguageChanged: ref
-                                        .read(mobileUxProvider.notifier)
-                                        .setPrayerLanguageMode,
+                                    onLanguageChanged: (mode) {
+                                      _pauseAutoAdvance();
+                                      ref
+                                          .read(mobileUxProvider.notifier)
+                                          .setPrayerLanguageMode(mode);
+                                    },
                                     displayMode: mobileUx.prayerDisplayMode,
                                     showTextPeek: _showTextPeek,
-                                    onToggleTextPeek: () =>
-                                        setState(() => _showTextPeek = !_showTextPeek),
+                                    onToggleTextPeek: () {
+                                      _pauseAutoAdvance();
+                                      setState(
+                                        () => _showTextPeek = !_showTextPeek,
+                                      );
+                                    },
                                     decadeIntention: decadeIntention,
                                     hailMaryClauseEnabled: mobileUx.hailMaryClausesEnabled,
                                     mysterySilenceCueEnabled: mobileUx.mysterySilenceCueEnabled,
@@ -762,7 +987,7 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                       FocusTraversalOrder(
                         order: const NumericFocusOrder(3),
                         child: Container(
-                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+                          padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
@@ -779,6 +1004,43 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              if (mobileUx.autoAdvanceEnabled)
+                                _AutoAdvanceStrip(
+                                  pace: mobileUx.autoAdvancePace,
+                                  totalMs: _autoAdvanceTotalMs,
+                                  remainingMs: _autoAdvanceRemainingMs,
+                                  paused: _autoAdvancePaused,
+                                  isLast: isLast,
+                                  onTogglePause: () {
+                                    if (_autoAdvancePaused) {
+                                      _resumeAutoAdvance();
+                                    } else {
+                                      _pauseAutoAdvance();
+                                    }
+                                  },
+                                  onOpenOptions: () => _withAutoAdvanceSuspended(
+                                    () => showRosaryOptionsSheet(
+                                      context: context,
+                                      isRosary: session.activeDevotion ==
+                                          DevotionType.rosario,
+                                      immersiveChrome: _immersiveChrome,
+                                      onImmersiveChanged: _setImmersive,
+                                      dimChromeDuringPrayer: _dimChromeEnabled,
+                                      onDimChromeChanged: (enabled) => setState(() {
+                                        _dimChromeEnabled = enabled;
+                                        if (!enabled) _chromeDimmed = false;
+                                      }),
+                                      onOpenGuide: session.activeDevotion ==
+                                              DevotionType.rosario
+                                          ? () => _withAutoAdvanceSuspended(
+                                                () => showRosaryGuideSheet(
+                                                  context,
+                                                ),
+                                              )
+                                          : null,
+                                    ),
+                                  ),
+                                ),
                               TactileRosaryRail(
                                 nodes: beadTrack.nodes,
                                 currentIndex: safeIndex,
@@ -786,6 +1048,9 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                                 semanticsLabel: currentNode.labelPt,
                                 onJumpTo: (target) => _jumpToStep(steps, safeIndex, target),
                                 onDragProgress: (progress) {
+                                  if (progress != 0.0) {
+                                    _pauseAutoAdvance();
+                                  }
                                   if (reduceMotion) return;
                                   if ((progress - _railDragProgress).abs() > 0.005 ||
                                       (progress == 0.0 && _railDragProgress != 0.0)) {
@@ -805,7 +1070,6 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                                     ? () {}
                                     : () => _previousStep(steps, safeIndex),
                               ),
-                              const SizedBox(height: 2),
                               Row(
                                 children: [
                                   IconButton(
@@ -886,15 +1150,6 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
                                     onPressed: _confirmFinish,
                                   ),
                                 ),
-                              ] else if (isMysteryIntro &&
-                                  session.activeDevotion == DevotionType.rosario) ...[
-                                const SizedBox(height: 6),
-                                Center(
-                                  child: ChapelSecondaryButton(
-                                    label: l10n.rosaryStartDecade,
-                                    onPressed: () => _advanceStep(steps, safeIndex),
-                                  ),
-                                ),
                               ],
                             ],
                           ),
@@ -916,6 +1171,107 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen> {
 }
 
 enum _ExitAction { keep, saveAndExit, discard }
+
+/// Compact opt-in auto-advance countdown strip rendered above the bead rail
+/// only when the user explicitly enables hands-free pacing.
+class _AutoAdvanceStrip extends StatelessWidget {
+  const _AutoAdvanceStrip({
+    required this.pace,
+    required this.totalMs,
+    required this.remainingMs,
+    required this.paused,
+    required this.isLast,
+    required this.onTogglePause,
+    required this.onOpenOptions,
+  });
+
+  final AutoAdvancePace pace;
+  final int totalMs;
+  final int remainingMs;
+  final bool paused;
+  final bool isLast;
+  final VoidCallback onTogglePause;
+  final VoidCallback onOpenOptions;
+
+  String get _paceLabel => switch (pace) {
+        AutoAdvancePace.slow => 'Lento',
+        AutoAdvancePace.moderate => 'Moderado',
+        AutoAdvancePace.brisk => 'Ágil',
+        AutoAdvancePace.custom => 'Personalizado',
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = ChapelTokens.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final safeTotal = totalMs <= 0 ? 1 : totalMs;
+    final clampedRemaining = remainingMs.clamp(0, safeTotal);
+    final progress = (safeTotal - clampedRemaining) / safeTotal;
+    final remainingSec = (clampedRemaining / 1000).ceil();
+
+    final statusText = isLast
+        ? 'Última oração · conclua quando quiser'
+        : paused
+            ? 'Ritmo pausado · ${remainingSec}s'
+            : '$_paceLabel · ${remainingSec}s';
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!isLast)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: progress.clamp(0.0, 1.0),
+                minHeight: 2.5,
+                backgroundColor: tokens.rule,
+                valueColor: AlwaysStoppedAnimation<Color>(tokens.seasonAccent),
+              ),
+            ),
+          Row(
+            children: [
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  statusText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: paused || isLast ? tokens.mutedInk : tokens.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (!isLast)
+                TextButton.icon(
+                  onPressed: onTogglePause,
+                  style: TextButton.styleFrom(
+                    foregroundColor: tokens.ink,
+                    minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                  icon: Icon(
+                    paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                    size: 18,
+                  ),
+                  label: Text(paused ? 'Retomar' : 'Pausar ritmo'),
+                ),
+              IconButton(
+                tooltip: 'Ajustar ritmo automático',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                onPressed: onOpenOptions,
+                icon: Icon(Icons.timer_outlined, size: 20, color: tokens.mutedInk),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// Keeps the active Mystery name and Spiritual Fruit quietly anchored above
 /// the beads throughout a decade so contemplation accompanies vocal prayer.
@@ -945,7 +1301,7 @@ class _MysteryAnchorCard extends StatelessWidget {
       child: InkWell(
         onTap: onToggle,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

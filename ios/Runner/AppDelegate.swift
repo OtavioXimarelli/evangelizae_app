@@ -186,6 +186,9 @@ final class DeepLinkRelay: NSObject, FlutterStreamHandler {
         let buildNumber = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         result("\(shortVersion)+\(buildNumber)")
 
+      case "getLocalTimeZone":
+        result(TimeZone.current.identifier)
+
       default:
         result(FlutterMethodNotImplemented)
       }

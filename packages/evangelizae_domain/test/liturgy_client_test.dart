@@ -65,6 +65,8 @@ void main() {
     required DateTime now,
     http.Client? httpClient,
     Duration timeout = LiturgyClient.defaultTimeout,
+    TimeZoneProvider? timeZoneProvider,
+    LocaleProvider? localeProvider,
   }) =>
       LiturgyClient(
         apiBaseUrl: () => baseUrl,
@@ -72,6 +74,8 @@ void main() {
         httpClient: httpClient,
         timeout: timeout,
         now: () => now,
+        timeZoneProvider: timeZoneProvider,
+        localeProvider: localeProvider,
       );
 
   test('returns the embedded readings when the API URL is unavailable', () async {
@@ -140,12 +144,12 @@ void main() {
     );
   });
 
-  test('fetches the current day from the external API and caches it', () async {
+  test('fetches the current day from the external API with headers and caches it', () async {
     var calls = 0;
-    String? requestedUrl;
+    http.Request? capturedRequest;
     final mock = MockClient((request) async {
       calls += 1;
-      requestedUrl = request.url.toString();
+      capturedRequest = request;
       return jsonResponse(apiLiturgy('2026-09-02'));
     });
     final liturgyClient = client(
@@ -161,7 +165,253 @@ void main() {
     expect(first.source.freshness, LiturgyFreshness.live);
     expect(second.source.freshness, LiturgyFreshness.cached);
     expect(calls, 1);
-    expect(requestedUrl, contains('/liturgy/today?timezone=America%2FSao_Paulo&locale=pt-BR'));
+    expect(capturedRequest, isNotNull);
+    expect(capturedRequest!.url.path.endsWith('/liturgy/today'), isTrue);
+    expect(capturedRequest!.url.queryParameters, isEmpty);
+    expect(capturedRequest!.headers['X-Timezone'], 'America/Sao_Paulo');
+    expect(capturedRequest!.headers['Accept-Language'], 'pt-BR');
+    expect(capturedRequest!.headers['Accept'], 'application/json');
+    expect(capturedRequest!.headers.containsKey('Authorization'), isFalse);
+  });
+
+  group('header-based API contract', () {
+    test('uses the device IANA timezone header and resolves today in that zone', () async {
+      http.Request? capturedRequest;
+      final mock = MockClient((request) async {
+        capturedRequest = request;
+        return jsonResponse(apiLiturgy('2026-09-02'));
+      });
+      final liturgy = await client(
+        baseUrl: 'https://api.example.org/api/v1',
+        store: store(),
+        now: DateTime.parse('2026-09-02T01:30:00Z'),
+        httpClient: mock,
+        timeZoneProvider: () async => 'Europe/Lisbon',
+      ).getDailyLiturgy();
+
+      expect(liturgy.date, '2026-09-02');
+      expect(capturedRequest!.headers['X-Timezone'], 'Europe/Lisbon');
+      expect(capturedRequest!.url.queryParameters, isEmpty);
+    });
+
+    test('falls back to America/Sao_Paulo when device timezone is fixed offset or invalid',
+        () async {
+      for (final badZone in ['-03:00', 'GMT-03:00', 'Invalid/Zone', '']) {
+        String? sentTimezone;
+        final mock = MockClient((request) async {
+          sentTimezone = request.headers['X-Timezone'];
+          return jsonResponse(apiLiturgy('2026-09-02'));
+        });
+        await client(
+          baseUrl: 'https://api.example.org/api/v1',
+          store: store(),
+          now: DateTime.parse('2026-09-02T15:00:00Z'),
+          httpClient: mock,
+          timeZoneProvider: () => badZone,
+        ).getDailyLiturgy();
+
+        expect(sentTimezone, 'America/Sao_Paulo', reason: 'badZone="$badZone"');
+      }
+    });
+
+    test('normalizes Accept-Language to pt-BR for unsupported or short OS locales', () async {
+      for (final rawLocale in ['en-US', 'pt', 'pt_BR', null]) {
+        String? sentLocale;
+        final mock = MockClient((request) async {
+          sentLocale = request.headers['Accept-Language'];
+          return jsonResponse(apiLiturgy('2026-09-02'));
+        });
+        await client(
+          baseUrl: 'https://api.example.org/api/v1',
+          store: store(),
+          now: DateTime.parse('2026-09-02T15:00:00Z'),
+          httpClient: mock,
+          localeProvider: () => rawLocale,
+        ).getDailyLiturgy();
+
+        expect(sentLocale, 'pt-BR', reason: 'rawLocale="$rawLocale"');
+      }
+    });
+
+    test('parses, caches, and validates optional antiphons and nullable fields', () async {
+      final mem = store();
+      final payload = {
+        ...apiLiturgy('2026-09-02'),
+        'prayers': {'collect': null, 'offerings': null, 'communion': null},
+        'reflection': null,
+        'antiphons': {
+          'entrance': 'Sede para mim um Deus protetor.',
+          'communion': 'Eu sou o pão da vida.',
+        },
+      };
+      var calls = 0;
+      final liturgyClient = client(
+        baseUrl: 'https://api.example.org/api/v1',
+        store: mem,
+        now: DateTime.parse('2026-09-02T15:00:00Z'),
+        httpClient: MockClient((request) async {
+          calls += 1;
+          return jsonResponse(payload);
+        }),
+      );
+
+      final first = await liturgyClient.getDailyLiturgy();
+      final second = await liturgyClient.getDailyLiturgy();
+
+      expect(calls, 1);
+      expect(first.antiphons?.entrance, 'Sede para mim um Deus protetor.');
+      expect(first.antiphons?.communion, 'Eu sou o pão da vida.');
+      expect(second.antiphons?.entrance, 'Sede para mim um Deus protetor.');
+      expect(second.antiphons?.communion, 'Eu sou o pão da vida.');
+      expect(second.collect, isNull);
+      expect(second.reflection, isNull);
+
+      final partialPayload = {
+        ...apiLiturgy('2026-09-02'),
+        'antiphons': {'entrance': 'Apenas entrada'},
+      };
+      final partial = await client(
+        baseUrl: 'https://api.example.org/api/v1',
+        store: store(),
+        now: DateTime.parse('2026-09-02T15:00:00Z'),
+        httpClient: MockClient((request) async => jsonResponse(partialPayload)),
+      ).getDailyLiturgy();
+      expect(partial.antiphons?.entrance, 'Apenas entrada');
+      expect(partial.antiphons?.communion, isNull);
+
+      final invalidPayload = {
+        ...apiLiturgy('2026-09-02'),
+        'antiphons': {'entrance': 42},
+      };
+      await expectLater(
+        client(
+          baseUrl: 'https://api.example.org/api/v1',
+          store: store(),
+          now: DateTime.parse('2026-09-02T15:00:00Z'),
+          httpClient: MockClient((request) async => jsonResponse(invalidPayload)),
+        ).getDailyLiturgy(),
+        throwsA(isA<LiturgyException>().having((e) => e.code, 'code', 'LITURGY_RESPONSE_INVALID')),
+      );
+    });
+
+    test('parses 400 INVALID_REQUEST and rethrows even on embedded date', () async {
+      final errorBody = {
+        'timestamp': '2026-08-25T15:00:00Z',
+        'status': 400,
+        'error': 'Bad Request',
+        'code': 'INVALID_REQUEST',
+        'message': 'Missing X-Timezone header',
+        'path': '/api/v1/liturgy/today',
+      };
+      await expectLater(
+        client(
+          baseUrl: 'https://api.example.org/api/v1',
+          store: store(),
+          now: DateTime.parse('2026-08-25T15:00:00Z'),
+          httpClient: MockClient((request) async => jsonResponse(errorBody, 400)),
+        ).getDailyLiturgy(),
+        throwsA(
+          isA<LiturgyException>()
+              .having((e) => e.code, 'code', 'INVALID_REQUEST')
+              .having((e) => e.apiCode, 'apiCode', 'INVALID_REQUEST')
+              .having((e) => e.statusCode, 'statusCode', 400)
+              .having((e) => e.message, 'message', 'Missing X-Timezone header')
+              .having((e) => e.isInvalidRequest, 'isInvalidRequest', isTrue),
+        ),
+      );
+    });
+
+    test('syncWeeklyWindow does not fall back to /liturgy/today on 400 INVALID_REQUEST', () async {
+      final requestedPaths = <String>[];
+      final errorBody = {
+        'status': 400,
+        'code': 'INVALID_REQUEST',
+        'message': 'Invalid X-Timezone header',
+      };
+      final written = await client(
+        baseUrl: 'https://api.example.org/api/v1',
+        store: store(),
+        now: DateTime.parse('2026-09-02T15:00:00Z'),
+        httpClient: MockClient((request) async {
+          requestedPaths.add(request.url.path);
+          return jsonResponse(errorBody, 400);
+        }),
+      ).syncWeeklyWindow();
+
+      expect(written, 0);
+      expect(requestedPaths, ['/api/v1/liturgy/window']);
+    });
+
+    test('parses 503 LITURGY_UNAVAILABLE and never substitutes embedded fallback', () async {
+      final errorBody = {
+        'status': 503,
+        'code': 'LITURGY_UNAVAILABLE',
+        'message': 'Today not synced yet',
+      };
+      await expectLater(
+        client(
+          baseUrl: 'https://api.example.org/api/v1',
+          store: store(),
+          now: DateTime.parse('2026-08-25T15:00:00Z'),
+          httpClient: MockClient((request) async => jsonResponse(errorBody, 503)),
+        ).getDailyLiturgy(),
+        throwsA(
+          isA<LiturgyException>()
+              .having((e) => e.code, 'code', 'LITURGY_UNAVAILABLE')
+              .having((e) => e.statusCode, 'statusCode', 503)
+              .having((e) => e.isLiturgyUnavailable, 'isLiturgyUnavailable', isTrue),
+        ),
+      );
+    });
+
+    test('parses 503 STORAGE_UNAVAILABLE structured error code', () async {
+      final errorBody = {
+        'status': 503,
+        'code': 'STORAGE_UNAVAILABLE',
+        'message': 'Database unreachable',
+      };
+      await expectLater(
+        client(
+          baseUrl: 'https://api.example.org/api/v1',
+          store: store(),
+          now: DateTime.parse('2026-09-02T15:00:00Z'),
+          httpClient: MockClient((request) async => jsonResponse(errorBody, 503)),
+        ).getDailyLiturgy(),
+        throwsA(
+          isA<LiturgyException>()
+              .having((e) => e.code, 'code', 'STORAGE_UNAVAILABLE')
+              .having((e) => e.statusCode, 'statusCode', 503)
+              .having((e) => e.isStorageUnavailable, 'isStorageUnavailable', isTrue),
+        ),
+      );
+    });
+
+    test('refetches instead of serving yesterday cache after local date rollover', () async {
+      final mem = store();
+      var currentNow = DateTime.parse('2026-09-02T23:55:00-03:00');
+      var calls = 0;
+      final mock = MockClient((request) async {
+        calls += 1;
+        final date = getDateKeyInTimeZone(currentNow);
+        return jsonResponse(apiLiturgy(date));
+      });
+      final liturgyClient = LiturgyClient(
+        apiBaseUrl: () => 'https://api.example.org/api/v1',
+        store: mem,
+        httpClient: mock,
+        now: () => currentNow,
+      );
+
+      final day1 = await liturgyClient.getDailyLiturgy();
+      expect(day1.date, '2026-09-02');
+      expect(calls, 1);
+
+      currentNow = DateTime.parse('2026-09-03T00:05:00-03:00');
+      final day2 = await liturgyClient.getDailyLiturgy();
+      expect(day2.date, '2026-09-03');
+      expect(day2.source.freshness, LiturgyFreshness.live);
+      expect(calls, 2);
+    });
   });
 
   test('returns the same-day cache when the API is unavailable', () async {
@@ -354,9 +604,9 @@ void main() {
     test('shouldSyncWeeklyWindow is true when never synced and false within 7 days when full', () async {
       final mem = store();
       final startNow = DateTime.parse('2026-09-02T15:00:00Z');
-      String? requestedUrl;
+      http.Request? capturedRequest;
       final mock = MockClient((request) async {
-        requestedUrl = request.url.toString();
+        capturedRequest = request;
         return jsonResponse({'items': buildWindowPayload('2026-09-02', 7)});
       });
 
@@ -372,10 +622,12 @@ void main() {
 
       final written = await initialClient.syncWeeklyWindow();
       expect(written, 7);
-      expect(
-        requestedUrl,
-        contains('/liturgy/window?from=2026-09-02&days=7&timezone=America%2FSao_Paulo&locale=pt-BR'),
-      );
+      expect(capturedRequest, isNotNull);
+      expect(capturedRequest!.url.path.endsWith('/liturgy/window'), isTrue);
+      expect(capturedRequest!.url.queryParameters, {'from': '2026-09-02', 'days': '7'});
+      expect(capturedRequest!.headers['X-Timezone'], 'America/Sao_Paulo');
+      expect(capturedRequest!.headers['Accept-Language'], 'pt-BR');
+      expect(capturedRequest!.headers['Accept'], 'application/json');
       expect(initialClient.countCachedInWindow(), 7);
       expect(initialClient.readSyncMeta().syncedDays, 7);
       expect(initialClient.readSyncMeta().lastSyncAt, isNotNull);

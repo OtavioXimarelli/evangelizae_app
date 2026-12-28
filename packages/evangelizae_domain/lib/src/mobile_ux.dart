@@ -37,6 +37,34 @@ const prayerLanguageModeNames = {
   PrayerLanguageMode.both: 'both',
 };
 
+/// Opt-in auto-advance pace presets for hands-free Rosary prayer (`v8`).
+enum AutoAdvancePace { slow, moderate, brisk, custom }
+
+const autoAdvancePaceNames = {
+  AutoAdvancePace.slow: 'slow',
+  AutoAdvancePace.moderate: 'moderate',
+  AutoAdvancePace.brisk: 'brisk',
+  AutoAdvancePace.custom: 'custom',
+};
+
+const int kAutoAdvanceMinSeconds = 5;
+const int kAutoAdvanceMaxSeconds = 120;
+const int kAutoAdvanceDefaultCustomSeconds = 18;
+const int kAutoAdvanceSlowBaseSeconds = 26;
+const int kAutoAdvanceModerateBaseSeconds = 18;
+const int kAutoAdvanceBriskBaseSeconds = 12;
+
+int clampAutoAdvanceSeconds(int seconds) =>
+    seconds.clamp(kAutoAdvanceMinSeconds, kAutoAdvanceMaxSeconds);
+
+int autoAdvanceBaseSeconds(AutoAdvancePace pace, int customSeconds) =>
+    switch (pace) {
+      AutoAdvancePace.slow => kAutoAdvanceSlowBaseSeconds,
+      AutoAdvancePace.moderate => kAutoAdvanceModerateBaseSeconds,
+      AutoAdvancePace.brisk => kAutoAdvanceBriskBaseSeconds,
+      AutoAdvancePace.custom => clampAutoAdvanceSeconds(customSeconds),
+    };
+
 const prayerFamiliarityNames = {
   PrayerFamiliarity.unset: 'unset',
   PrayerFamiliarity.beginner: 'beginner',
@@ -60,6 +88,10 @@ class MobileUxPreferences {
     this.hailMaryClausesEnabled = false,
     this.includeClosingLitany = false,
     this.mysterySilenceCueEnabled = false,
+    this.autoAdvanceEnabled = false,
+    this.autoAdvancePace = AutoAdvancePace.moderate,
+    this.autoAdvanceCustomSeconds = kAutoAdvanceDefaultCustomSeconds,
+    this.autoAdvanceProportional = true,
   });
 
   /// Light prayer haptics (bead, decade boundary, completion).
@@ -108,6 +140,18 @@ class MobileUxPreferences {
   /// Opt-in quiet 5-second breathing silence cue on Mystery intros (`v7`).
   final bool mysterySilenceCueEnabled;
 
+  /// Opt-in hands-free auto-advance timer (`v8`). Always off by default.
+  final bool autoAdvanceEnabled;
+
+  /// Selected auto-advance pace preset or custom interval (`v8`).
+  final AutoAdvancePace autoAdvancePace;
+
+  /// User-configured base seconds for [AutoAdvancePace.custom] (`v8`).
+  final int autoAdvanceCustomSeconds;
+
+  /// Scales step duration proportionally to prayer length when true (`v8`).
+  final bool autoAdvanceProportional;
+
   static const initial = MobileUxPreferences(
     hapticsEnabled: true,
     osReminderEnabled: false,
@@ -123,6 +167,10 @@ class MobileUxPreferences {
     hailMaryClausesEnabled: false,
     includeClosingLitany: false,
     mysterySilenceCueEnabled: false,
+    autoAdvanceEnabled: false,
+    autoAdvancePace: AutoAdvancePace.moderate,
+    autoAdvanceCustomSeconds: kAutoAdvanceDefaultCustomSeconds,
+    autoAdvanceProportional: true,
   );
 
   MobileUxPreferences copyWith({
@@ -140,6 +188,10 @@ class MobileUxPreferences {
     bool? hailMaryClausesEnabled,
     bool? includeClosingLitany,
     bool? mysterySilenceCueEnabled,
+    bool? autoAdvanceEnabled,
+    AutoAdvancePace? autoAdvancePace,
+    int? autoAdvanceCustomSeconds,
+    bool? autoAdvanceProportional,
   }) {
     return MobileUxPreferences(
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
@@ -161,8 +213,60 @@ class MobileUxPreferences {
           includeClosingLitany ?? this.includeClosingLitany,
       mysterySilenceCueEnabled:
           mysterySilenceCueEnabled ?? this.mysterySilenceCueEnabled,
+      autoAdvanceEnabled: autoAdvanceEnabled ?? this.autoAdvanceEnabled,
+      autoAdvancePace: autoAdvancePace ?? this.autoAdvancePace,
+      autoAdvanceCustomSeconds: autoAdvanceCustomSeconds != null
+          ? clampAutoAdvanceSeconds(autoAdvanceCustomSeconds)
+          : this.autoAdvanceCustomSeconds,
+      autoAdvanceProportional:
+          autoAdvanceProportional ?? this.autoAdvanceProportional,
     );
   }
+}
+
+/// Computes the auto-advance dwell duration for [step].
+///
+/// When [proportional] is `false`, returns the exact base interval for
+/// [pace]/[customSeconds]. When `true`, scales longer prayers (Creed,
+/// Mystery intro, Salve Regina, Our Father, Glory Be) proportionally and
+/// accounts for bilingual mode, Hail Mary clauses, and the 5s silence cue.
+Duration computeAutoAdvanceDuration({
+  required RosaryStep step,
+  required AutoAdvancePace pace,
+  required int customSeconds,
+  bool proportional = true,
+  PrayerLanguageMode languageMode = PrayerLanguageMode.pt,
+  bool hailMaryClausesEnabled = false,
+  bool mysterySilenceCueEnabled = false,
+}) {
+  final base = autoAdvanceBaseSeconds(pace, customSeconds);
+  if (!proportional) {
+    return Duration(seconds: base);
+  }
+
+  double factor = switch (step.type) {
+    PrayerStepType.signOfCross => 1.35,
+    PrayerStepType.creed => 2.2,
+    PrayerStepType.mysteryIntro => 1.75,
+    PrayerStepType.salveRegina =>
+      step.id == 'closing-litany-loreto' ? 3.0 : 1.9,
+    PrayerStepType.ourFatherPope || PrayerStepType.decadeOurFather => 1.2,
+    PrayerStepType.gloryBeFatima || PrayerStepType.decadeGloryFatima => 1.15,
+    PrayerStepType.threeHailMarys || PrayerStepType.decadeHailMary => 1.0,
+  };
+
+  if (hailMaryClausesEnabled && step.type == PrayerStepType.decadeHailMary) {
+    factor += 0.2;
+  }
+  if (languageMode == PrayerLanguageMode.both) {
+    factor *= 1.35;
+  }
+
+  var seconds = (base * factor).round();
+  if (step.type == PrayerStepType.mysteryIntro && mysterySilenceCueEnabled) {
+    seconds += 5;
+  }
+  return Duration(seconds: seconds.clamp(kAutoAdvanceMinSeconds, 300));
 }
 
 /// Returns true if the subtle post-prayer feedback link ("Como foi?")
