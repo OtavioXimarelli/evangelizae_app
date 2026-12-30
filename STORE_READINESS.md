@@ -41,7 +41,7 @@ Declared in both `ios/Runner/PrivacyInfo.xcprivacy` and `ios/EvangelizaeWidgets/
 - `NSPrivacyCollectedDataTypes`: empty array
 - `NSPrivacyAccessedAPITypes`:
   - `NSPrivacyAccessedAPICategoryFileTimestamp` → `C617.1` (opt-in `.json` document picker export/restore in host app)
-  - `NSPrivacyAccessedAPICategoryUserDefaults` → `CA92.1` (shared App Group `group.com.evangelizae.app` local snapshot read by `EvangelizaeWidgets`)
+  - `NSPrivacyAccessedAPICategoryUserDefaults` → `CA92.1` (shared App Group `group.dev.ximarelli.evangelizae` local snapshot read by `EvangelizaeWidgets`)
 
 ### Android Permissions (`android/app/src/main/AndroidManifest.xml`)
 | Permission | Purpose | Runtime Prompt? |
@@ -85,11 +85,11 @@ When configured, pushes to `main` or `v*` tags automatically build and upload si
 ## 4. iOS Xcode, WidgetKit & App Store Connect Setup
 
 1. **Apple Developer Portal Identifiers & App Group:**
-   - Register App ID `com.evangelizae.app` (Runner) and `com.evangelizae.app.EvangelizaeWidgets` (Widget Extension).
-   - Enable the **App Groups** capability on both IDs and attach `group.com.evangelizae.app`.
+   - Register App ID `dev.ximarelli.evangelizae` (Runner) and `dev.ximarelli.evangelizae.EvangelizaeWidgets` (Widget Extension).
+   - Enable the **App Groups** capability on both IDs and attach `group.dev.ximarelli.evangelizae`.
 2. **Xcode Signing (`ios/Runner.xcworkspace`):**
    - Select your Apple Developer **Team** under *Signing & Capabilities* for both `Runner` and `EvangelizaeWidgets`.
-   - Confirm `Runner/Runner.entitlements` and `EvangelizaeWidgets/EvangelizaeWidgets.entitlements` both list `group.com.evangelizae.app`.
+   - Confirm `Runner/Runner.entitlements` and `EvangelizaeWidgets/EvangelizaeWidgets.entitlements` both list `group.dev.ximarelli.evangelizae`.
    - Confirm `Runner/Info.plist` retains `CFBundleURLTypes` with scheme `evangelizae`.
 3. **Build & Archive on macOS:**
    ```bash

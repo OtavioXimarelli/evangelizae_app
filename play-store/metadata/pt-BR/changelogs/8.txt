@@ -1,0 +1,5 @@
+Atualização nos widgets da Liturgia Diária:
+• Os widgets agora buscam automaticamente a Liturgia Diária em segundo plano todos os dias, sem precisar abrir o aplicativo.
+• Virada de dia automática à meia-noite para o Evangelho, o ritmo semanal e o status "Rezado hoje".
+• Correção na exibição das cores litúrgicas nos widgets.
+• Melhor integração entre o cache offline de 7 dias e os widgets, respeitando o fuso horário do aparelho.

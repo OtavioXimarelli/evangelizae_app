@@ -1,0 +1,6 @@
+Lançamento inicial do Evangelizae v1.0.0:
+• Santo Rosário guiado completo com Mistérios do dia, citações bíblicas, frutos espirituais, latim opcional e avanço automático opcional.
+• Devoções tradicionais (Terço de São José e Coroa de Nossa Senhora das Lágrimas) offline.
+• Liturgia Diária renovada em formato de Missal, com indicação de fonte e atualização.
+• Santuário pessoal, Caderno de Intenções, widgets nativos e tema claro/escuro.
+• 100% local, sem conta, anúncios ou rastreadores.
