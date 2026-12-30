@@ -160,5 +160,22 @@ void main() {
       expect(decoded.activePrayer?.totalBeadsInDecade, 10);
       expect(decoded.activePrayer?.activeDecade, 1);
     });
+
+    test('respects non-default timeZone when computing week and days', () {
+      // 2026-08-26T01:30:00Z is 2026-08-25 in America/Sao_Paulo (-03)
+      // and already 2026-08-26 in Asia/Tokyo (+09).
+      final now = DateTime.parse('2026-08-26T01:30:00Z');
+
+      final sp = buildHomeWidgetSnapshot(now: now, timeZone: 'America/Sao_Paulo');
+      final tokyo = buildHomeWidgetSnapshot(now: now, timeZone: 'Asia/Tokyo');
+
+      expect(sp.timeZone, 'America/Sao_Paulo');
+      expect(sp.days.first['date'], '2026-08-25');
+      expect(sp.week.last['date'], '2026-08-25');
+
+      expect(tokyo.timeZone, 'Asia/Tokyo');
+      expect(tokyo.days.first['date'], '2026-08-26');
+      expect(tokyo.week.last['date'], '2026-08-26');
+    });
   });
 }

@@ -259,7 +259,7 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
   final resolvedDevotionLabel =
       devotionLabels?[resolvedDevotion] ?? _defaultDevotionLabels[resolvedDevotion]!;
 
-  final todayCal = getCalendarDateInTimeZone(now);
+  final todayCal = getCalendarDateInTimeZone(now, timeZone: timeZone);
   final week = <Map<String, Object?>>[];
   var prayedDaysThisWeek = 0;
   for (var i = 0; i < 7; i++) {

@@ -758,5 +758,27 @@ void main() {
       persistence.deleteAll();
       expect(mem.getItem(StorageKeys.liturgySyncMeta), isNull);
     });
+
+    test('ingestCachedPayloads validates entries, caches valid ones, skips invalid, and updates metadata', () {
+      final mem = store();
+      final now = DateTime.parse('2026-09-02T15:00:00Z');
+      final liturgyClient = client(baseUrl: '', store: mem, now: now);
+
+      final ingested = liturgyClient.ingestCachedPayloads({
+        '2026-09-02': jsonEncode(apiLiturgy('2026-09-02')),
+        '2026-09-03': jsonEncode(apiLiturgy('2026-09-03')),
+        '2026-09-04': jsonEncode(apiLiturgy('2026-09-99')), // wrong date
+        '2026-09-05': '{not-json',
+        'bad-key': jsonEncode(apiLiturgy('2026-09-05')),
+      });
+
+      expect(ingested, 2);
+      expect(mem.getItem('${LiturgyClient.cachePrefix}2026-09-02'), isNotNull);
+      expect(mem.getItem('${LiturgyClient.cachePrefix}2026-09-03'), isNotNull);
+      expect(mem.getItem('${LiturgyClient.cachePrefix}2026-09-04'), isNull);
+      expect(mem.getItem('${LiturgyClient.cachePrefix}2026-09-05'), isNull);
+      expect(liturgyClient.readSyncMeta().lastSyncAt, jsIsoString(now));
+      expect(liturgyClient.readSyncMeta().syncedDays, 2);
+    });
   });
 }

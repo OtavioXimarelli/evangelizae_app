@@ -441,6 +441,49 @@ class LiturgyClient {
     _store.removeItem(_cacheKey(getDateKeyInTimeZone(_now(), timeZone: tz)));
   }
 
+  /// Validates and ingests background-fetched liturgy JSON payloads keyed by
+  /// `YYYY-MM-DD` into the local store. Updates [StorageKeys.liturgySyncMeta]
+  /// when at least one valid entry is stored and existing metadata is missing
+  /// or older than today. Returns the number of valid entries ingested.
+  int ingestCachedPayloads(Map<String, String> rawByDate) {
+    if (rawByDate.isEmpty) return 0;
+    var ingested = 0;
+    for (final entry in rawByDate.entries) {
+      final dateKey = entry.key.trim();
+      if (dateKey.length != 10) continue;
+      try {
+        final decoded = jsonDecode(entry.value);
+        if (isDailyLiturgy(decoded, dateKey)) {
+          _writeCache(dailyLiturgyFromJson(decoded));
+          ingested += 1;
+        }
+      } catch (_) {
+        // Ignore malformed background entries without poisoning cache.
+      }
+    }
+    if (ingested > 0) {
+      final meta = readSyncMeta();
+      final todayKey = getLocalDateKey(_now(), timeZone: _lastResolvedTimeZone);
+      final lastSyncInstant =
+          meta.lastSyncAt == null ? null : DateTime.tryParse(meta.lastSyncAt!);
+      final isOlderThanToday = lastSyncInstant == null ||
+          calendarDayDifference(
+                getLocalDateKey(lastSyncInstant, timeZone: _lastResolvedTimeZone),
+                todayKey,
+              ) >
+              0;
+      if (isOlderThanToday) {
+        _writeSyncMeta(
+          LiturgySyncMeta(
+            lastSyncAt: jsIsoString(_now()),
+            syncedDays: countCachedInWindow(),
+          ),
+        );
+      }
+    }
+    return ingested;
+  }
+
   Future<DailyLiturgy> _fetchDailyLiturgy(String date, String timeZone) async {
     final baseUrl = _apiBaseUrl().trim();
     if (baseUrl.isEmpty) throw const LiturgyException('LITURGY_API_URL_MISSING');
