@@ -89,6 +89,11 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _widgetCoordinator?.requestSync(immediate: true);
       if (!mounted) return;
+      ref
+          .read(mobileUxPlatformProvider)
+          .configureBackgroundLiturgySync(apiBaseUrl: resolveApiBaseUrl(apiBaseUrl))
+          .ignore();
+      unawaited(_ingestBackgroundLiturgyCache());
       if (ref.read(mobileUxProvider).osReminderEnabled) {
         final prefs = ref.read(preferencesProvider);
         final l10n = AppLocalizationsPt();
@@ -114,20 +119,50 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp>
     super.dispose();
   }
 
+  Future<void> _ingestBackgroundLiturgyCache() async {
+    try {
+      final rawMap =
+          await ref.read(mobileUxPlatformProvider).consumeBackgroundLiturgyCache();
+      if (rawMap.isEmpty || !mounted) return;
+      final client = ref.read(liturgyClientProvider);
+      final timeZone = await client.resolveTimeZone();
+      if (!mounted) return;
+      final ingested = client.ingestCachedPayloads(rawMap);
+      if (ingested > 0 && mounted) {
+        ref.read(liturgySyncProvider.notifier).refreshStatus();
+        final current = ref.read(dailyLiturgyProvider).asData?.value;
+        final todayKey = getDateKeyInTimeZone(
+          ref.read(clockProvider)(),
+          timeZone: timeZone,
+        );
+        if (current == null || current.date != todayKey) {
+          ref.invalidate(dailyLiturgyProvider);
+        }
+        _widgetCoordinator?.requestSync(immediate: true);
+      }
+    } catch (_) {
+      // best-effort
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
-    final current = ref.read(dailyLiturgyProvider).asData?.value;
-    if (current == null) return;
+    unawaited(_ingestBackgroundLiturgyCache());
+    final liturgyState = ref.read(dailyLiturgyProvider);
+    final current = liturgyState.asData?.value;
+    final hasError = liturgyState.hasError;
+    if (!hasError && current == null) return;
     final client = ref.read(liturgyClientProvider);
     final now = ref.read(clockProvider)();
     unawaited(() async {
       final timeZone = await client.resolveTimeZone();
       if (!mounted) return;
       final todayKey = getDateKeyInTimeZone(now, timeZone: timeZone);
-      if (current.date != todayKey) {
+      if (hasError || (current != null && current.date != todayKey)) {
         ref.invalidate(dailyLiturgyProvider);
         ref.read(liturgySyncProvider.notifier).refreshStatus();
+        _widgetCoordinator?.requestSync(immediate: true);
       }
     }());
   }
@@ -203,6 +238,11 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp>
     ref.listen<Preferences>(preferencesProvider, (_, _) => _widgetCoordinator?.requestSync(immediate: true));
     ref.listen<IntentionsBookState>(intentionsBookProvider, (_, _) => _widgetCoordinator?.requestSync(immediate: true));
     ref.listen<AsyncValue<DailyLiturgy>>(dailyLiturgyProvider, (_, _) => _widgetCoordinator?.requestSync(immediate: true));
+    ref.listen<LiturgySyncState>(liturgySyncProvider, (prev, next) {
+      if (prev != null && prev.isSyncing && !next.isSyncing) {
+        _widgetCoordinator?.requestSync(immediate: true);
+      }
+    });
 
     // Season accent overrides brass on accents and ornament only (§6.4).
     final season = getDayContext(ref.watch(clockProvider)()).season;

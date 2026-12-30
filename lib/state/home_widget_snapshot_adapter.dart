@@ -61,8 +61,11 @@ Future<HomeWidgetSnapshot> buildHomeWidgetSnapshotFromRef(WidgetRef ref) async {
     }
   }
 
+  final client = ref.read(liturgyClientProvider);
+  final timeZone = await client.resolveTimeZone();
+
   // weekCompleted: oldest (today-6) through today
-  final todayCal = getCalendarDateInTimeZone(now);
+  final todayCal = getCalendarDateInTimeZone(now, timeZone: timeZone);
   final prayedDates = {for (final c in session.completions) c.localDate};
   final weekCompleted = <bool>[];
   for (var offset = 6; offset >= 0; offset--) {
@@ -72,7 +75,6 @@ Future<HomeWidgetSnapshot> buildHomeWidgetSnapshotFromRef(WidgetRef ref) async {
 
   final pack = ref.read(offlineLiturgyPackProvider);
   await pack.ensureLoaded();
-  final client = ref.read(liturgyClientProvider);
   final daysLiturgy = <DailyLiturgy?>[];
   for (var i = 0; i < 7; i++) {
     final d = todayCal.add(Duration(days: i));
@@ -91,6 +93,7 @@ Future<HomeWidgetSnapshot> buildHomeWidgetSnapshotFromRef(WidgetRef ref) async {
 
   return buildHomeWidgetSnapshot(
     now: now,
+    timeZone: timeZone,
     palette: mobileUx.widgetPalette.name,
     firstName: trimmedName.isNotEmpty ? trimmedName : null,
     greeting: greeting,

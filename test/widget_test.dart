@@ -163,6 +163,12 @@ class FakeMobileUxPlatform implements MobileUxPlatform {
   Future<void> clearHomeWidgetSnapshot() async {}
 
   @override
+  Future<void> configureBackgroundLiturgySync({required String apiBaseUrl}) async {}
+
+  @override
+  Future<Map<String, String>> consumeBackgroundLiturgyCache() async => const {};
+
+  @override
   Future<bool> canPinWidgets() async => canPinWidgetsSupported;
 
   @override

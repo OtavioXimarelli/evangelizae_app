@@ -23,6 +23,9 @@ class _WidgetTestPlatform extends FakeMobileUxPlatform {
   final StreamController<String?> _deepLinks = StreamController<String?>.broadcast();
   final List<String> syncedSnapshots = [];
   int clearSnapshotCount = 0;
+  final List<String> configuredApiBaseUrls = [];
+  Map<String, String> backgroundLiturgyCache = const {};
+  int consumeBackgroundCacheCount = 0;
 
   void emitDeepLink(String url) => _deepLinks.add(url);
 
@@ -39,6 +42,19 @@ class _WidgetTestPlatform extends FakeMobileUxPlatform {
       throw StateError('failed to clear widget snapshot');
     }
     clearSnapshotCount += 1;
+  }
+
+  @override
+  Future<void> configureBackgroundLiturgySync({required String apiBaseUrl}) async {
+    configuredApiBaseUrls.add(apiBaseUrl);
+  }
+
+  @override
+  Future<Map<String, String>> consumeBackgroundLiturgyCache() async {
+    consumeBackgroundCacheCount += 1;
+    final current = backgroundLiturgyCache;
+    backgroundLiturgyCache = const {};
+    return current;
   }
 
   @override
@@ -341,4 +357,149 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('startup configures background liturgy sync and ingests background cache',
+      (tester) async {
+    final fixedNow = DateTime.parse('2026-08-25T14:00:00Z');
+    final tomorrowLiturgy = DailyLiturgy(
+      date: '2026-08-26',
+      title: 'Liturgia de Amanhã',
+      color: LiturgicalColor.green,
+      collect: null,
+      offerings: null,
+      communion: null,
+      groups: const [
+        LiturgyGroup(
+          kind: ReadingKind.gospel,
+          items: [
+            LiturgyReading(
+              title: 'Evangelho',
+              reference: 'Mt 23, 27-32',
+              text: 'Naquele tempo, disse Jesus aos seus discípulos.',
+            ),
+          ],
+        ),
+      ],
+      source: const LiturgySource(
+        provider: 'Edições CNBB',
+        fetchedAt: '2026-08-25T08:00:00.000Z',
+        freshness: LiturgyFreshness.live,
+      ),
+    );
+    final platform = _WidgetTestPlatform()
+      ..backgroundLiturgyCache = {
+        '2026-08-26': jsonEncode(tomorrowLiturgy.toJson()),
+      };
+    addTearDown(platform.close);
+
+    final store = onboardedStore(firstName: 'Ana');
+    await tester.pumpWidget(appOver(store, now: fixedNow, platform: platform));
+    await tester.pumpAndSettle();
+
+    expect(platform.configuredApiBaseUrls, hasLength(1));
+    expect(platform.consumeBackgroundCacheCount, greaterThanOrEqualTo(1));
+    expect(store.getItem('${LiturgyClient.cachePrefix}2026-08-26'), isNotNull);
+    expect(platform.syncedSnapshots, isNotEmpty);
+    final snap = jsonDecode(platform.syncedSnapshots.last) as Map<String, Object?>;
+    final days = (snap['days'] as List).cast<Map<String, Object?>>();
+    expect(days[1]['date'], '2026-08-26');
+    expect(days[1]['title'], 'Liturgia de Amanhã');
+  });
+
+  testWidgets('completing liturgySyncProvider resyncs widget snapshot with upcoming days',
+      (tester) async {
+    final fixedNow = DateTime.parse('2026-08-25T14:00:00Z');
+    final platform = _WidgetTestPlatform();
+    addTearDown(platform.close);
+    final store = onboardedStore(firstName: 'Ana');
+    final fakeClient = _BgSyncFakeLiturgyClient(backingStore: store, fixedNow: fixedNow);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storeProvider.overrideWithValue(store),
+          clockProvider.overrideWithValue(() => fixedNow),
+          mobileUxPlatformProvider.overrideWithValue(platform),
+          liturgyClientProvider.overrideWithValue(fakeClient),
+          dailyLiturgyProvider.overrideWith(() => _FixedLiturgyNotifier(getEmbeddedDailyLiturgy('2026-08-25')!)),
+        ],
+        child: const EvangelizaeApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(tester.element(find.byType(EvangelizaeApp)));
+    await container.read(liturgySyncProvider.notifier).syncNow();
+    await tester.pumpAndSettle();
+
+    expect(platform.syncedSnapshots, isNotEmpty);
+    final snap = jsonDecode(platform.syncedSnapshots.last) as Map<String, Object?>;
+    final days = (snap['days'] as List).cast<Map<String, Object?>>();
+    expect(days[0]['title'], 'Liturgia 2026-08-25');
+    expect(days[1]['title'], 'Liturgia 2026-08-26');
+    expect(days[6]['title'], 'Liturgia 2026-08-31');
+  });
+}
+
+class _FixedLiturgyNotifier extends DailyLiturgyNotifier {
+  _FixedLiturgyNotifier(this.value);
+  final DailyLiturgy value;
+  @override
+  Future<DailyLiturgy> build() async => value;
+}
+
+class _BgSyncFakeLiturgyClient extends LiturgyClient {
+  _BgSyncFakeLiturgyClient({
+    required this.backingStore,
+    required this.fixedNow,
+  }) : super(
+          apiBaseUrl: () => '',
+          store: backingStore,
+          now: () => fixedNow,
+        );
+
+  final EnumerableStore backingStore;
+  final DateTime fixedNow;
+
+  @override
+  Future<int> syncWeeklyWindow({int days = LiturgyClient.weeklyWindowDays}) async {
+    final todayCal = getCalendarDateInTimeZone(fixedNow);
+    for (var offset = 0; offset < days; offset += 1) {
+      final dateKey = getDateKeyFromLocalDate(todayCal.add(Duration(days: offset)));
+      final entry = DailyLiturgy(
+        date: dateKey,
+        title: 'Liturgia $dateKey',
+        color: LiturgicalColor.green,
+        collect: null,
+        offerings: null,
+        communion: null,
+        groups: const [
+          LiturgyGroup(
+            kind: ReadingKind.gospel,
+            items: [
+              LiturgyReading(
+                title: 'Evangelho',
+                reference: 'Jo 1,1',
+                text: 'No princípio era o Verbo.',
+              ),
+            ],
+          ),
+        ],
+        source: LiturgySource(
+          provider: 'Edições CNBB',
+          fetchedAt: '${dateKey}T08:00:00.000Z',
+          freshness: LiturgyFreshness.live,
+        ),
+      );
+      backingStore.setItem('${LiturgyClient.cachePrefix}$dateKey', jsonEncode(entry.toJson()));
+    }
+    backingStore.setItem(
+      StorageKeys.liturgySyncMeta,
+      jsonEncode({
+        'lastSyncAt': jsIsoString(fixedNow),
+        'syncedDays': days,
+      }),
+    );
+    return days;
+  }
 }

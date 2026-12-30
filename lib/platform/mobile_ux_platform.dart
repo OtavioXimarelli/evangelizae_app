@@ -61,6 +61,8 @@ abstract class MobileUxPlatform {
 
   Future<void> syncHomeWidgetSnapshot(String json) async {}
   Future<void> clearHomeWidgetSnapshot() async {}
+  Future<void> configureBackgroundLiturgySync({required String apiBaseUrl}) async {}
+  Future<Map<String, String>> consumeBackgroundLiturgyCache() async => const {};
   Future<bool> canPinWidgets() async => false;
   Future<bool> requestPinWidget(String kind) async => false;
   Future<String?> getInitialDeepLink() async => null;
@@ -70,7 +72,7 @@ abstract class MobileUxPlatform {
 class MethodChannelMobileUxPlatform implements MobileUxPlatform {
   const MethodChannelMobileUxPlatform();
 
-  static const _channel = MethodChannel('com.evangelizae.app/mobile_ux');
+  static const _channel = MethodChannel('dev.ximarelli.evangelizae/mobile_ux');
 
   @override
   Future<void> setPrayerChrome({required bool immersive, bool? keepScreenOn}) async {
@@ -313,6 +315,43 @@ class MethodChannelMobileUxPlatform implements MobileUxPlatform {
   }
 
   @override
+  Future<void> configureBackgroundLiturgySync({required String apiBaseUrl}) async {
+    try {
+      await _channel.invokeMethod<void>(
+        'configureBackgroundLiturgySync',
+        {'apiBaseUrl': apiBaseUrl},
+      );
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      return;
+    }
+  }
+
+  @override
+  Future<Map<String, String>> consumeBackgroundLiturgyCache() async {
+    try {
+      final raw = await _channel.invokeMapMethod<Object?, Object?>(
+        'consumeBackgroundLiturgyCache',
+      );
+      if (raw == null || raw.isEmpty) return const {};
+      final result = <String, String>{};
+      for (final entry in raw.entries) {
+        final key = entry.key;
+        final value = entry.value;
+        if (key is String && value is String) {
+          result[key] = value;
+        }
+      }
+      return result;
+    } on MissingPluginException {
+      return const {};
+    } on PlatformException {
+      return const {};
+    }
+  }
+
+  @override
   Future<bool> canPinWidgets() async {
     try {
       return await _channel.invokeMethod<bool>('canPinWidgets') ?? false;
@@ -334,7 +373,7 @@ class MethodChannelMobileUxPlatform implements MobileUxPlatform {
     }
   }
 
-  static const _deepLinkChannel = EventChannel('com.evangelizae.app/deep_links');
+  static const _deepLinkChannel = EventChannel('dev.ximarelli.evangelizae/deep_links');
 
   @override
   Future<String?> getInitialDeepLink() async {
