@@ -1,4 +1,4 @@
-package com.evangelizae.app
+package dev.ximarelli.evangelizae
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import dev.ximarelli.evangelizae.widgets.WidgetRefreshManager
 
 /**
  * Posts the single opt-in daily prayer reminder (MOBILE_PORT_GUIDE.md §7.6).
@@ -65,6 +66,8 @@ class ReminderReceiver : BroadcastReceiver() {
             .build()
 
         manager.notify(NOTIFICATION_ID, notification)
+        WidgetRefreshManager.updateAllWidgets(context)
+        WidgetRefreshManager.onWidgetTick(context)
     }
 
     companion object {

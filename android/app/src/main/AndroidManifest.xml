@@ -115,6 +115,9 @@
         <receiver
             android:name=".ReminderReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".widgets.WidgetMidnightRefreshReceiver"
+            android:exported="false" />
         <!-- Survives reboot, update & date/timezone rollover: re-arms the saved
              reminder and refreshes all home-screen widgets without opening the app. -->
         <receiver

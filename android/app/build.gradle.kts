@@ -45,7 +45,7 @@ if (requireReleaseSigning && buildingReleaseTask && !hasReleaseSigning) {
 }
 
 android {
-    namespace = "com.evangelizae.app"
+    namespace = "dev.ximarelli.evangelizae"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -55,7 +55,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.evangelizae.app"
+        applicationId = "dev.ximarelli.evangelizae"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -110,4 +110,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    implementation("androidx.work:work-runtime:2.9.1")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

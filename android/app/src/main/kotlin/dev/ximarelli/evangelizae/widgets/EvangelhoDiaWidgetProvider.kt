@@ -1,4 +1,4 @@
-package com.evangelizae.app.widgets
+package dev.ximarelli.evangelizae.widgets
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -7,13 +7,18 @@ import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
-import com.evangelizae.app.R
+import dev.ximarelli.evangelizae.R
 
 class EvangelhoDiaWidgetProvider : AppWidgetProvider() {
+    override fun onEnabled(context: Context) {
+        WidgetRefreshManager.onWidgetTick(context)
+    }
+
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (appWidgetId in appWidgetIds) {
             updateWidget(context, appWidgetManager, appWidgetId)
         }
+        WidgetRefreshManager.onWidgetTick(context)
     }
 
     override fun onAppWidgetOptionsChanged(

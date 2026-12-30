@@ -1,4 +1,4 @@
-package com.evangelizae.app
+package dev.ximarelli.evangelizae
 
 import android.app.AlarmManager
 import android.app.NotificationManager

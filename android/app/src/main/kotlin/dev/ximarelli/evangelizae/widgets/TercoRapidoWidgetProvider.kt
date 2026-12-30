@@ -1,11 +1,11 @@
-package com.evangelizae.app.widgets
+package dev.ximarelli.evangelizae.widgets
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.widget.RemoteViews
-import com.evangelizae.app.R
+import dev.ximarelli.evangelizae.R
 
 /**
  * 5th Home Screen widget: Quick Rosary / Decade Beads ("Terço Rápido").
@@ -13,10 +13,15 @@ import com.evangelizae.app.R
  * chain, Spiritual Fruit, and a direct pill to pray or resume.
  */
 class TercoRapidoWidgetProvider : AppWidgetProvider() {
+    override fun onEnabled(context: Context) {
+        WidgetRefreshManager.onWidgetTick(context)
+    }
+
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (appWidgetId in appWidgetIds) {
             updateWidget(context, appWidgetManager, appWidgetId)
         }
+        WidgetRefreshManager.onWidgetTick(context)
     }
 
     companion object {

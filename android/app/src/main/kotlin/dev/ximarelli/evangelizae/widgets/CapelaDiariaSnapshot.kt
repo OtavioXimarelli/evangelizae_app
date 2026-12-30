@@ -1,8 +1,8 @@
-package com.evangelizae.app.widgets
+package dev.ximarelli.evangelizae.widgets
 
 import android.content.Context
 import android.content.res.Configuration
-import com.evangelizae.app.R
+import dev.ximarelli.evangelizae.R
 import org.json.JSONObject
 import java.util.Calendar
 import java.util.Locale
@@ -67,19 +67,24 @@ data class RenderState(
     val theme: WidgetThemeColors,
 )
 
+internal fun JSONObject.optNonBlankString(key: String): String? {
+    if (!has(key) || isNull(key)) return null
+    val value = optString(key, "").trim()
+    return value.ifEmpty { null }
+}
+
 object CapelaDiariaSnapshot {
-    fun todayKey(): String {
-        val tz = TimeZone.getTimeZone("America/Sao_Paulo")
-        val cal = Calendar.getInstance(tz)
-        val y = cal.get(Calendar.YEAR)
-        val m = cal.get(Calendar.MONTH) + 1
-        val d = cal.get(Calendar.DAY_OF_MONTH)
-        return String.format(Locale.US, "%04d-%02d-%02d", y, m, d)
+    fun todayKey(timeZoneId: String? = null): String {
+        return LiturgicalCalendarHelper.todayKey(timeZoneId)
     }
 
     /** Computes a fresh time-of-day greeting on every widget render tick. */
-    fun computeLiveGreeting(firstName: String?, fallback: String?): String? {
-        val tz = TimeZone.getTimeZone("America/Sao_Paulo")
+    fun computeLiveGreeting(
+        firstName: String?,
+        fallback: String?,
+        timeZoneId: String? = null,
+    ): String? {
+        val tz = TimeZone.getTimeZone(LiturgicalCalendarHelper.resolveValidIanaTimeZone(timeZoneId))
         val hour = Calendar.getInstance(tz).get(Calendar.HOUR_OF_DAY)
         val base = when (hour) {
             in 0..4 -> "Boa madrugada"
@@ -157,7 +162,7 @@ object CapelaDiariaSnapshot {
     }
 
     private fun vestmentColor(raw: String?, isDarkSurface: Boolean): Int {
-        return when (raw) {
+        return when (raw?.lowercase(Locale.US)) {
             "green" -> if (isDarkSurface) 0xFF89A592.toInt() else 0xFF3F5A49.toInt()
             "white" -> if (isDarkSurface) 0xFFE7D4A7.toInt() else 0xFF765521.toInt()
             "red" -> if (isDarkSurface) 0xFFDF858A.toInt() else 0xFF812638.toInt()
@@ -210,40 +215,104 @@ object CapelaDiariaSnapshot {
         return letters.mapIndexed { idx, label -> WidgetWeekDay(label, false, isToday = idx == 6) }
     }
 
+    fun decode(raw: String?, isDark: Boolean): RenderState {
+        val deviceTz = LiturgicalCalendarHelper.resolveValidIanaTimeZone(TimeZone.getDefault().id)
+        val tzId = if (!raw.isNullOrBlank()) {
+            try {
+                val json = JSONObject(raw)
+                val snapTz = json.optNonBlankString("timeZone")
+                if (snapTz != null && LiturgicalCalendarHelper.isValidIanaTimeZone(snapTz)) {
+                    snapTz
+                } else {
+                    deviceTz
+                }
+            } catch (_: Exception) {
+                deviceTz
+            }
+        } else {
+            deviceTz
+        }
+        return decode(raw, todayKey(tzId), isDark)
+    }
+
     fun decode(raw: String?, today: String, isDark: Boolean): RenderState {
         if (raw.isNullOrBlank()) return defaultState("chapelGreen", isDark, isExpired = false, isEmpty = true)
         return try {
             val json = JSONObject(raw)
             val schema = json.optInt("schemaVersion", 0)
             if (schema != 1) return defaultState("chapelGreen", isDark, isExpired = false, isEmpty = true)
-            val palette = json.optString("palette", "chapelGreen").ifBlank { "chapelGreen" }
+            val tzId = json.optNonBlankString("timeZone")
+                ?.takeIf { LiturgicalCalendarHelper.isValidIanaTimeZone(it) }
+                ?: LiturgicalCalendarHelper.resolveValidIanaTimeZone(TimeZone.getDefault().id)
+            val palette = json.optNonBlankString("palette") ?: "chapelGreen"
             val theme = resolveTheme(palette, isDark)
-            val firstName = json.optString("firstName", "").ifBlank { null }
-            val greeting = json.optString("greeting", "").ifBlank { null }
-            val liveGreeting = computeLiveGreeting(firstName, greeting)
-            val pinned = json.optString("pinnedIntention", "").ifBlank { null }
-            val preferredDevotion = json.optString("preferredDevotion", "rosario").ifBlank { "rosario" }
-            val completedToday = json.optBoolean("completedToday", false)
+            val firstName = json.optNonBlankString("firstName")
+            val greeting = json.optNonBlankString("greeting")
+            val liveGreeting = computeLiveGreeting(firstName, greeting, tzId)
+            val pinned = json.optNonBlankString("pinnedIntention")
+            val preferredDevotion = json.optNonBlankString("preferredDevotion") ?: "rosario"
+            var completedToday = json.optBoolean("completedToday", false)
 
-            val weekList = mutableListOf<WidgetWeekDay>()
+            val rawWeek = mutableListOf<Triple<String?, String, Boolean>>()
             val weekArr = json.optJSONArray("week")
             if (weekArr != null) {
                 for (i in 0 until weekArr.length()) {
                     val w = weekArr.optJSONObject(i) ?: continue
-                    weekList.add(
-                        WidgetWeekDay(
-                            weekday = w.optString("weekday", "•").ifBlank { "•" },
-                            completed = w.optBoolean("completed", false),
-                            isToday = w.optBoolean("isToday", i == weekArr.length() - 1),
+                    rawWeek.add(
+                        Triple(
+                            w.optNonBlankString("date"),
+                            w.optNonBlankString("weekday") ?: "•",
+                            w.optBoolean("completed", false),
                         ),
                     )
                 }
             }
-            val normalizedWeek = if (weekList.size == 7) weekList else defaultWeek()
-            val prayedDaysThisWeek = if (json.has("prayedDaysThisWeek")) {
-                json.optInt("prayedDaysThisWeek", normalizedWeek.count { it.completed })
+            val lastWeekDate = rawWeek.lastOrNull()?.first
+            val normalizedWeek: List<WidgetWeekDay>
+            val prayedDaysThisWeek: Int
+            if (rawWeek.size == 7 && lastWeekDate != null && lastWeekDate < today) {
+                val dayDiff = LiturgicalCalendarHelper.calendarDayDifference(lastWeekDate, today)
+                val completedByDate = mutableMapOf<String, Boolean>()
+                for (entry in rawWeek) {
+                    val dateKey = entry.first ?: continue
+                    completedByDate[dateKey] = entry.third
+                }
+                val rolled = mutableListOf<WidgetWeekDay>()
+                for (offset in 6 downTo 0) {
+                    val dateKey = LiturgicalCalendarHelper.addDays(today, -offset)
+                    val completed = if (dayDiff in 1..6) {
+                        completedByDate[dateKey] ?: false
+                    } else {
+                        false
+                    }
+                    rolled.add(
+                        WidgetWeekDay(
+                            weekday = LiturgicalCalendarHelper.weekdayLabel(dateKey),
+                            completed = completed,
+                            isToday = offset == 0,
+                        ),
+                    )
+                }
+                normalizedWeek = rolled
+                completedToday = false
+                prayedDaysThisWeek = rolled.count { it.completed }
             } else {
-                normalizedWeek.count { it.completed }
+                normalizedWeek = if (rawWeek.size == 7) {
+                    rawWeek.mapIndexed { idx, entry ->
+                        WidgetWeekDay(
+                            weekday = entry.second,
+                            completed = entry.third,
+                            isToday = idx == 6,
+                        )
+                    }
+                } else {
+                    defaultWeek()
+                }
+                prayedDaysThisWeek = if (json.has("prayedDaysThisWeek")) {
+                    json.optInt("prayedDaysThisWeek", normalizedWeek.count { it.completed })
+                } else {
+                    normalizedWeek.count { it.completed }
+                }
             }
 
             // Find today's entry in the 7-day rolling schedule
@@ -252,7 +321,7 @@ object CapelaDiariaSnapshot {
             if (days != null) {
                 for (i in 0 until days.length()) {
                     val d = days.optJSONObject(i) ?: continue
-                    if (d.optString("date") == today) {
+                    if (d.optNonBlankString("date") == today) {
                         todayDay = d
                         break
                     }
@@ -270,30 +339,31 @@ object CapelaDiariaSnapshot {
                 )
             }
 
-            val mystery = todayDay.optString("mysteryLabel", "")
-                .ifBlank { todayDay.optString("mysteryType", "").ifBlank { null } }
-            val mysteryFruit = todayDay.optString("mysteryFruit", "").ifBlank { null }
-            val psalmRefrain = todayDay.optString("psalmRefrain", "").ifBlank { null }
+            val mystery = todayDay.optNonBlankString("mysteryLabel")
+                ?: todayDay.optNonBlankString("mysteryType")
+            val mysteryFruit = todayDay.optNonBlankString("mysteryFruit")
+            val psalmRefrain = todayDay.optNonBlankString("psalmRefrain")
             val decadesList = mutableListOf<String>()
             val decadesArr = todayDay.optJSONArray("decades")
             if (decadesArr != null) {
                 for (i in 0 until decadesArr.length()) {
+                    if (decadesArr.isNull(i)) continue
                     val item = decadesArr.optString(i, "").trim()
                     if (item.isNotEmpty()) decadesList.add(item)
                 }
             }
-            val seasonLabel = todayDay.optString("seasonLabel", "")
-                .ifBlank { todayDay.optString("season", "").ifBlank { null } }
-            val feast = todayDay.optString("title", "").ifBlank { null }
-            val devotionLabel = todayDay.optString("devotionLabel", "").ifBlank { null }
+            val seasonLabel = todayDay.optNonBlankString("seasonLabel")
+                ?: todayDay.optNonBlankString("season")
+            val feast = todayDay.optNonBlankString("title")
+            val devotionLabel = todayDay.optNonBlankString("devotionLabel")
             val vestment = vestmentColor(
-                todayDay.optString("vestmentColor", "").ifBlank { null },
+                todayDay.optNonBlankString("vestmentColor"),
                 theme.isDarkSurface,
             )
 
             val gospelObj = todayDay.optJSONObject("gospel")
-            val gospelRef = gospelObj?.optString("reference", "")?.ifBlank { null }
-            val gospelExcerpt = gospelObj?.optString("excerpt", "")?.ifBlank { null }
+            val gospelRef = gospelObj?.optNonBlankString("reference")
+            val gospelExcerpt = gospelObj?.optNonBlankString("excerpt")
 
             val active = json.optJSONObject("activePrayer")
             var progress: String? = null
@@ -309,12 +379,18 @@ object CapelaDiariaSnapshot {
                 cur = active.optInt("currentStep", 0)
                 tot = active.optInt("totalSteps", 0)
                 if (cur > 0 && tot > 0) progress = "Passo $cur de $tot"
-                positionLabel = active.optString("positionLabel", "").ifBlank { null }
-                if (active.has("activeDecade")) activeDecade = active.optInt("activeDecade")
-                if (active.has("activeBeadInDecade")) activeBeadInDecade = active.optInt("activeBeadInDecade")
-                if (active.has("totalBeadsInDecade")) totalBeadsInDecade = active.optInt("totalBeadsInDecade")
-                activeMysteryName = active.optString("activeMysteryName", "").ifBlank { null }
-                activeMysteryFruit = active.optString("activeMysteryFruit", "").ifBlank { null }
+                positionLabel = active.optNonBlankString("positionLabel")
+                if (active.has("activeDecade") && !active.isNull("activeDecade")) {
+                    activeDecade = active.optInt("activeDecade")
+                }
+                if (active.has("activeBeadInDecade") && !active.isNull("activeBeadInDecade")) {
+                    activeBeadInDecade = active.optInt("activeBeadInDecade")
+                }
+                if (active.has("totalBeadsInDecade") && !active.isNull("totalBeadsInDecade")) {
+                    totalBeadsInDecade = active.optInt("totalBeadsInDecade")
+                }
+                activeMysteryName = active.optNonBlankString("activeMysteryName")
+                activeMysteryFruit = active.optNonBlankString("activeMysteryFruit")
                 "Continuar"
             } else {
                 "Rezar"

@@ -1,4 +1,4 @@
-package com.evangelizae.app.widgets
+package dev.ximarelli.evangelizae.widgets
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -7,15 +7,25 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import com.evangelizae.app.MainActivity
+import dev.ximarelli.evangelizae.MainActivity
 
 object WidgetRefreshManager {
     fun loadState(context: Context): RenderState {
-        val prefs = context.getSharedPreferences("evangelizae_widget", Context.MODE_PRIVATE)
-        val raw = prefs.getString("snapshot", null)
-        val today = CapelaDiariaSnapshot.todayKey()
+        val prefs = context.getSharedPreferences(LiturgyWidgetUpdater.PREFS_NAME, Context.MODE_PRIVATE)
+        val raw = prefs.getString(LiturgyWidgetUpdater.KEY_SNAPSHOT, null)
         val isDark = CapelaDiariaSnapshot.isSystemDark(context)
-        return CapelaDiariaSnapshot.decode(raw, today, isDark)
+        return CapelaDiariaSnapshot.decode(raw, isDark)
+    }
+
+    fun onWidgetTick(context: Context) {
+        try {
+            WidgetRefreshScheduler.ensureScheduled(context)
+            if (LiturgyWidgetUpdater.needsRefresh(context)) {
+                WidgetRefreshScheduler.enqueueImmediateRefresh(context)
+            }
+        } catch (_: Exception) {
+            // best-effort
+        }
     }
 
     fun deepLinkPendingIntent(context: Context, uriString: String, requestCode: Int): PendingIntent {

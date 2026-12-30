@@ -1,9 +1,9 @@
-package com.evangelizae.app
+package dev.ximarelli.evangelizae
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.evangelizae.app.widgets.WidgetRefreshManager
+import dev.ximarelli.evangelizae.widgets.WidgetRefreshManager
 
 /**
  * Restores the single opt-in daily prayer reminder after a device reboot
@@ -23,11 +23,15 @@ class BootReceiver : BroadcastReceiver() {
             -> {
                 ReminderScheduler.rescheduleIfSaved(context)
                 WidgetRefreshManager.updateAllWidgets(context)
+                WidgetRefreshManager.onWidgetTick(context)
             }
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_TIME_CHANGED,
-            -> WidgetRefreshManager.updateAllWidgets(context)
+            -> {
+                WidgetRefreshManager.updateAllWidgets(context)
+                WidgetRefreshManager.onWidgetTick(context)
+            }
         }
     }
 }

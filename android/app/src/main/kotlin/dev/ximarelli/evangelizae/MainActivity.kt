@@ -1,4 +1,4 @@
-package com.evangelizae.app
+package dev.ximarelli.evangelizae
 
 import android.app.Activity
 import android.app.NotificationManager
@@ -18,7 +18,9 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.EventChannel
 import java.io.File
-import com.evangelizae.app.widgets.WidgetRefreshManager
+import dev.ximarelli.evangelizae.widgets.LiturgyWidgetUpdater
+import dev.ximarelli.evangelizae.widgets.WidgetRefreshManager
+import dev.ximarelli.evangelizae.widgets.WidgetRefreshScheduler
 
 class MainActivity : FlutterActivity() {
     private var pendingPermissionResult: MethodChannel.Result? = null
@@ -45,7 +47,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.evangelizae.app/deep_links")
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.ximarelli.evangelizae/deep_links")
             .setStreamHandler(object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
                     deepLinkSink = events
@@ -251,17 +253,31 @@ class MainActivity : FlutterActivity() {
 
                 "syncHomeWidgetSnapshot" -> {
                     val json = call.argument<String>("json") ?: ""
-                    getSharedPreferences("evangelizae_widget", Context.MODE_PRIVATE)
-                        .edit().putString("snapshot", json).apply()
+                    getSharedPreferences(LiturgyWidgetUpdater.PREFS_NAME, Context.MODE_PRIVATE)
+                        .edit().putString(LiturgyWidgetUpdater.KEY_SNAPSHOT, json).apply()
                     WidgetRefreshManager.updateAllWidgets(this)
+                    WidgetRefreshScheduler.ensureScheduled(this)
                     result.success(null)
                 }
 
                 "clearHomeWidgetSnapshot" -> {
-                    getSharedPreferences("evangelizae_widget", Context.MODE_PRIVATE)
-                        .edit().remove("snapshot").apply()
+                    LiturgyWidgetUpdater.clearBackgroundState(this)
+                    WidgetRefreshScheduler.cancelAll(this)
+                    getSharedPreferences(LiturgyWidgetUpdater.PREFS_NAME, Context.MODE_PRIVATE)
+                        .edit().remove(LiturgyWidgetUpdater.KEY_SNAPSHOT).apply()
                     WidgetRefreshManager.updateAllWidgets(this)
                     result.success(null)
+                }
+
+                "configureBackgroundLiturgySync" -> {
+                    val rawUrl = call.argument<String>("apiBaseUrl") ?: ""
+                    LiturgyWidgetUpdater.saveApiBaseUrl(this, rawUrl)
+                    WidgetRefreshScheduler.ensureScheduled(this)
+                    result.success(null)
+                }
+
+                "consumeBackgroundLiturgyCache" -> {
+                    result.success(LiturgyWidgetUpdater.consumeBackgroundLiturgyCache(this))
                 }
 
                 "canPinWidgets" -> {
@@ -496,7 +512,7 @@ class MainActivity : FlutterActivity() {
     }
 
     companion object {
-        private const val CHANNEL_NAME = "com.evangelizae.app/mobile_ux"
+        private const val CHANNEL_NAME = "dev.ximarelli.evangelizae/mobile_ux"
         private const val FEEDBACK_EMAIL = "contato@evangelizae.com"
         private const val REQUEST_NOTIFICATIONS = 4101
         private const val REQUEST_CREATE_EXPORT = 4102
