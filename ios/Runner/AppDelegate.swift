@@ -1,3 +1,4 @@
+import BackgroundTasks
 import Flutter
 import UIKit
 import UniformTypeIdentifiers
@@ -51,8 +52,13 @@ final class DeepLinkRelay: NSObject, FlutterStreamHandler {
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, UIDocumentPickerDelegate {
   private let reminderIdentifier = "evangelizae-daily-reminder"
   private let feedbackEmail = "contato@evangelizae.com"
-  private let widgetAppGroup = "group.com.evangelizae.app"
+  private let widgetAppGroup = "group.dev.ximarelli.evangelizae"
   private let widgetSnapshotKey = "snapshot"
+  private let widgetApiBaseUrlKey = "api_base_url"
+  private let widgetLastBgSyncDateKey = "last_bg_sync_date"
+  private let widgetBgLiturgyCacheKey = "bg_liturgy_cache_json"
+  private let defaultApiBaseUrl = "https://api.evangelizae.com/api/v1"
+  private let liturgyRefreshTaskId = "dev.ximarelli.evangelizae.liturgyRefresh"
   private var pendingImportResult: FlutterResult?
   private var pendingExportResult: FlutterResult?
 
@@ -63,7 +69,21 @@ final class DeepLinkRelay: NSObject, FlutterStreamHandler {
     if let url = launchOptions?[.url] as? URL {
       DeepLinkRelay.shared.handleIncoming(url)
     }
+    if #available(iOS 13.0, *) {
+      BGTaskScheduler.shared.register(forTaskWithIdentifier: liturgyRefreshTaskId, using: nil) { [weak self] task in
+        guard let self = self, let refreshTask = task as? BGAppRefreshTask else {
+          task.setTaskCompleted(success: false)
+          return
+        }
+        self.handleLiturgyRefreshTask(refreshTask)
+      }
+    }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  override func applicationDidEnterBackground(_ application: UIApplication) {
+    scheduleLiturgyRefreshIfNeeded()
+    super.applicationDidEnterBackground(application)
   }
 
   override func application(
@@ -80,13 +100,13 @@ final class DeepLinkRelay: NSObject, FlutterStreamHandler {
 
     let messenger = engineBridge.applicationRegistrar.messenger()
     let deepLinkChannel = FlutterEventChannel(
-      name: "com.evangelizae.app/deep_links",
+      name: "dev.ximarelli.evangelizae/deep_links",
       binaryMessenger: messenger
     )
     deepLinkChannel.setStreamHandler(DeepLinkRelay.shared)
 
     let channel = FlutterMethodChannel(
-      name: "com.evangelizae.app/mobile_ux",
+      name: "dev.ximarelli.evangelizae/mobile_ux",
       binaryMessenger: messenger
     )
 
@@ -169,14 +189,32 @@ final class DeepLinkRelay: NSObject, FlutterStreamHandler {
           defaults.set(json, forKey: self.widgetSnapshotKey)
         }
         self.reloadWidgets()
+        self.scheduleLiturgyRefreshIfNeeded()
         result(nil)
 
       case "clearHomeWidgetSnapshot":
         if let defaults = UserDefaults(suiteName: self.widgetAppGroup) {
           defaults.removeObject(forKey: self.widgetSnapshotKey)
+          defaults.removeObject(forKey: self.widgetLastBgSyncDateKey)
+          defaults.removeObject(forKey: self.widgetBgLiturgyCacheKey)
+        }
+        if #available(iOS 13.0, *) {
+          BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: self.liturgyRefreshTaskId)
         }
         self.reloadWidgets()
         result(nil)
+
+      case "configureBackgroundLiturgySync":
+        let args = call.arguments as? [String: Any]
+        let rawUrl = args?["apiBaseUrl"] as? String ?? ""
+        if let defaults = UserDefaults(suiteName: self.widgetAppGroup) {
+          defaults.set(self.resolveApiBaseUrl(rawUrl), forKey: self.widgetApiBaseUrlKey)
+        }
+        self.scheduleLiturgyRefreshIfNeeded()
+        result(nil)
+
+      case "consumeBackgroundLiturgyCache":
+        result(self.consumeBackgroundLiturgyCache())
 
       case "getInitialDeepLink":
         result(DeepLinkRelay.shared.consumeInitial())
@@ -359,5 +397,188 @@ final class DeepLinkRelay: NSObject, FlutterStreamHandler {
       WidgetCenter.shared.reloadAllTimelines()
     }
     #endif
+  }
+
+  private func resolveApiBaseUrl(_ raw: String) -> String {
+    var trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    while trimmed.hasSuffix("/") {
+      trimmed.removeLast()
+    }
+    guard !trimmed.isEmpty else { return "" }
+    if let url = URL(string: trimmed), url.path.isEmpty || url.path == "/" {
+      return "\(trimmed)/api/v1"
+    }
+    return trimmed
+  }
+
+  private func consumeBackgroundLiturgyCache() -> [String: String] {
+    guard let defaults = UserDefaults(suiteName: widgetAppGroup),
+          let raw = defaults.string(forKey: widgetBgLiturgyCacheKey),
+          let data = raw.data(using: .utf8),
+          let dict = try? JSONSerialization.jsonObject(with: data) as? [String: String]
+    else {
+      return [:]
+    }
+    defaults.removeObject(forKey: widgetBgLiturgyCacheKey)
+    return dict
+  }
+
+  private func scheduleLiturgyRefreshIfNeeded() {
+    guard let defaults = UserDefaults(suiteName: widgetAppGroup),
+          let snapshot = defaults.string(forKey: widgetSnapshotKey),
+          !snapshot.isEmpty
+    else { return }
+    if #available(iOS 13.0, *) {
+      let request = BGAppRefreshTaskRequest(identifier: liturgyRefreshTaskId)
+      let now = Date()
+      var cal = Calendar(identifier: .gregorian)
+      cal.timeZone = TimeZone.current
+      let startOfTomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) ?? now.addingTimeInterval(3600 * 6)
+      let next0015 = startOfTomorrow.addingTimeInterval(15 * 60)
+      request.earliestBeginDate = min(now.addingTimeInterval(3600 * 6), next0015)
+      try? BGTaskScheduler.shared.submit(request)
+    }
+  }
+
+  @available(iOS 13.0, *)
+  private func handleLiturgyRefreshTask(_ task: BGAppRefreshTask) {
+    scheduleLiturgyRefreshIfNeeded()
+    guard let defaults = UserDefaults(suiteName: widgetAppGroup),
+          let rawSnapshot = defaults.string(forKey: widgetSnapshotKey),
+          !rawSnapshot.isEmpty
+    else {
+      task.setTaskCompleted(success: true)
+      return
+    }
+    let rawBase = defaults.object(forKey: widgetApiBaseUrlKey) as? String ?? defaultApiBaseUrl
+    let baseUrl = resolveApiBaseUrl(rawBase)
+    guard !baseUrl.isEmpty else {
+      task.setTaskCompleted(success: true)
+      return
+    }
+    let tz = TimeZone.current
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = tz
+    let comps = cal.dateComponents([.year, .month, .day], from: Date())
+    let today = String(format: "%04d-%02d-%02d", comps.year ?? 2026, comps.month ?? 1, comps.day ?? 1)
+    guard let url = URL(string: "\(baseUrl)/liturgy/window?from=\(today)&days=7") else {
+      task.setTaskCompleted(success: false)
+      return
+    }
+    var req = URLRequest(url: url)
+    req.timeoutInterval = 15
+    req.setValue(tz.identifier, forHTTPHeaderField: "X-Timezone")
+    req.setValue("pt-BR", forHTTPHeaderField: "Accept-Language")
+    req.setValue("application/json", forHTTPHeaderField: "Accept")
+
+    let dataTask = URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in
+      guard let self = self else {
+        task.setTaskCompleted(success: false)
+        return
+      }
+      var fetched: [String: [String: Any]] = [:]
+      if let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode), let data {
+        let parsed = try? JSONSerialization.jsonObject(with: data)
+        let list = (parsed as? [[String: Any]]) ?? ((parsed as? [String: Any])?["items"] as? [[String: Any]])
+        for item in list ?? [] {
+          if let d = item["date"] as? String, d.count == 10 {
+            fetched[d] = item
+          }
+        }
+      }
+      if !fetched.isEmpty {
+        self.storeBackgroundLiturgy(fetched, today: today, defaults: defaults)
+        self.reloadWidgets()
+        task.setTaskCompleted(success: true)
+      } else {
+        // Fallback to /liturgy/today
+        guard let todayUrl = URL(string: "\(baseUrl)/liturgy/today") else {
+          task.setTaskCompleted(success: false)
+          return
+        }
+        var todayReq = URLRequest(url: todayUrl)
+        todayReq.timeoutInterval = 15
+        todayReq.setValue(tz.identifier, forHTTPHeaderField: "X-Timezone")
+        todayReq.setValue("pt-BR", forHTTPHeaderField: "Accept-Language")
+        todayReq.setValue("application/json", forHTTPHeaderField: "Accept")
+        URLSession.shared.dataTask(with: todayReq) { tData, tResp, _ in
+          if let tHttp = tResp as? HTTPURLResponse, (200...299).contains(tHttp.statusCode),
+             let tData,
+             let obj = try? JSONSerialization.jsonObject(with: tData) as? [String: Any],
+             (obj["date"] as? String) == today {
+            self.storeBackgroundLiturgy([today: obj], today: today, defaults: defaults)
+            self.reloadWidgets()
+            task.setTaskCompleted(success: true)
+          } else {
+            task.setTaskCompleted(success: false)
+          }
+        }.resume()
+      }
+    }
+    task.expirationHandler = {
+      dataTask.cancel()
+    }
+    dataTask.resume()
+  }
+
+  private func storeBackgroundLiturgy(_ fetched: [String: [String: Any]], today: String, defaults: UserDefaults) {
+    var cacheDict: [String: String] = [:]
+    if let raw = defaults.string(forKey: widgetBgLiturgyCacheKey),
+       let data = raw.data(using: .utf8),
+       let existing = try? JSONSerialization.jsonObject(with: data) as? [String: String] {
+      cacheDict = existing
+    }
+    for (dateKey, obj) in fetched {
+      if let itemData = try? JSONSerialization.data(withJSONObject: obj),
+         let itemStr = String(data: itemData, encoding: .utf8) {
+        cacheDict[dateKey] = itemStr
+      }
+    }
+    if let outData = try? JSONSerialization.data(withJSONObject: cacheDict),
+       let outStr = String(data: outData, encoding: .utf8) {
+      defaults.set(outStr, forKey: widgetBgLiturgyCacheKey)
+    }
+    // Also patch the snapshot's days in place when matching dates exist so WidgetKit updates immediately.
+    if let rawSnap = defaults.string(forKey: widgetSnapshotKey),
+       let snapData = rawSnap.data(using: .utf8),
+       var snap = try? JSONSerialization.jsonObject(with: snapData) as? [String: Any],
+       var days = snap["days"] as? [[String: Any]] {
+      for i in 0..<days.count {
+        guard let dKey = days[i]["date"] as? String, let obj = fetched[dKey] else { continue }
+        days[i]["title"] = obj["title"]
+        days[i]["vestmentColor"] = obj["color"]
+        if let groups = obj["groups"] as? [[String: Any]] {
+          for g in groups {
+            if (g["kind"] as? String) == "GOSPEL",
+               let items = g["items"] as? [[String: Any]],
+               let first = items.first {
+              let rawText = ((first["text"] as? String) ?? "")
+                .components(separatedBy: .whitespacesAndNewlines)
+                .filter { !$0.isEmpty }
+                .joined(separator: " ")
+              let excerpt = rawText.count <= 280 ? rawText : String(rawText.prefix(280)).trimmingCharacters(in: .whitespaces) + "…"
+              days[i]["gospel"] = [
+                "reference": (first["reference"] as? String) ?? "",
+                "excerpt": excerpt,
+              ]
+            } else if (g["kind"] as? String) == "PSALM",
+                      let items = g["items"] as? [[String: Any]],
+                      let refrain = items.first?["refrain"] as? String,
+                      !refrain.isEmpty {
+              days[i]["psalmRefrain"] = refrain
+            }
+          }
+        }
+        if let src = obj["source"] as? [String: Any] {
+          days[i]["source"] = src
+        }
+      }
+      snap["days"] = days
+      if let updatedData = try? JSONSerialization.data(withJSONObject: snap),
+         let updatedStr = String(data: updatedData, encoding: .utf8) {
+        defaults.set(updatedStr, forKey: widgetSnapshotKey)
+        defaults.set(today, forKey: widgetLastBgSyncDateKey)
+      }
+    }
   }
 }
