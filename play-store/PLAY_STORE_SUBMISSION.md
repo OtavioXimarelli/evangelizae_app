@@ -2,7 +2,7 @@
 
 Primary listing language: **Português (Brasil) — pt-BR**  
 Package name: `dev.ximarelli.evangelizae`  
-Version currently in `pubspec.yaml`: `1.0.3+11`
+Version currently in `pubspec.yaml`: `1.0.3+12`
 
 This kit contains store copy and a submission checklist. It does not certify
 policy compliance or replace the developer's declarations in Play Console.
@@ -58,10 +58,10 @@ Ready-to-paste `pt-BR` store listing text and release notes are also saved under
 - `play-store/metadata/pt-BR/title.txt` (11 / 30 chars)
 - `play-store/metadata/pt-BR/short_description.txt` (76 / 80 chars)
 - `play-store/metadata/pt-BR/full_description.txt` (1,405 / 4,000 chars)
-- `play-store/metadata/pt-BR/changelogs/11.txt` (435 / 500 chars)
+- `play-store/metadata/pt-BR/changelogs/12.txt` (435 / 500 chars)
 
 Signed release bundle verified:
-- `build/app/outputs/bundle/release/app-release.aab` (~84.6 MB / 80.7 MiB, `version: 1.0.3+11`, signed with `CN=Evangelizae, O=Evangelizae, L=Sao Paulo, ST=SP, C=BR` / `SHA256withRSA`).
+- `build/app/outputs/bundle/release/app-release.aab` (~84.6 MB / 80.7 MiB, `version: 1.0.3+12`, signed with `CN=Evangelizae, O=Evangelizae, L=Sao Paulo, ST=SP, C=BR` / `SHA256withRSA`).
 
 All 8 phone screenshots were captured directly from the `v1.0.0+6` release APK running on `Medium_Phone_API_37.0` with no personal names or private intentions. Local audit captures in `Docs/audit_screenshots/` are superseded by `play-store/screenshots/phone/`.
 

@@ -139,7 +139,7 @@ liturgy, 100% browser-free native channels. The owner-only
 
 ## Status
 
-At **`v1.0.3+11`**, Evangelizae is in **Google Play closed testing**
+At **`v1.0.3+12`**, Evangelizae is in **Google Play closed testing**
 (`dev.ximarelli.evangelizae`): domain parity (75-step Rosary with *Oferecimento
 do Terço* and *Agradecimento / Infinitas Graças*), unified `AM-2` Marian chapel
 icon, interactive 5-step Rive onboarding (with optional name & *Salve Maria*
