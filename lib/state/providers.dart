@@ -55,7 +55,7 @@ final offlineLiturgyPackProvider = Provider<OfflineLiturgyPack>(
   (ref) => OfflineLiturgyPack(),
 );
 
-/// Coverage label of the bundled offline liturgy pack (e.g. "2026–2027"),
+/// Coverage label of the bundled offline liturgy pack (e.g. "4 datas integradas"),
 /// loaded lazily; falls back to the built-in default label when the asset
 /// is unavailable.
 final offlineLiturgyCoverageProvider = FutureProvider<String>((ref) async {
@@ -536,3 +536,8 @@ class DataOwnership {
     _ref.invalidate(liturgySyncProvider);
   }
 }
+
+/// Whether `RiveNative.init()` succeeded with the native Rive renderer.
+/// Defaults to `false` so headless widget tests remain deterministic and
+/// gracefully render the native Flutter `WelcomePage` fallback.
+final riveRuntimeReadyProvider = Provider<bool>((ref) => false);

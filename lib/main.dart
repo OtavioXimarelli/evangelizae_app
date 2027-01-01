@@ -13,9 +13,10 @@ import 'state/providers.dart';
 import 'package:isar_community/isar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:rive/rive.dart' show RiveNative, RiveNativeReady;
 
 import 'features/liturgy/liturgy_page.dart';
-import 'features/onboarding/welcome_page.dart';
+import 'features/onboarding/rive_onboarding_page.dart';
 import 'features/rosary/rosary_page.dart';
 import 'features/rosary/prayer_launcher.dart';
 import 'features/rosary/rosary_prayer_screen.dart';
@@ -31,12 +32,24 @@ import 'storage/store_entry.dart';
 import 'theme/app_theme.dart';
 import 'theme/chapel_tokens.dart';
 
+Future<bool> _initRiveRuntime() async {
+  try {
+    final init = await RiveNative.init();
+    return init is RiveNativeReady;
+  } catch (_) {
+    return false;
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // The liturgical day follows America/Sao_Paulo semantics (AGENTS.md);
   // the domain needs the bundled IANA database before first use.
   initTimeZoneDatabase();
+
+  // Initialize Rive native runtime gracefully; failures fall back to WelcomePage.
+  final riveReady = await _initRiveRuntime();
 
   // Local-first store: app-private support directory (not user-visible
   // documents), opened once before the first frame so persisted state is
@@ -51,7 +64,10 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [storeProvider.overrideWithValue(store)],
+      overrides: [
+        storeProvider.overrideWithValue(store),
+        riveRuntimeReadyProvider.overrideWithValue(riveReady),
+      ],
       child: const EvangelizaeApp(),
     ),
   );
@@ -303,7 +319,9 @@ class _EvangelizaeAppState extends ConsumerState<EvangelizaeApp>
                 if (ctx != null) showIntentionsBookSheet(ctx);
               },
             )
-          : WelcomePage(onStartDirectRosaryFromRoot: _openDirectRosaryAfterOnboarding),
+          : RiveOnboardingPage(
+              onStartDirectRosaryFromRoot: _openDirectRosaryAfterOnboarding,
+            ),
     );
   }
 }

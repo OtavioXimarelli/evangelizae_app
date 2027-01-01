@@ -30,20 +30,20 @@ void main() {
     await tester.tap(find.text('Rezar os mistérios de hoje'));
     await tester.pumpAndSettle();
 
-    // Advance to step 8 (1st Mystery intro).
-    for (var i = 0; i < 7; i++) {
+    // Advance to step 9 (1st Mystery intro).
+    for (var i = 0; i < 8; i++) {
       await tester.tap(find.byTooltip('Próxima oração'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('Passo 8 de 73'), findsOneWidget);
+    expect(find.text('Passo 9 de 75'), findsOneWidget);
     expect(find.text('Iniciar a década'), findsNothing);
 
-    // Enter decade -> Our Father (step 9) -> 1st Hail Mary (step 10).
+    // Enter decade -> Our Father (step 10) -> 1st Hail Mary (step 11).
     await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
-    expect(find.text('Passo 10 de 73'), findsOneWidget);
+    expect(find.text('Passo 11 de 75'), findsOneWidget);
 
     // Mystery title & Spiritual Fruit remain anchored above the Hail Mary bead!
     expect(find.textContaining('A Agonia de Jesus no Jardim das Oliveiras'), findsOneWidget);
@@ -53,7 +53,7 @@ void main() {
     await tester.tap(find.textContaining('A Agonia de Jesus no Jardim das Oliveiras'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Lc 22, 44'), findsOneWidget);
-    expect(find.text('Passo 10 de 73'), findsOneWidget);
+    expect(find.text('Passo 11 de 75'), findsOneWidget);
 
     // Open Rosary Ring Map -> Cross medallion returns to Step 1 cleanly.
     await tester.tap(find.byTooltip('Mapa do Rosário'));
@@ -61,7 +61,7 @@ void main() {
     expect(find.bySemanticsLabel('Mapa do Rosário'), findsWidgets);
     await tester.tap(find.bySemanticsLabel('Voltar ao início da oração'));
     await tester.pumpAndSettle();
-    expect(find.text('Passo 1 de 73'), findsOneWidget);
+    expect(find.text('Passo 1 de 75'), findsOneWidget);
 
     // One-tap "Pausar" exits without discard dialog and keeps session resumable.
     await tester.tap(find.text('Pausar'));
@@ -81,18 +81,18 @@ void main() {
       now: DateTime.parse('2026-08-25T14:00:00Z'),
     );
     state = addIntention(state, 'Pela unidade da Igreja');
-    for (var i = 0; i < 72; i++) {
-      state = advanceStep(state, 73, now: DateTime.parse('2026-08-25T14:05:00Z'));
+    for (var i = 0; i < 74; i++) {
+      state = advanceStep(state, 75, now: DateTime.parse('2026-08-25T14:05:00Z'));
     }
     service.savePrayerSession(state);
 
     await tester.pumpWidget(appOver(store));
     await tester.pumpAndSettle();
 
-    // Resume at step 73 from Sanctuary and complete the Rosary.
+    // Resume at step 75 from Sanctuary and complete the Rosary.
     await tester.tap(find.textContaining('Continuar —'));
     await tester.pumpAndSettle();
-    expect(find.text('Passo 73 de 73'), findsOneWidget);
+    expect(find.text('Passo 75 de 75'), findsOneWidget);
 
     await tester.tap(find.text('Concluir o Rosário'));
     await tester.pumpAndSettle();

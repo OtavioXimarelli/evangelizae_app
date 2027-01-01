@@ -54,12 +54,15 @@ void main(List<String> args) {
 
   final startYear = sortedDates.isEmpty ? '2026' : sortedDates.first.substring(0, 4);
   final endYear = sortedDates.isEmpty ? '2027' : sortedDates.last.substring(0, 4);
-  final coverageLabel = startYear == endYear ? startYear : '$startYear–$endYear';
+  final coverageLabel = validated.length >= 300
+      ? (startYear == endYear ? startYear : '$startYear–$endYear')
+      : '${validated.length} datas integradas';
 
   final outPayload = <String, Object?>{
     'format': 'evangelizae-offline-liturgy-pack',
     'version': 1,
     'coverageLabel': decoded['coverageLabel'] ?? coverageLabel,
+    'entryCount': validated.length,
     'generatedAt': DateTime.now().toUtc().toIso8601String(),
     'entries': validated,
   };

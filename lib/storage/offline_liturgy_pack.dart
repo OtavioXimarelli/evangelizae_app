@@ -13,10 +13,11 @@ class OfflineLiturgyPack {
 
   final AssetBundle _bundle;
   Map<String, Object?>? _entries;
-  String _coverageLabel = '2026–2027';
+  String _coverageLabel = '4 datas integradas';
   bool _loaded = false;
 
   String get coverageLabel => _coverageLabel;
+  int get entryCount => _entries?.length ?? 0;
 
   Future<void> ensureLoaded() async {
     if (_loaded) return;

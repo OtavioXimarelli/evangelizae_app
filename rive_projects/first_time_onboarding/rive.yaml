@@ -1,0 +1,10 @@
+name: evangelizae_first_time_onboarding
+workspace: 1783863  # Evangelizae
+logs:
+  file: build/rive.log
+  problems: build/problems.log
+push:
+  projectId: 2125808
+  fileId: 2834096
+main: "FirstTimeOnboarding"
+alwaysWatermark: true

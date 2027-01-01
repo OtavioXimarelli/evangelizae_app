@@ -1,0 +1,3 @@
+Novidades da versão 1.0.2:
+• Novo ícone mariano ("Auspice Maria" coroado no portal da capela), atualizado também nos widgets, na tela de abertura e nas notificações.
+• Adicionadas duas orações tradicionais ao Santo Rosário em português: o Oferecimento do Terço ("Divino Jesus, nós Vos oferecemos este terço…") no início e o Agradecimento ("Infinitas graças vos damos…") antes da Salve-Rainha.

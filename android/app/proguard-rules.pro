@@ -5,6 +5,7 @@
 -keep class dev.ximarelli.evangelizae.ReminderReceiver { *; }
 -keep class dev.ximarelli.evangelizae.MainActivity { *; }
 -keep class dev.isar.** { *; }
+-keep class app.rive.** { *; }
 -dontwarn javax.annotation.**
 
 # Keep Room database implementations & WorkManager reflection targets under

@@ -284,7 +284,7 @@ class _BeadRehearsalStepState extends ConsumerState<BeadRehearsalStep> {
           const SizedBox(height: 6),
           Text(
             _simulatedPaused
-                ? '${mysteryLabel(l10n, todayMystery)} · ${l10n.sanctuaryStepProgress(12, 73)}'
+                ? '${mysteryLabel(l10n, todayMystery)} · ${l10n.sanctuaryStepProgress(12, 75)}'
                 : l10n.mobileOnboardingRehearsalPauseBody,
             style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
           ),

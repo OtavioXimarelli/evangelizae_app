@@ -1,6 +1,6 @@
 /// Human-facing progress metadata for a single step of the canonical
 /// sequence — port of the web repository's `src/services/rosaryProgress.ts`.
-/// Pure presentation data: it never changes the 73-step semantics of the
+/// Pure presentation data: it never changes the 75-step semantics of the
 /// engine.
 library;
 
@@ -29,10 +29,10 @@ class RosaryProgress {
   /// Where the step sits in the Rosary structure.
   final RosaryPhase phase;
 
-  /// 1-based step number within the 73-step sequence.
+  /// 1-based step number within the 75-step sequence.
   final int stepNumber;
 
-  /// Total steps of the sequence (73).
+  /// Total steps of the sequence (75).
   final int totalSteps;
 
   /// 1–5, only while inside a decade.
@@ -78,8 +78,12 @@ RosaryProgress getRosaryProgress(RosaryStep step, [DevotionType devotion = Devot
       : _openingTypes.contains(step.type)
           ? RosaryPhase.opening
           : RosaryPhase.decades;
-  // The opening Hail Marys are steps 4, 5 and 6 of the canonical sequence.
-  final openingHailMary = step.type == PrayerStepType.threeHailMarys ? step.stepNumber - 3 : null;
+  // Parse the opening Hail Mary index from its id (intro-hail-mary-1..3),
+  // falling back to the 75-step offset if a synthetic step omits the suffix.
+  int? openingHailMary;
+  if (step.type == PrayerStepType.threeHailMarys) {
+    openingHailMary = int.tryParse(step.id.split('-').last) ?? (step.stepNumber - 4);
+  }
   return RosaryProgress(
     phase: phase,
     stepNumber: step.stepNumber,

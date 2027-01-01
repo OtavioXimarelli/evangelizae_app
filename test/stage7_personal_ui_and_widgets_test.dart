@@ -259,7 +259,7 @@ void main() {
     // Runtime deep link to pray launches guided prayer screen.
     platform.emitDeepLink('evangelizae://pray');
     await tester.pumpAndSettle();
-    expect(find.text('Passo 1 de 73'), findsOneWidget);
+    expect(find.text('Passo 1 de 75'), findsOneWidget);
     await tester.tap(find.text('Pausar'));
     await tester.pumpAndSettle();
 

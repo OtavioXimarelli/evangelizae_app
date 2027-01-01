@@ -32,7 +32,7 @@ class _EmbeddedStubNotifier extends DailyLiturgyNotifier {
 void main() {
   setUpAll(initTimeZoneDatabase);
 
-  testWidgets('WelcomePage "Rezar agora" skips setup friction into Step 1 of 73 and exits to Sanctuary',
+  testWidgets('WelcomePage "Rezar agora" skips setup friction into Step 1 of 75 and exits to Sanctuary',
       (tester) async {
     final store = MemoryStore();
     await tester.pumpWidget(_appOver(store));
@@ -43,7 +43,7 @@ void main() {
     await tester.tap(find.text('Rezar agora'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Passo 1 de 73'), findsOneWidget);
+    expect(find.text('Passo 1 de 75'), findsOneWidget);
 
     // Pausing/saving from the direct Rosary lands cleanly in the Sanctuary.
     await tester.tap(find.byTooltip('Sair da oração'));
@@ -191,7 +191,7 @@ void main() {
     await tester.pumpAndSettle();
     // Because "Já rezo com frequência" was chosen, the first-time guide banner is hidden.
     expect(find.text('Primeira vez rezando o Rosário?'), findsNothing);
-    expect(find.text('Passo 1 de 73'), findsOneWidget);
+    expect(find.text('Passo 1 de 75'), findsOneWidget);
 
     final persistedSession = PersistenceService(store: store).loadPrayerSession();
     expect(
@@ -261,7 +261,7 @@ void main() {
     expect(find.text('20:30'), findsOneWidget);
   });
 
-  testWidgets('Last onboarding step "Rezar o Rosário agora" launches Step 1 of 73 directly with intentions',
+  testWidgets('Last onboarding step "Rezar o Rosário agora" launches Step 1 of 75 directly with intentions',
       (tester) async {
     final store = MemoryStore();
     await tester.pumpWidget(_appOver(store));
@@ -283,7 +283,7 @@ void main() {
     await tester.tap(find.text('Rezar o Rosário agora'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Passo 1 de 73'), findsOneWidget);
+    expect(find.text('Passo 1 de 75'), findsOneWidget);
     expect(PersistenceService(store: store).loadPrayerSession().intentions, ['Pela Santa Igreja']);
   });
 

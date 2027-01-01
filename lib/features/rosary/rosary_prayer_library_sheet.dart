@@ -11,14 +11,14 @@ class _LibraryPrayer {
     required this.title,
     required this.usage,
     required this.pt,
-    required this.en,
+    this.en,
     this.la,
   });
 
   final String title;
   final String usage;
   final String pt;
-  final String en;
+  final String? en;
   final String? la;
 
   String? textFor(_PrayerLanguage lang) => switch (lang) {
@@ -52,9 +52,14 @@ List<_LibraryPrayer> _buildLibrary() {
   return [
     fromStep(
       'intro-cross',
-      'Sinal da Cruz e Oferecimento',
+      'Sinal da Cruz',
       'Início do Terço, no crucifixo.',
-      CompleteLatinPrayers.signOfCrossAndOfferingLa,
+      CompleteLatinPrayers.signOfCrossShortLa,
+    ),
+    const _LibraryPrayer(
+      title: 'Oferecimento do Terço',
+      usage: 'Logo após o Sinal da Cruz, antes das contas do Terço.',
+      pt: RosaryPrayers.rosaryOfferingPt,
     ),
     fromStep(
       'intro-creed',
@@ -82,9 +87,14 @@ List<_LibraryPrayer> _buildLibrary() {
       'Ao final de cada dezena.',
       CompleteLatinPrayers.gloryFatimaLa,
     ),
+    const _LibraryPrayer(
+      title: 'Agradecimento (Infinitas Graças)',
+      usage: 'Ao final dos cinco mistérios, antes da Salve-Rainha.',
+      pt: RosaryPrayers.rosaryThanksgivingPt,
+    ),
     fromStep(
       'closing-salve-regina',
-      'Salve Rainha',
+      'Salve-Rainha',
       'Encerramento do Terço.',
       CompleteLatinPrayers.salveReginaFullLa,
     ),

@@ -364,11 +364,11 @@ void main() {
   group('shouldTriggerStepHaptic (§6.5)', () {
     test('never triggers on Hail Mary beads and triggers only on mystery intros + closing', () {
       final steps = buildRosarySequence(MysteryType.gozosos);
-      expect(steps, hasLength(73));
+      expect(steps, hasLength(75));
 
       final hapticSteps = steps.where(shouldTriggerStepHaptic).toList();
-      // 5 mystery contemplations + 1 Salve Regina = 6 structural boundaries.
-      expect(hapticSteps, hasLength(6));
+      // 5 mystery contemplations + Agradecimento + Salve-Rainha = 7 structural boundaries.
+      expect(hapticSteps, hasLength(7));
 
       for (final step in steps) {
         if (step.type == PrayerStepType.threeHailMarys ||

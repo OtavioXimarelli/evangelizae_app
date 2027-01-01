@@ -51,7 +51,7 @@ void main() {
 
       var state = initRosary(first.loadPrayerSession(), now: now);
       for (var i = 0; i < 12; i++) {
-        state = advanceStep(state, 73, now: now);
+        state = advanceStep(state, 75, now: now);
       }
       state = addIntention(state, 'pelos doentes');
       first.savePrayerSession(state);
@@ -63,6 +63,9 @@ void main() {
       expect(reopened.sessionStartedAt, state.sessionStartedAt);
       expect(reopened.intentions, ['pelos doentes']);
       expect(reopened.isCompleted, isFalse);
+      // Confirm resumed index stays safely in range for the 75-step Rosary.
+      final steps = buildRosarySequence(reopened.activeMysteryType);
+      expect(reopened.currentStepIndex.clamp(0, steps.length - 1), 12);
     });
 
     test('preferences survive closing and reopening', () {

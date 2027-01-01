@@ -1,4 +1,4 @@
-/// Pure-Dart domain for the Evangelizae mobile app: the 73-step Rosary
+/// Pure-Dart domain for the Evangelizae mobile app: the 75-step Rosary
 /// engine, day and liturgical-season calculation, liturgy formatting and
 /// API client, prayer state, preferences, and the persisted storage
 /// contract shared with the web app.

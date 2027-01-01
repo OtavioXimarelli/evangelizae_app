@@ -62,16 +62,16 @@ void main() {
     test('advanceStep never passes the final step and keeps the furthest reached', () {
       var state = initRosary(initialPrayerState(now), now: now);
       for (var i = 0; i < 100; i++) {
-        state = advanceStep(state, 73, now: now);
+        state = advanceStep(state, 75, now: now);
       }
-      expect(state.currentStepIndex, 72);
-      expect(state.furthestStepIndex, 72);
+      expect(state.currentStepIndex, 74);
+      expect(state.furthestStepIndex, 74);
     });
 
     test('setStep can only revisit already-reached steps', () {
       var state = initRosary(initialPrayerState(now), now: now);
-      state = advanceStep(state, 73, now: now);
-      state = advanceStep(state, 73, now: now);
+      state = advanceStep(state, 75, now: now);
+      state = advanceStep(state, 75, now: now);
       expect(state.currentStepIndex, 2);
       expect(setStep(state, 99).currentStepIndex, 2); // clamped to furthest
       expect(setStep(state, -3).currentStepIndex, 0);

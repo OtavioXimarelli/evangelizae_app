@@ -247,8 +247,9 @@ enum ChapelPaletteTheme {
   }
 }
 
-/// Vector pointed-arch doorway and cross emblem tinted to match the active
-/// widget palette (legible on both dark chapel green and warm ivory paper).
+/// Vector pointed-arch doorway, Marian crown, and curved AM monogram emblem
+/// tinted to match the active widget palette (legible on both dark chapel green
+/// and warm ivory paper).
 struct ChapelArchEmblemView: View {
   let theme: ChapelPaletteTheme
   var size: CGFloat = 18
@@ -257,27 +258,71 @@ struct ChapelArchEmblemView: View {
     Canvas { context, canvasSize in
       let s = canvasSize.width / 24.0
       var arch = Path()
-      arch.move(to: CGPoint(x: 5.5 * s, y: 20.5 * s))
-      arch.addLine(to: CGPoint(x: 5.5 * s, y: 11.2 * s))
+      arch.move(to: CGPoint(x: 5.0 * s, y: 19.6 * s))
+      arch.addLine(to: CGPoint(x: 5.0 * s, y: 11.2 * s))
       arch.addCurve(
-        to: CGPoint(x: 12.0 * s, y: 3.3 * s),
-        control1: CGPoint(x: 5.5 * s, y: 7.6 * s),
-        control2: CGPoint(x: 8.1 * s, y: 4.9 * s)
+        to: CGPoint(x: 12.0 * s, y: 3.0 * s),
+        control1: CGPoint(x: 5.0 * s, y: 7.4 * s),
+        control2: CGPoint(x: 7.8 * s, y: 4.6 * s)
       )
       arch.addCurve(
-        to: CGPoint(x: 18.5 * s, y: 11.2 * s),
-        control1: CGPoint(x: 15.9 * s, y: 4.9 * s),
-        control2: CGPoint(x: 18.5 * s, y: 7.6 * s)
+        to: CGPoint(x: 19.0 * s, y: 11.2 * s),
+        control1: CGPoint(x: 16.2 * s, y: 4.6 * s),
+        control2: CGPoint(x: 19.0 * s, y: 7.4 * s)
       )
-      arch.addLine(to: CGPoint(x: 18.5 * s, y: 20.5 * s))
-      context.stroke(arch, with: .color(theme.accent), style: StrokeStyle(lineWidth: 1.7 * s, lineCap: .round, lineJoin: .round))
+      arch.addLine(to: CGPoint(x: 19.0 * s, y: 19.6 * s))
+      arch.move(to: CGPoint(x: 3.8 * s, y: 19.8 * s))
+      arch.addLine(to: CGPoint(x: 20.2 * s, y: 19.8 * s))
+      context.stroke(arch, with: .color(theme.accent), style: StrokeStyle(lineWidth: 1.6 * s, lineCap: .round, lineJoin: .round))
 
-      var cross = Path()
-      cross.move(to: CGPoint(x: 12.0 * s, y: 8.2 * s))
-      cross.addLine(to: CGPoint(x: 12.0 * s, y: 16.0 * s))
-      cross.move(to: CGPoint(x: 9.2 * s, y: 11.0 * s))
-      cross.addLine(to: CGPoint(x: 14.8 * s, y: 11.0 * s))
-      context.stroke(cross, with: .color(theme.ink), style: StrokeStyle(lineWidth: 1.7 * s, lineCap: .round))
+      var crown = Path()
+      crown.move(to: CGPoint(x: 9.8 * s, y: 8.7 * s))
+      crown.addLine(to: CGPoint(x: 9.4 * s, y: 7.1 * s))
+      crown.addLine(to: CGPoint(x: 11.0 * s, y: 7.8 * s))
+      crown.addLine(to: CGPoint(x: 12.0 * s, y: 6.3 * s))
+      crown.addLine(to: CGPoint(x: 13.0 * s, y: 7.8 * s))
+      crown.addLine(to: CGPoint(x: 14.6 * s, y: 7.1 * s))
+      crown.addLine(to: CGPoint(x: 14.2 * s, y: 8.7 * s))
+      crown.closeSubpath()
+      context.fill(crown, with: .color(theme.accent))
+
+      var uncialM = Path()
+      uncialM.move(to: CGPoint(x: 8.1 * s, y: 16.9 * s))
+      uncialM.addCurve(
+        to: CGPoint(x: 10.8 * s, y: 13.3 * s),
+        control1: CGPoint(x: 7.9 * s, y: 13.6 * s),
+        control2: CGPoint(x: 9.5 * s, y: 12.8 * s)
+      )
+      uncialM.addCurve(
+        to: CGPoint(x: 12.0 * s, y: 16.9 * s),
+        control1: CGPoint(x: 11.6 * s, y: 13.7 * s),
+        control2: CGPoint(x: 12.0 * s, y: 14.6 * s)
+      )
+      uncialM.addCurve(
+        to: CGPoint(x: 13.2 * s, y: 13.3 * s),
+        control1: CGPoint(x: 12.0 * s, y: 14.6 * s),
+        control2: CGPoint(x: 12.4 * s, y: 13.7 * s)
+      )
+      uncialM.addCurve(
+        to: CGPoint(x: 15.9 * s, y: 16.9 * s),
+        control1: CGPoint(x: 14.5 * s, y: 12.8 * s),
+        control2: CGPoint(x: 16.1 * s, y: 13.6 * s)
+      )
+      context.stroke(uncialM, with: .color(theme.ink), style: StrokeStyle(lineWidth: 1.35 * s, lineCap: .round, lineJoin: .round))
+
+      var archA = Path()
+      archA.move(to: CGPoint(x: 10.0 * s, y: 16.9 * s))
+      archA.addCurve(
+        to: CGPoint(x: 12.0 * s, y: 10.6 * s),
+        control1: CGPoint(x: 10.4 * s, y: 13.8 * s),
+        control2: CGPoint(x: 10.9 * s, y: 10.6 * s)
+      )
+      archA.addCurve(
+        to: CGPoint(x: 14.0 * s, y: 16.9 * s),
+        control1: CGPoint(x: 13.1 * s, y: 10.6 * s),
+        control2: CGPoint(x: 13.6 * s, y: 13.8 * s)
+      )
+      context.stroke(archA, with: .color(theme.ink), style: StrokeStyle(lineWidth: 1.35 * s, lineCap: .round, lineJoin: .round))
     }
     .frame(width: size, height: size)
   }

@@ -6,7 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../state/providers.dart';
 import '../../theme/chapel_tokens.dart';
 import '../onboarding/onboarding_page.dart';
-import '../onboarding/welcome_page.dart';
+import '../onboarding/rive_onboarding_page.dart';
 import '../shared/chapel_page_scaffold.dart';
 import 'info_pages.dart';
 import 'widgets/widget_palette_preview.dart';
@@ -654,7 +654,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     trailing: Icon(Icons.chevron_right, color: tokens.mutedInk),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (context) => const WelcomePage(isPreviewFromSettings: true),
+                        builder: (context) =>
+                            const RiveOnboardingPage(isPreviewFromSettings: true),
                       ),
                     ),
                   ),

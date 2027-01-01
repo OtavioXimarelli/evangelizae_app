@@ -72,8 +72,8 @@ class _RosaryOptionsSheetState extends ConsumerState<_RosaryOptionsSheet> {
   static const _quickSecondsPresets = [10, 15, 20, 30, 45, 60];
   static const _sampleHailMary = RosaryStep(
     id: 'preview-hail-mary',
-    stepNumber: 10,
-    totalSteps: 73,
+    stepNumber: 11,
+    totalSteps: 75,
     type: PrayerStepType.decadeHailMary,
     titlePt: 'Ave Maria',
     titleEn: 'Hail Mary',
@@ -82,8 +82,8 @@ class _RosaryOptionsSheetState extends ConsumerState<_RosaryOptionsSheet> {
   );
   static const _sampleOurFather = RosaryStep(
     id: 'preview-our-father',
-    stepNumber: 9,
-    totalSteps: 73,
+    stepNumber: 10,
+    totalSteps: 75,
     type: PrayerStepType.decadeOurFather,
     titlePt: 'Pai Nosso',
     titleEn: 'Our Father',
@@ -92,8 +92,8 @@ class _RosaryOptionsSheetState extends ConsumerState<_RosaryOptionsSheet> {
   );
   static const _sampleCreed = RosaryStep(
     id: 'preview-creed',
-    stepNumber: 2,
-    totalSteps: 73,
+    stepNumber: 3,
+    totalSteps: 75,
     type: PrayerStepType.creed,
     titlePt: 'Credo',
     titleEn: 'Creed',

@@ -21,7 +21,7 @@ void main() {
         activePrayer: const HomeWidgetSnapshotActivePrayer(
           devotion: 'sao_jose',
           currentStep: 12,
-          totalSteps: 73,
+          totalSteps: 75,
         ),
         pinnedIntention: 'Pela minha família',
         weekCompleted: const [false, true, false, true, false, false, true],

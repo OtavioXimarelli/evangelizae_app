@@ -289,7 +289,7 @@ void main() {
       await tester.tap(find.text('Rezar seu primeiro terço'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Passo 1 de 73'), findsOneWidget);
+      expect(find.text('Passo 1 de 75'), findsOneWidget);
     });
   });
 
@@ -501,7 +501,7 @@ void main() {
       await tester.tap(find.text('Rezar agora'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Passo 1 de 73'), findsOneWidget);
+      expect(find.text('Passo 1 de 75'), findsOneWidget);
       expect(PersistenceService(store: store).loadPreferences().onboardedAt, isNotNull);
     });
 
@@ -561,13 +561,13 @@ void main() {
 
       // First-use tap hint is shown before first advance.
       expect(find.text('Toque para avançar'), findsOneWidget);
-      expect(find.text('Passo 1 de 73'), findsOneWidget);
+      expect(find.text('Passo 1 de 75'), findsOneWidget);
 
       // Tap prayer text area to advance to step 2 -> hides hint and emits bead light tick.
       await tester.tap(find.textContaining('Em nome do Pai, do Filho e do Espírito Santo'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Passo 2 de 73'), findsOneWidget);
+      expect(find.text('Passo 2 de 75'), findsOneWidget);
       expect(find.text('Toque para avançar'), findsNothing);
       expect(platform.beadTickCount, 1);
 
@@ -578,25 +578,25 @@ void main() {
       );
       await tester.fling(prayerScrollable, const Offset(-300, 0), 800);
       await tester.pumpAndSettle();
-      expect(find.text('Passo 3 de 73'), findsOneWidget);
+      expect(find.text('Passo 3 de 75'), findsOneWidget);
 
       await tester.fling(prayerScrollable, const Offset(300, 0), 800);
       await tester.pumpAndSettle();
-      expect(find.text('Passo 2 de 73'), findsOneWidget);
+      expect(find.text('Passo 2 de 75'), findsOneWidget);
 
-      // Advance from step 2 to 1st Hail Mary of 1st decade (step 10) and check Mystery anchor + semantics + bead animation.
-      for (var i = 0; i < 8; i++) {
+      // Advance from step 2 to 1st Hail Mary of 1st decade (step 11) and check Mystery anchor + semantics + bead animation.
+      for (var i = 0; i < 9; i++) {
         await tester.tap(find.byTooltip('Próxima oração'));
         await tester.pumpAndSettle();
       }
-      expect(find.text('Passo 10 de 73'), findsOneWidget);
+      expect(find.text('Passo 11 de 75'), findsOneWidget);
       expect(platform.featherTickCount, 1);
 
       // Tapping Mystery anchor expands scripture without advancing step.
       await tester.tap(find.textContaining('A Agonia de Jesus no Jardim das Oliveiras'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Lc 22, 44'), findsOneWidget);
-      expect(find.text('Passo 10 de 73'), findsOneWidget);
+      expect(find.text('Passo 11 de 75'), findsOneWidget);
 
       // TalkBack custom semantics actions are registered on the prayer reading surface.
       final semanticsHandle = tester.ensureSemantics();
@@ -1326,7 +1326,7 @@ void main() {
       final store = onboardedStore(firstName: 'Clara');
       final persistence = PersistenceService(store: store, now: () => now);
       var session = initRosary(persistence.loadPrayerSession(), now: now);
-      session = advanceStep(session, 73, now: now);
+      session = advanceStep(session, 75, now: now);
       persistence.savePrayerSession(session);
 
       await tester.pumpWidget(appOver(store, now: now));
@@ -1680,7 +1680,7 @@ void main() {
 
       await tester.tap(find.text('Rezar o terço de hoje'));
       await tester.pumpAndSettle();
-      expect(find.text('Passo 1 de 73'), findsOneWidget);
+      expect(find.text('Passo 1 de 75'), findsOneWidget);
 
       // Advance 12 beads at 60fps frame budget intervals (16ms steps).
       for (var i = 0; i < 12; i++) {
@@ -1691,7 +1691,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Passo 13 de 73'), findsOneWidget);
+      expect(find.text('Passo 13 de 75'), findsOneWidget);
       expect(platform.beadTickCount + platform.featherTickCount, greaterThanOrEqualTo(12));
     });
   });

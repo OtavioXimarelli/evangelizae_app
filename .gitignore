@@ -56,3 +56,7 @@ android/key.properties
 *.jks
 *.keystore
 *.p12
+
+# Rive CLI local build outputs & logs
+rive_projects/*/build/
+rive_projects/*/.asset-cache.yaml

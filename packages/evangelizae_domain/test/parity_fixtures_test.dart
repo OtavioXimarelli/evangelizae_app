@@ -69,7 +69,7 @@ void main() {
     });
   });
 
-  group('73-step sequences match the web engine exactly', () {
+  group('75-step Rosary and canonical devotion sequences match fixtures exactly', () {
     for (final entry in {
       'rosary_gozosos': buildRosarySequence(MysteryType.gozosos),
       'rosary_luminosos': buildRosarySequence(MysteryType.luminosos),

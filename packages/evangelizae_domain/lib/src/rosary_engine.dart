@@ -1,7 +1,8 @@
-/// The complete guided Rosary — verbatim port of the web repository's
-/// `src/services/rosaryEngine.ts`. The 73-step semantics are the spiritual
-/// and technical heart of the product: never remove prayers or steps to
-/// simplify implementation (see `MOBILE_PORT_GUIDE.md` §4).
+/// The complete guided Rosary — originally ported from the web repository's
+/// `src/services/rosaryEngine.ts` and updated for mobile (`EVG-000`). The
+/// 75-step semantics are the spiritual and technical heart of the product:
+/// never remove prayers or steps to simplify implementation (see
+/// `MOBILE_PORT_GUIDE.md` §4).
 library;
 
 import 'devotions/lagrimas.dart';
@@ -157,6 +158,10 @@ class RosaryPrayers {
       'Glory be to the Father, and to the Son, and to the Holy Spirit. As it was in the beginning, is now, and ever shall be, world without end. Amen.\n\nFatima Prayer: O my Jesus, forgive us our sins, save us from the fires of hell, lead all souls to Heaven, especially those most in need of Thy mercy.';
   static const String gloryLa =
       'Gloria Patri, et Filio, et Spiritui Sancto. Sicut erat in principio, et nunc, et semper, et in saecula saeculorum. Amen.';
+  static const String rosaryOfferingPt =
+      'Divino Jesus, nós Vos oferecemos este terço que vamos rezar, meditando nos mistérios da Vossa redenção. Concedei-nos, por intercessão da Virgem Maria, Mãe de Deus e nossa Mãe, as virtudes que nos são necessárias para bem rezá-lo e a graça de ganharmos as indulgências desta santa devoção.';
+  static const String rosaryThanksgivingPt =
+      'Infinitas graças vos damos, soberana Rainha, pelos benefícios que todos os dias recebemos de vossas mãos liberais. Dignai-vos agora e para sempre tomar-nos debaixo de vosso poderoso amparo, e para mais vos obrigar, vos saudamos com uma Salve-Rainha.';
 }
 
 // Coverage ignore is not needed: keep names exportable for tests.
@@ -785,7 +790,7 @@ List<RosaryStep> buildLagrimasSequence() {
 
 /// Builds the complete sequence of steps to pray the Rosary from start to
 /// finish. Total beads in decades = 50 Hail Marys + 5 Our Fathers + opening
-/// prayers: 73 steps, never fewer.
+/// and closing prayers: 75 steps, never fewer.
 List<RosaryStep> buildRosarySequence(MysteryType mysteryType) {
   final group = rosaryMysteries[mysteryType]!;
   final steps = <RosaryStep>[];
@@ -819,17 +824,26 @@ List<RosaryStep> buildRosarySequence(MysteryType mysteryType) {
     ));
   }
 
-  // 1. Sign of the Cross & St. Louis de Montfort Offering
+  // 1. Sign of the Cross
   pushStep(
     id: 'intro-cross',
     type: PrayerStepType.signOfCross,
-    titlePt: 'Sinal da Cruz & Oferecimento de Montfort',
-    titleEn: 'Sign of the Cross & St. Louis de Montfort Offering',
-    prayerTextPt:
-        'Em nome do Pai, do Filho e do Espírito Santo. Amém.\n\nOferecimento: "Uno-me a todos os santos do Céu, a todos os justos da terra e a todas as almas fiéis que estão neste momento louvando a Deus. Ofertamos este Terço em reparação aos pecados cometidos contra o Imaculado Coração de Maria e o Sagrado Coração de Jesus, pelas intenções do Santo Padre e pela santificação da Igreja."',
+    titlePt: 'Sinal da Cruz',
+    titleEn: 'Sign of the Cross',
+    prayerTextPt: 'Em nome do Pai, do Filho e do Espírito Santo. Amém.',
     prayerTextEn:
-        'In the name of the Father, and of the Son, and of the Holy Spirit. Amen.\n\nOffering: "I unite myself with all the saints in Heaven, with all the just on earth, and with all faithful souls currently praising God. We offer this Rosary in reparation for sins against the Immaculate Heart of Mary and the Sacred Heart of Jesus, for the intentions of the Holy Father, and for the sanctification of the Church."',
+        'In the name of the Father, and of the Son, and of the Holy Spirit. Amen.',
     latinText: 'In nomine Patris, et Filii, et Spiritus Sancti. Amen.',
+  );
+
+  // 2. Offering of the Rosary (Oferecimento do Terço)
+  pushStep(
+    id: 'intro-offering',
+    type: PrayerStepType.signOfCross,
+    titlePt: 'Oferecimento do Terço',
+    titleEn: 'Offering of the Rosary',
+    prayerTextPt: RosaryPrayers.rosaryOfferingPt,
+    prayerTextEn: RosaryPrayers.rosaryOfferingPt,
   );
 
   // 2. Apostles' Creed
@@ -943,12 +957,21 @@ List<RosaryStep> buildRosarySequence(MysteryType mysteryType) {
     );
   }
 
-  // 7. Closing: Hail, Holy Queen (Salve Rainha)
+  // 7. Closing: Thanksgiving (Infinitas Graças) & Hail, Holy Queen (Salve-Rainha)
+  pushStep(
+    id: 'closing-thanksgiving',
+    type: PrayerStepType.salveRegina,
+    titlePt: 'Agradecimento (Infinitas Graças)',
+    titleEn: 'Thanksgiving Prayer',
+    prayerTextPt: RosaryPrayers.rosaryThanksgivingPt,
+    prayerTextEn: RosaryPrayers.rosaryThanksgivingPt,
+  );
+
   pushStep(
     id: 'closing-salve-regina',
     type: PrayerStepType.salveRegina,
-    titlePt: 'Salve Rainha & Agradecimento Final',
-    titleEn: 'Hail, Holy Queen & Final Thanksgiving',
+    titlePt: 'Salve-Rainha',
+    titleEn: 'Hail, Holy Queen',
     prayerTextPt:
         'Salve, Rainha, Mãe de misericórdia, vida, doçura e esperança nossa, salve! A vós bradamos, os degredados filhos de Eva; a vós suspiramos, gemendo e chorando neste vale de lágrimas. Eia, pois, advogada nossa, esses vossos olhos misericordiosos a nós volvei; e depois deste desterro nos mostrai Jesus, bendito fruto do vosso ventre, ó clemente, ó piedosa, ó doce sempre Virgem Maria.\n\nV. Rogai por nós, Santa Mãe de Deus.\nR. Para que sejamos dignos das promessas de Cristo. Amém.',
     prayerTextEn:

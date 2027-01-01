@@ -1,0 +1,5 @@
+Novidades da versão 1.0.3:
+• Nova preparação inicial interativa em Rive (5 passos): portal mariano, ensaio das contas do Terço, cores litúrgicas, vela de intenção e campo opcional para o seu nome com saudação "Salve Maria."
+• Você pode deixar o nome em branco e entrar direto no Santuário.
+• Liturgia offline agora informa com clareza as datas integradas localmente.
+• Melhor layout do aviso de Não Perturbe na primeira etapa do Terço.

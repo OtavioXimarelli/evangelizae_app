@@ -1,5 +1,5 @@
 /// Enriched prayer content and pure-Dart helpers layered cleanly on top of
-/// the canonical 73-step Rosary engine (`rosary_engine.dart`).
+/// the canonical 75-step Rosary engine (`rosary_engine.dart`).
 ///
 /// IMPORTANT: Never alters `RosaryPrayers`, `buildRosarySequence`,
 /// `buildSaoJoseSequence`, or `buildLagrimasSequence`, so web parity fixtures
@@ -546,14 +546,12 @@ StepLatinContent? completeLatinForStep(
     );
   }
 
+  if (id == 'intro-offering' || id == 'closing-thanksgiving') {
+    return null;
+  }
+
   switch (step.type) {
     case PrayerStepType.signOfCross:
-      if (id == 'intro-cross' && mysteryType != null) {
-        return const StepLatinContent(
-          titleLa: 'Signum Crucis et Oblatio',
-          bodyLa: CompleteLatinPrayers.signOfCrossAndOfferingLa,
-        );
-      }
       if (id == 'intro-cross') {
         return const StepLatinContent(
           titleLa: 'Signum Crucis',

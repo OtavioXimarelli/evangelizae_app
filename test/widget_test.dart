@@ -1,10 +1,13 @@
 import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 
 import 'package:evangelizae_app/features/settings/settings_page.dart';
 import 'package:evangelizae_app/main.dart';
 import 'package:evangelizae_app/platform/mobile_ux_platform.dart';
 import 'package:evangelizae_app/state/providers.dart';
+import 'package:evangelizae_app/storage/offline_liturgy_pack.dart';
 import 'package:evangelizae_app/theme/chapel_tokens.dart';
 import 'package:evangelizae_app/features/rosary/widgets/tactile_rosary_rail.dart';
 import 'package:evangelizae_domain/evangelizae_domain.dart';
@@ -302,7 +305,7 @@ void main() {
     expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode, ThemeMode.dark);
   });
 
-  testWidgets('guided Rosary starts at step 1 of 73, advances, saves, and resumes', (tester) async {
+  testWidgets('guided Rosary starts at step 1 of 75, advances, saves, and resumes', (tester) async {
     final store = onboardedStore();
     await tester.pumpWidget(appOver(store));
     await tester.pumpAndSettle();
@@ -314,15 +317,15 @@ void main() {
     await tester.tap(find.text('Rezar os mistérios de hoje'));
     await tester.pumpAndSettle();
 
-    // Step 1 of 73.
-    expect(find.text('Passo 1 de 73'), findsOneWidget);
+    // Step 1 of 75.
+    expect(find.text('Passo 1 de 75'), findsOneWidget);
     expect(find.byTooltip('Próxima oração'), findsOneWidget);
     expect(find.byType(TactileRosaryRail), findsOneWidget);
 
     // Advance to step 2.
     await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
-    expect(find.text('Passo 2 de 73'), findsOneWidget);
+    expect(find.text('Passo 2 de 75'), findsOneWidget);
 
     // Leave prayer via top-left close button → confirm "Pausar e sair".
     await tester.tap(find.byTooltip('Sair da oração'));
@@ -331,11 +334,11 @@ void main() {
     await tester.tap(find.text('Pausar e sair'));
     await tester.pumpAndSettle();
 
-    // Return to Sanctuary and verify Resume card shows step 2 of 73.
+    // Return to Sanctuary and verify Resume card shows step 2 of 75.
     await tester.tap(find.text('Início'));
     await tester.pumpAndSettle();
     expect(find.text('Continue de onde parou'), findsOneWidget);
-    expect(find.textContaining('Passo 2 de 73'), findsOneWidget);
+    expect(find.textContaining('Passo 2 de 75'), findsOneWidget);
   });
 
   testWidgets('system back button guards an in-progress Rosary session', (tester) async {
@@ -351,7 +354,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
-    expect(find.text('Passo 2 de 73'), findsOneWidget);
+    expect(find.text('Passo 2 de 75'), findsOneWidget);
 
     // Simulate Android system back press: must confirm rather than pop.
     await tester.binding.handlePopRoute();
@@ -360,7 +363,7 @@ void main() {
 
     await tester.tap(find.text('Continuar rezando'));
     await tester.pumpAndSettle();
-    expect(find.text('Passo 2 de 73'), findsOneWidget);
+    expect(find.text('Passo 2 de 75'), findsOneWidget);
 
     // Back press → Discard resets session and exits.
     await tester.binding.handlePopRoute();
@@ -388,6 +391,8 @@ void main() {
     expect(platform.lastKeepScreenOn, isTrue);
     expect(find.text('Silenciar interrupções durante a oração?'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Configurar Não Perturbar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Configurar Não Perturbar'));
     await tester.pumpAndSettle();
     expect(platform.openedDndCount, 1);
@@ -418,12 +423,12 @@ void main() {
     await tester.tap(find.byTooltip('Fechar'));
     await tester.pumpAndSettle();
 
-    // Haptics disabled: advancing to step 8 (1st Mystery intro) emits 0 ticks.
-    for (var i = 0; i < 7; i++) {
+    // Haptics disabled: advancing to step 9 (1st Mystery intro) emits 0 ticks.
+    for (var i = 0; i < 8; i++) {
       await tester.tap(find.byTooltip('Próxima oração'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('Passo 8 de 73'), findsOneWidget);
+    expect(find.text('Passo 9 de 75'), findsOneWidget);
     expect(platform.featherTickCount, 0);
     expect(platform.beadTickCount, 0);
 
@@ -443,22 +448,22 @@ void main() {
     await tester.tap(find.byTooltip('Fechar'));
     await tester.pumpAndSettle();
 
-    // Advance across Mystery Intro, Our Father (step 9),
-    // and 10 Hail Marys (steps 10..19) onto Glory (step 20): light bead ticks only!
+    // Advance across Mystery Intro, Our Father (step 10),
+    // and 10 Hail Marys (steps 11..20) onto Glory (step 21): light bead ticks only!
     await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
     for (var i = 0; i < 11; i++) {
       await tester.tap(find.byTooltip('Próxima oração'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('Passo 20 de 73'), findsOneWidget);
+    expect(find.text('Passo 21 de 75'), findsOneWidget);
     expect(platform.featherTickCount, 0);
     expect(platform.beadTickCount, 12);
 
-    // Advance onto 2nd Mystery contemplation (step 21): exactly 1 boundary tick!
+    // Advance onto 2nd Mystery contemplation (step 22): exactly 1 boundary tick!
     await tester.tap(find.byTooltip('Próxima oração'));
     await tester.pumpAndSettle();
-    expect(find.text('Passo 21 de 73'), findsOneWidget);
+    expect(find.text('Passo 22 de 75'), findsOneWidget);
     expect(platform.featherTickCount, 1);
 
     // Exit prayer: restores edge-to-edge chrome and releases keep-awake.
@@ -492,7 +497,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Embedded liturgy notice declares its public-domain source honestly.
-    expect(find.textContaining('pacote anual integrado'), findsOneWidget);
+    expect(find.textContaining('cópia integrada'), findsOneWidget);
     expect(find.text('PRIMEIRA LEITURA'), findsOneWidget);
   });
 
@@ -660,8 +665,8 @@ void main() {
       final container = containerOver(store);
       container.read(prayerSessionProvider.notifier)
         ..start()
-        ..advance(73)
-        ..advance(73)
+        ..advance(75)
+        ..advance(75)
         ..addIntentionText('pela família');
       expect(container.read(prayerSessionProvider).currentStepIndex, 2);
 
@@ -708,4 +713,62 @@ void main() {
       expect(container.read(prayerSessionProvider).completions, isEmpty);
     });
   });
+
+  test('OfflineLiturgyPack reports honest bundled date count and label', () async {
+    final pack = OfflineLiturgyPack(bundle: _FileAssetBundle());
+    await pack.ensureLoaded();
+    expect(pack.entryCount, 4);
+    expect(pack.coverageLabel, '4 datas integradas');
+    expect(pack.coverageLabel, isNot(contains('2026–2027')));
+    expect(await pack.lookup('2026-12-06'), isNotNull);
+  });
+
+  for (final scale in [1.0, 1.3]) {
+    testWidgets(
+      'Step 1 compact DND banner keeps prayer and tap hint visible at ${scale}x on 390x844',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+        });
+
+        final platform = FakeMobileUxPlatform(canOpenDnd: true, dndActive: false);
+        await tester.pumpWidget(appOver(onboardedStore(), platform: platform));
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Rezar o terço de hoje'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Rezar o terço de hoje'));
+        await tester.pumpAndSettle();
+
+        final dndFinder = find.text('Silenciar interrupções durante a oração?');
+        final prayerFinder = find.textContaining('Em nome do Pai, do Filho e do Espírito Santo');
+        final hintFinder = find.text('Toque para avançar');
+
+        expect(dndFinder, findsOneWidget);
+        expect(prayerFinder, findsOneWidget);
+        expect(hintFinder, findsOneWidget);
+
+        expect(tester.getRect(prayerFinder).bottom, lessThanOrEqualTo(844));
+        expect(tester.getRect(hintFinder).bottom, lessThanOrEqualTo(844));
+        if (scale == 1.0) {
+          expect(tester.getRect(dndFinder).bottom, lessThanOrEqualTo(844));
+        }
+      },
+    );
+  }
+}
+
+class _FileAssetBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async =>
+      ByteData.sublistView(File(key).readAsBytesSync());
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async =>
+      File(key).readAsStringSync();
 }

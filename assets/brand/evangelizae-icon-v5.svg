@@ -1,70 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
   <title id="title">Evangelizae</title>
-  <desc id="desc">Um dezena do Rosário atravessa uma porta aberta em direção à cruz.</desc>
-  <rect width="512" height="512" rx="92" fill="#142f29"/>
+  <desc id="desc">Portal gótico de capela em latão envelhecido com monograma mariano curvo coroado e uma dezena do Rosário cruzando o limiar.</desc>
+  <rect width="512" height="512" rx="92" fill="#142F28"/>
 
-  <path
-    d="M126 371
-       V225
-       C126 160 174 111 256 83
-       C338 111 386 160 386 225
-       V371"
-    fill="none"
-    stroke="#c5a15a"
-    stroke-width="18"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
+  <!-- Double-ruled Gothic chapel portal & threshold -->
+  <path d="M124,410 V218 C124,150 174,104 256,78 C338,104 388,150 388,218 V410" fill="none" stroke="#C3A567" stroke-width="14" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <path d="M144,410 V220 C144,162 186,122 256,100 C326,122 368,162 368,220 V410" fill="none" stroke="#C3A567" stroke-width="4.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <rect x="108" y="408" width="296" height="6" fill="#C3A567"/>
+  <rect x="102" y="418" width="308" height="4.5" fill="#C3A567"/>
+  <path d="M118,142 C118,118 128,100 152,96 C138,106 130,122 130,142 Z M126,112 C122,98 124,88 136,84 C138,94 134,104 126,112 Z" fill="#C3A567"/>
+  <path d="M394,142 C394,118 384,100 360,96 C374,106 382,122 382,142 Z M386,112 C390,98 388,88 376,84 C374,94 378,104 386,112 Z" fill="#C3A567"/>
 
-  <path
-    d="M212 395
-       C215 364 251 351 286 345
-       C317 339 329 319 316 299
-       C300 275 262 286 249 267
-       C244 260 244 251 248 242"
-    fill="none"
-    stroke="#c5a15a"
-    stroke-width="7"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
+  <!-- 3-fleuron Marian crown -->
+  <path d="M234,154 L230,138 Q242,146 250,143 L256,130 L262,143 Q270,146 282,138 L278,154 Z" fill="#C3A567"/>
+  <circle cx="256" cy="127" r="3.4" fill="#C3A567"/>
+  <circle cx="229" cy="136" r="2.7" fill="#C3A567"/>
+  <circle cx="283" cy="136" r="2.7" fill="#C3A567"/>
 
-  <g fill="#f4efe6">
-    <circle cx="218" cy="371" r="10"/>
-    <circle cx="247" cy="354" r="10"/>
-    <circle cx="279" cy="346" r="10"/>
-    <circle cx="307" cy="334" r="10"/>
-    <circle cx="320" cy="311" r="10"/>
-    <circle cx="309" cy="289" r="10"/>
-    <circle cx="283" cy="281" r="10"/>
-    <circle cx="259" cy="276" r="10"/>
-    <circle cx="247" cy="260" r="10"/>
-    <circle cx="248" cy="242" r="10"/>
+  <!-- Rosary cord & 10 decade beads hanging from monogram -->
+  <path d="M256,238 L246,256 C294,258 318,276 314,306 C310,336 232,334 212,368 L206,392" fill="none" stroke="#C3A567" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#F3ECE2">
+    <circle cx="246.0" cy="256.0" r="8.2"/>
+    <circle cx="270.3" cy="258.7" r="8.2"/>
+    <circle cx="293.3" cy="266.6" r="8.2"/>
+    <circle cx="310.7" cy="283.3" r="8.2"/>
+    <circle cx="313.8" cy="307.1" r="8.2"/>
+    <circle cx="297.7" cy="324.4" r="8.2"/>
+    <circle cx="275.0" cy="333.5" r="8.2"/>
+    <circle cx="251.9" cy="341.4" r="8.2"/>
+    <circle cx="229.7" cy="351.5" r="8.2"/>
+    <circle cx="212.0" cy="368.0" r="8.2"/>
   </g>
 
-  <circle cx="212" cy="395" r="14" fill="#7a2e35"/>
-  <path d="M212 409v11" fill="none" stroke="#c5a15a" stroke-width="6" stroke-linecap="round"/>
+  <!-- Curved vestment AM monogram -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M212,235 C210,198 228,188 242,193 C252,197 256,208 256,235" stroke="#F3ECE2" stroke-width="9.5"/>
+    <path d="M256,235 C256,208 260,197 270,193 C284,188 302,198 300,235" stroke="#F3ECE2" stroke-width="9.5"/>
+    <path d="M206,235 H218 M250,235 H262 M294,235 H306" stroke="#F3ECE2" stroke-width="5.5"/>
+    <path d="M231,235 C235,204 242,163 256,163 C270,163 277,204 281,235" stroke="#142F28" stroke-width="17.5"/>
+    <path d="M231,235 C235,204 242,163 256,163 C270,163 277,204 281,235" stroke="#F3ECE2" stroke-width="9.5"/>
+    <path d="M234,209 C244,201 268,214 278,204" stroke="#142F28" stroke-width="11"/>
+    <path d="M234,209 C244,201 268,214 278,204" stroke="#C3A567" stroke-width="5.5"/>
+  </g>
 
-  <path
-    d="M212 420v36M198 435h28"
-    fill="none"
-    stroke="#c5a15a"
-    stroke-width="12"
-    stroke-linecap="round"
-  />
-  <path
-    d="M212 420v36M198 435h28"
-    fill="none"
-    stroke="#f4efe6"
-    stroke-width="7"
-    stroke-linecap="round"
-  />
-
-  <path
-    d="M256 139v100M221 171h70"
-    fill="none"
-    stroke="#f4efe6"
-    stroke-width="28"
-    stroke-linecap="round"
-  />
+  <!-- Oxblood Pater bead & pendant cross -->
+  <circle cx="206" cy="392" r="13.5" fill="#812638"/>
+  <path d="M206,406 V418" fill="none" stroke="#C3A567" stroke-width="5" stroke-linecap="round"/>
+  <path d="M206,416 V454 M191,431 H221" fill="none" stroke="#C3A567" stroke-width="11.5" stroke-linecap="round"/>
+  <path d="M206,416 V454 M191,431 H221" fill="none" stroke="#F3ECE2" stroke-width="5.8" stroke-linecap="round"/>
 </svg>

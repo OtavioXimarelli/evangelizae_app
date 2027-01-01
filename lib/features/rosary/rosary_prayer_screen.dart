@@ -841,40 +841,6 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen>
                             controller: _scrollController,
                             padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
                             children: [
-                            if (showFocusPrompt) ...[
-                              ChapelPanel(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(l10n.mobileFocusPromptTitle, style: textTheme.titleMedium),
-                                    const SizedBox(height: 6),
-                                    Text(l10n.mobileFocusPromptBody, style: textTheme.bodySmall),
-                                    const SizedBox(height: 12),
-                                    Wrap(
-                                      spacing: 10,
-                                      runSpacing: 8,
-                                      children: [
-                                        OutlinedButton(
-                                          onPressed: () async {
-                                            await _platform.openDndSettings();
-                                            final active = await _platform.isDndActive();
-                                            if (mounted) setState(() => _dndActive = active);
-                                          },
-                                          child: Text(l10n.mobileFocusOpenSettings),
-                                        ),
-                                        TextButton(
-                                          onPressed: () =>
-                                              ref.read(mobileUxProvider.notifier).dismissFocusPrompt(),
-                                          child: Text(l10n.sanctuaryDismissReminder),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 24),
-                            ],
-
                             // Pinned Mystery & Spiritual Fruit anchor throughout active decade beads
                             if (step.mystery != null && !isMysteryIntro) ...[
                               _MysteryAnchorCard(
@@ -977,6 +943,87 @@ class _RosaryPrayerScreenState extends ConsumerState<RosaryPrayerScreen>
                                 ),
                               ),
                             ),
+                            if (showFocusPrompt) ...[
+                              const SizedBox(height: 12),
+                              Container(
+                                padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                                decoration: BoxDecoration(
+                                  color: tokens.paperRaised,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: tokens.rule),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Icon(
+                                        Icons.do_not_disturb_on_outlined,
+                                        size: 18,
+                                        color: tokens.mutedInk,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            l10n.mobileFocusPromptTitle,
+                                            style: textTheme.titleSmall?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            l10n.mobileFocusPromptBody,
+                                            style: textTheme.bodySmall?.copyWith(
+                                              color: tokens.mutedInk,
+                                            ),
+                                          ),
+                                          Wrap(
+                                            spacing: 8,
+                                            runSpacing: 4,
+                                            children: [
+                                              OutlinedButton(
+                                                style: OutlinedButton.styleFrom(
+                                                  visualDensity: VisualDensity.compact,
+                                                  tapTargetSize: MaterialTapTargetSize.padded,
+                                                  padding: const EdgeInsets.symmetric(
+                                                    horizontal: 12,
+                                                    vertical: 6,
+                                                  ),
+                                                ),
+                                                onPressed: () async {
+                                                  await _platform.openDndSettings();
+                                                  final active = await _platform.isDndActive();
+                                                  if (mounted) setState(() => _dndActive = active);
+                                                },
+                                                child: Text(l10n.mobileFocusOpenSettings),
+                                              ),
+                                              TextButton(
+                                                style: TextButton.styleFrom(
+                                                  visualDensity: VisualDensity.compact,
+                                                  tapTargetSize: MaterialTapTargetSize.padded,
+                                                  padding: const EdgeInsets.symmetric(
+                                                    horizontal: 12,
+                                                    vertical: 6,
+                                                  ),
+                                                ),
+                                                onPressed: () => ref
+                                                    .read(mobileUxProvider.notifier)
+                                                    .dismissFocusPrompt(),
+                                                child: Text(l10n.sanctuaryDismissReminder),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                             ],
                           ),
                         ),

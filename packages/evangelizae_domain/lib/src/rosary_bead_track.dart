@@ -151,7 +151,9 @@ RosaryBeadTrack buildRosaryBeadTrack(List<RosaryStep> steps) {
     switch (step.type) {
       case PrayerStepType.signOfCross:
         shape = RosaryBeadShape.crucifix;
-        labelPt = 'No Crucifixo';
+        labelPt = step.id == 'intro-offering'
+            ? 'Oferecimento · No Crucifixo'
+            : 'No Crucifixo';
       case PrayerStepType.creed:
         shape = RosaryBeadShape.crucifix;
         labelPt = 'Credo · No Crucifixo';
@@ -194,15 +196,21 @@ RosaryBeadTrack buildRosaryBeadTrack(List<RosaryStep> steps) {
         }
       case PrayerStepType.salveRegina:
         shape = RosaryBeadShape.centerMedal;
-        labelPt = 'Na Medalha';
+        labelPt = step.id == 'closing-thanksgiving'
+            ? 'Agradecimento · Na Medalha'
+            : 'Na Medalha';
     }
+
+    final isRepeatingBead = step.type == PrayerStepType.threeHailMarys ||
+        step.type == PrayerStepType.decadeHailMary ||
+        (step.type == PrayerStepType.decadeGloryFatima && g == null && len > 1);
 
     nodes.add(RosaryBeadNode(
       stepIndex: i,
       shape: shape,
       groupNumber: g,
-      indexInRun: len > 1 ? pos : null,
-      runLength: len > 1 ? len : null,
+      indexInRun: isRepeatingBead && len > 1 ? pos : null,
+      runLength: isRepeatingBead && len > 1 ? len : null,
       labelPt: labelPt,
       emblemText: emblemText,
     ));

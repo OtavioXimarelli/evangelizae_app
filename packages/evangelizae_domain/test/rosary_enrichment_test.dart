@@ -21,27 +21,31 @@ void main() {
     }
   });
 
-  test('completeLatinForStep provides complete Latin for all 73 canonical steps', () {
+  test('completeLatinForStep provides complete Latin for 73 of 75 canonical steps (PT-only for offering/thanksgiving)', () {
     for (final mystery in MysteryType.values) {
       final steps = buildDevotionSequence(
         DevotionType.rosario,
         mysteryType: mystery,
       );
-      expect(steps.length, 73);
+      expect(steps.length, 75);
       for (final step in steps) {
         final latin = completeLatinForStep(step, mysteryType: mystery);
-        expect(latin, isNotNull, reason: '${mystery.name} step ${step.id}');
-        expect(latin!.titleLa.trim(), isNotEmpty);
-        expect(latin.bodyLa.trim(), isNotEmpty);
+        if (step.id == 'intro-offering' || step.id == 'closing-thanksgiving') {
+          expect(latin, isNull, reason: '${mystery.name} step ${step.id} must stay PT-only');
+        } else {
+          expect(latin, isNotNull, reason: '${mystery.name} step ${step.id}');
+          expect(latin!.titleLa.trim(), isNotEmpty);
+          expect(latin.bodyLa.trim(), isNotEmpty);
+        }
       }
 
-      // Sign of the Cross includes complete Offering in Latin.
+      // Sign of the Cross uses the short Latin form (no Montfort offering).
       final cross = completeLatinForStep(steps.first, mysteryType: mystery)!;
-      expect(cross.bodyLa, contains('Oblatio:'));
-      expect(cross.bodyLa, contains('Immaculatum Cor Mariae'));
+      expect(cross.titleLa, 'Signum Crucis');
+      expect(cross.bodyLa, CompleteLatinPrayers.signOfCrossShortLa);
 
       // Glory Be includes complete Fatima Prayer in Latin.
-      final glory = completeLatinForStep(steps[6], mysteryType: mystery)!;
+      final glory = completeLatinForStep(steps[7], mysteryType: mystery)!;
       expect(glory.bodyLa, contains('Oratio Fatimensis:'));
       expect(glory.bodyLa, contains('O mi Iesu'));
 
@@ -62,20 +66,20 @@ void main() {
       mysteryType: MysteryType.dolorosos,
     );
     expect(unchanged.length, canonical.length);
-    expect(unchanged[9].prayerTextPt, canonical[9].prayerTextPt);
+    expect(unchanged[10].prayerTextPt, canonical[10].prayerTextPt);
 
     final withClauses = buildEnrichedDevotionSequence(
       DevotionType.rosario,
       mysteryType: MysteryType.dolorosos,
       includeHailMaryClauses: true,
     );
-    expect(withClauses.length, 73);
+    expect(withClauses.length, 75);
     expect(
-      withClauses[9].prayerTextPt,
+      withClauses[10].prayerTextPt,
       contains('Jesus, que por nós suou sangue no Horto.'),
     );
     expect(
-      withClauses[9].latinText,
+      withClauses[10].latinText,
       contains('Iesus, qui pro nobis sanguinem sudavit.'),
     );
 
@@ -84,14 +88,14 @@ void main() {
       mysteryType: MysteryType.dolorosos,
       includeClosingLitany: true,
     );
-    expect(withLitany.length, 76);
-    expect(withLitany[73].id, 'closing-oremus');
-    expect(withLitany[74].id, 'closing-sub-tuum');
-    expect(withLitany[75].id, 'closing-litany-loreto');
-    expect(withLitany.last.stepNumber, 76);
-    expect(withLitany.last.totalSteps, 76);
+    expect(withLitany.length, 78);
+    expect(withLitany[75].id, 'closing-oremus');
+    expect(withLitany[76].id, 'closing-sub-tuum');
+    expect(withLitany[77].id, 'closing-litany-loreto');
+    expect(withLitany.last.stepNumber, 78);
+    expect(withLitany.last.totalSteps, 78);
     expect(
-      completeLatinForStep(withLitany[75], mysteryType: MysteryType.dolorosos)!.bodyLa,
+      completeLatinForStep(withLitany[77], mysteryType: MysteryType.dolorosos)!.bodyLa,
       contains('Regina sacratissimi Rosarii'),
     );
   });

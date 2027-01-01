@@ -14,9 +14,9 @@ Release preparation guide for **Google Play Store** and **Apple App Store**, gov
   > O Evangelizae é um companheiro católico gratuito e de código aberto para a oração cotidiana, feito em português do Brasil com sobriedade e silêncio.
   >
   > **O que você encontra:**
-  > • **Santo Rosário guiado (73 passos):** Do Sinal da Cruz à Salve-Rainha, com os Mistérios do dia, citações bíblicas, frutos espirituais, cordão visual das dezenas e latim opcional.
+  > • **Santo Rosário guiado (75 passos):** Do Sinal da Cruz à Salve-Rainha, com os Mistérios do dia, citações bíblicas, frutos espirituais, cordão visual das dezenas e latim opcional.
   > • **Devoções tradicionais completas:** Terço de São José e Coroa de Nossa Senhora das Lágrimas disponíveis 100% sem conexão.
-  > • **Liturgia Diária:** Leituras e Evangelho do dia com indicação transparente de fonte e atualização, suporte a cache local de 7 dias e pacote anual integrado em domínio público.
+  > • **Liturgia Diária:** Leituras e Evangelho do dia com indicação transparente de fonte e atualização, suporte a cache local de 7 dias e cópia integrada de datas selecionadas em domínio público.
   > • **Caderno de Intenções & Santuário pessoal:** Guarde suas intenções particulares neste aparelho, acompanhe seu ritmo silencioso e leve a oração para a tela inicial com widgets nativos.
   >
   > **Privacidade por princípio:**

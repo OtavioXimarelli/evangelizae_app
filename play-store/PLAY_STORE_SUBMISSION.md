@@ -2,7 +2,7 @@
 
 Primary listing language: **Português (Brasil) — pt-BR**  
 Package name: `dev.ximarelli.evangelizae`  
-Version currently in `pubspec.yaml`: `1.0.0+6`
+Version currently in `pubspec.yaml`: `1.0.3+11`
 
 This kit contains store copy and a submission checklist. It does not certify
 policy compliance or replace the developer's declarations in Play Console.
@@ -48,7 +48,7 @@ available in Play Console.
 
 | Asset | Play Console requirement | Status / location |
 |---|---|---|
-| App icon | 512 × 512 px, PNG, up to 1 MB; full-bleed square, no rounded mask baked in | Ready: `play-store/graphics/app-icon-512.png` (512 × 512 px, opaque sRGB PNG, ~27 KB; exported from `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png`). |
+| App icon | 512 × 512 px, PNG, up to 1 MB; full-bleed square, no rounded mask baked in | Ready: `play-store/graphics/app-icon-512.png` (512 × 512 px, opaque sRGB PNG, ~208 KB; `AM-2` Marian chapel icon, matching `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png`). |
 | Feature graphic | 1024 × 500 px, 24-bit PNG/JPEG (no alpha) | Ready: `play-store/graphics/feature-graphic.png` (1024 × 500 px, 24-bit sRGB PNG, ~588 KB; source: `feature-graphic.webp`). |
 | Phone screenshots | At least 2 (up to 8); 16:9 or 9:16; each side 320–3840 px | Ready: 8 screenshots in `play-store/screenshots/phone/` (all 1080 × 1920 px, 9:16, 24-bit sRGB PNG, no alpha):<br>`01_welcome.png`, `02_sanctuary.png`, `03_guided_rosary.png`, `04_rosary_hub.png`, `05_daily_liturgy.png`, `06_intentions_book.png`, `07_guided_rosary_dark.png`, `08_settings_widgets.png`. |
 | Tablet screenshots | Optional unless tablet distribution is advertised | Capture only if the layouts have been checked on a tablet. |
@@ -58,10 +58,10 @@ Ready-to-paste `pt-BR` store listing text and release notes are also saved under
 - `play-store/metadata/pt-BR/title.txt` (11 / 30 chars)
 - `play-store/metadata/pt-BR/short_description.txt` (76 / 80 chars)
 - `play-store/metadata/pt-BR/full_description.txt` (1,405 / 4,000 chars)
-- `play-store/metadata/pt-BR/changelogs/6.txt` (488 / 500 chars)
+- `play-store/metadata/pt-BR/changelogs/11.txt` (435 / 500 chars)
 
 Signed release bundle verified:
-- `build/app/outputs/bundle/release/app-release.aab` (~59 MB, `version: 1.0.0+6`, signed with `CN=Evangelizae, O=Evangelizae, L=Sao Paulo, ST=SP, C=BR` / `SHA256withRSA`).
+- `build/app/outputs/bundle/release/app-release.aab` (~84.6 MB / 80.7 MiB, `version: 1.0.3+11`, signed with `CN=Evangelizae, O=Evangelizae, L=Sao Paulo, ST=SP, C=BR` / `SHA256withRSA`).
 
 All 8 phone screenshots were captured directly from the `v1.0.0+6` release APK running on `Medium_Phone_API_37.0` with no personal names or private intentions. Local audit captures in `Docs/audit_screenshots/` are superseded by `play-store/screenshots/phone/`.
 

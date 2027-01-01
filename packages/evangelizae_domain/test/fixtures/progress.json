@@ -3,1940 +3,1980 @@
     {
       "phase": "opening",
       "stepNumber": 1,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 2,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 3,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 4,
-      "totalSteps": 73,
-      "openingHailMary": 1
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 5,
-      "totalSteps": 73,
-      "openingHailMary": 2
+      "totalSteps": 75,
+      "openingHailMary": 1
     },
     {
       "phase": "opening",
       "stepNumber": 6,
-      "totalSteps": 73,
-      "openingHailMary": 3
+      "totalSteps": 75,
+      "openingHailMary": 2
     },
     {
       "phase": "opening",
       "stepNumber": 7,
-      "totalSteps": 73
+      "totalSteps": 75,
+      "openingHailMary": 3
     },
     {
-      "phase": "decades",
+      "phase": "opening",
       "stepNumber": 8,
-      "totalSteps": 73,
-      "decadeNumber": 1
+      "totalSteps": 75
     },
     {
       "phase": "decades",
       "stepNumber": 9,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 1
     },
     {
       "phase": "decades",
       "stepNumber": 10,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 1
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 11,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 11,
-      "totalSteps": 73,
+      "stepNumber": 12,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 12,
-      "totalSteps": 73,
+      "stepNumber": 13,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 13,
-      "totalSteps": 73,
+      "stepNumber": 14,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 14,
-      "totalSteps": 73,
+      "stepNumber": 15,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 15,
-      "totalSteps": 73,
+      "stepNumber": 16,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 16,
-      "totalSteps": 73,
+      "stepNumber": 17,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 17,
-      "totalSteps": 73,
+      "stepNumber": 18,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 18,
-      "totalSteps": 73,
+      "stepNumber": 19,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 19,
-      "totalSteps": 73,
+      "stepNumber": 20,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 20,
-      "totalSteps": 73,
+      "stepNumber": 21,
+      "totalSteps": 75,
       "decadeNumber": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 21,
-      "totalSteps": 73,
-      "decadeNumber": 2
-    },
-    {
-      "phase": "decades",
       "stepNumber": 22,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 2
     },
     {
       "phase": "decades",
       "stepNumber": 23,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 2
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 24,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 24,
-      "totalSteps": 73,
+      "stepNumber": 25,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 25,
-      "totalSteps": 73,
+      "stepNumber": 26,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 26,
-      "totalSteps": 73,
+      "stepNumber": 27,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 27,
-      "totalSteps": 73,
+      "stepNumber": 28,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 28,
-      "totalSteps": 73,
+      "stepNumber": 29,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 29,
-      "totalSteps": 73,
+      "stepNumber": 30,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 30,
-      "totalSteps": 73,
+      "stepNumber": 31,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 31,
-      "totalSteps": 73,
+      "stepNumber": 32,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 32,
-      "totalSteps": 73,
+      "stepNumber": 33,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 33,
-      "totalSteps": 73,
+      "stepNumber": 34,
+      "totalSteps": 75,
       "decadeNumber": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 34,
-      "totalSteps": 73,
-      "decadeNumber": 3
-    },
-    {
-      "phase": "decades",
       "stepNumber": 35,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 3
     },
     {
       "phase": "decades",
       "stepNumber": 36,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 3
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 37,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 37,
-      "totalSteps": 73,
+      "stepNumber": 38,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 38,
-      "totalSteps": 73,
+      "stepNumber": 39,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 39,
-      "totalSteps": 73,
+      "stepNumber": 40,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 40,
-      "totalSteps": 73,
+      "stepNumber": 41,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 41,
-      "totalSteps": 73,
+      "stepNumber": 42,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 42,
-      "totalSteps": 73,
+      "stepNumber": 43,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 43,
-      "totalSteps": 73,
+      "stepNumber": 44,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 44,
-      "totalSteps": 73,
+      "stepNumber": 45,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 45,
-      "totalSteps": 73,
+      "stepNumber": 46,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 46,
-      "totalSteps": 73,
+      "stepNumber": 47,
+      "totalSteps": 75,
       "decadeNumber": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 47,
-      "totalSteps": 73,
-      "decadeNumber": 4
-    },
-    {
-      "phase": "decades",
       "stepNumber": 48,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 4
     },
     {
       "phase": "decades",
       "stepNumber": 49,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 4
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 50,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 50,
-      "totalSteps": 73,
+      "stepNumber": 51,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 51,
-      "totalSteps": 73,
+      "stepNumber": 52,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 52,
-      "totalSteps": 73,
+      "stepNumber": 53,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 53,
-      "totalSteps": 73,
+      "stepNumber": 54,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 54,
-      "totalSteps": 73,
+      "stepNumber": 55,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 55,
-      "totalSteps": 73,
+      "stepNumber": 56,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 56,
-      "totalSteps": 73,
+      "stepNumber": 57,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 57,
-      "totalSteps": 73,
+      "stepNumber": 58,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 58,
-      "totalSteps": 73,
+      "stepNumber": 59,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 59,
-      "totalSteps": 73,
+      "stepNumber": 60,
+      "totalSteps": 75,
       "decadeNumber": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 60,
-      "totalSteps": 73,
-      "decadeNumber": 5
-    },
-    {
-      "phase": "decades",
       "stepNumber": 61,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 5
     },
     {
       "phase": "decades",
       "stepNumber": 62,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 5
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 63,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 63,
-      "totalSteps": 73,
+      "stepNumber": 64,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 64,
-      "totalSteps": 73,
+      "stepNumber": 65,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 65,
-      "totalSteps": 73,
+      "stepNumber": 66,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 66,
-      "totalSteps": 73,
+      "stepNumber": 67,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 67,
-      "totalSteps": 73,
+      "stepNumber": 68,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 68,
-      "totalSteps": 73,
+      "stepNumber": 69,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 69,
-      "totalSteps": 73,
+      "stepNumber": 70,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 70,
-      "totalSteps": 73,
+      "stepNumber": 71,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 71,
-      "totalSteps": 73,
+      "stepNumber": 72,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 72,
-      "totalSteps": 73,
+      "stepNumber": 73,
+      "totalSteps": 75,
       "decadeNumber": 5
     },
     {
       "phase": "closing",
-      "stepNumber": 73,
-      "totalSteps": 73
+      "stepNumber": 74,
+      "totalSteps": 75
+    },
+    {
+      "phase": "closing",
+      "stepNumber": 75,
+      "totalSteps": 75
     }
   ],
   "rosario_luminosos": [
     {
       "phase": "opening",
       "stepNumber": 1,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 2,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 3,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 4,
-      "totalSteps": 73,
-      "openingHailMary": 1
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 5,
-      "totalSteps": 73,
-      "openingHailMary": 2
+      "totalSteps": 75,
+      "openingHailMary": 1
     },
     {
       "phase": "opening",
       "stepNumber": 6,
-      "totalSteps": 73,
-      "openingHailMary": 3
+      "totalSteps": 75,
+      "openingHailMary": 2
     },
     {
       "phase": "opening",
       "stepNumber": 7,
-      "totalSteps": 73
+      "totalSteps": 75,
+      "openingHailMary": 3
     },
     {
-      "phase": "decades",
+      "phase": "opening",
       "stepNumber": 8,
-      "totalSteps": 73,
-      "decadeNumber": 1
+      "totalSteps": 75
     },
     {
       "phase": "decades",
       "stepNumber": 9,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 1
     },
     {
       "phase": "decades",
       "stepNumber": 10,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 1
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 11,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 11,
-      "totalSteps": 73,
+      "stepNumber": 12,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 12,
-      "totalSteps": 73,
+      "stepNumber": 13,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 13,
-      "totalSteps": 73,
+      "stepNumber": 14,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 14,
-      "totalSteps": 73,
+      "stepNumber": 15,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 15,
-      "totalSteps": 73,
+      "stepNumber": 16,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 16,
-      "totalSteps": 73,
+      "stepNumber": 17,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 17,
-      "totalSteps": 73,
+      "stepNumber": 18,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 18,
-      "totalSteps": 73,
+      "stepNumber": 19,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 19,
-      "totalSteps": 73,
+      "stepNumber": 20,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 20,
-      "totalSteps": 73,
+      "stepNumber": 21,
+      "totalSteps": 75,
       "decadeNumber": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 21,
-      "totalSteps": 73,
-      "decadeNumber": 2
-    },
-    {
-      "phase": "decades",
       "stepNumber": 22,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 2
     },
     {
       "phase": "decades",
       "stepNumber": 23,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 2
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 24,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 24,
-      "totalSteps": 73,
+      "stepNumber": 25,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 25,
-      "totalSteps": 73,
+      "stepNumber": 26,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 26,
-      "totalSteps": 73,
+      "stepNumber": 27,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 27,
-      "totalSteps": 73,
+      "stepNumber": 28,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 28,
-      "totalSteps": 73,
+      "stepNumber": 29,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 29,
-      "totalSteps": 73,
+      "stepNumber": 30,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 30,
-      "totalSteps": 73,
+      "stepNumber": 31,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 31,
-      "totalSteps": 73,
+      "stepNumber": 32,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 32,
-      "totalSteps": 73,
+      "stepNumber": 33,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 33,
-      "totalSteps": 73,
+      "stepNumber": 34,
+      "totalSteps": 75,
       "decadeNumber": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 34,
-      "totalSteps": 73,
-      "decadeNumber": 3
-    },
-    {
-      "phase": "decades",
       "stepNumber": 35,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 3
     },
     {
       "phase": "decades",
       "stepNumber": 36,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 3
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 37,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 37,
-      "totalSteps": 73,
+      "stepNumber": 38,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 38,
-      "totalSteps": 73,
+      "stepNumber": 39,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 39,
-      "totalSteps": 73,
+      "stepNumber": 40,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 40,
-      "totalSteps": 73,
+      "stepNumber": 41,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 41,
-      "totalSteps": 73,
+      "stepNumber": 42,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 42,
-      "totalSteps": 73,
+      "stepNumber": 43,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 43,
-      "totalSteps": 73,
+      "stepNumber": 44,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 44,
-      "totalSteps": 73,
+      "stepNumber": 45,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 45,
-      "totalSteps": 73,
+      "stepNumber": 46,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 46,
-      "totalSteps": 73,
+      "stepNumber": 47,
+      "totalSteps": 75,
       "decadeNumber": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 47,
-      "totalSteps": 73,
-      "decadeNumber": 4
-    },
-    {
-      "phase": "decades",
       "stepNumber": 48,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 4
     },
     {
       "phase": "decades",
       "stepNumber": 49,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 4
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 50,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 50,
-      "totalSteps": 73,
+      "stepNumber": 51,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 51,
-      "totalSteps": 73,
+      "stepNumber": 52,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 52,
-      "totalSteps": 73,
+      "stepNumber": 53,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 53,
-      "totalSteps": 73,
+      "stepNumber": 54,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 54,
-      "totalSteps": 73,
+      "stepNumber": 55,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 55,
-      "totalSteps": 73,
+      "stepNumber": 56,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 56,
-      "totalSteps": 73,
+      "stepNumber": 57,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 57,
-      "totalSteps": 73,
+      "stepNumber": 58,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 58,
-      "totalSteps": 73,
+      "stepNumber": 59,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 59,
-      "totalSteps": 73,
+      "stepNumber": 60,
+      "totalSteps": 75,
       "decadeNumber": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 60,
-      "totalSteps": 73,
-      "decadeNumber": 5
-    },
-    {
-      "phase": "decades",
       "stepNumber": 61,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 5
     },
     {
       "phase": "decades",
       "stepNumber": 62,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 5
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 63,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 63,
-      "totalSteps": 73,
+      "stepNumber": 64,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 64,
-      "totalSteps": 73,
+      "stepNumber": 65,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 65,
-      "totalSteps": 73,
+      "stepNumber": 66,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 66,
-      "totalSteps": 73,
+      "stepNumber": 67,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 67,
-      "totalSteps": 73,
+      "stepNumber": 68,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 68,
-      "totalSteps": 73,
+      "stepNumber": 69,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 69,
-      "totalSteps": 73,
+      "stepNumber": 70,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 70,
-      "totalSteps": 73,
+      "stepNumber": 71,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 71,
-      "totalSteps": 73,
+      "stepNumber": 72,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 72,
-      "totalSteps": 73,
+      "stepNumber": 73,
+      "totalSteps": 75,
       "decadeNumber": 5
     },
     {
       "phase": "closing",
-      "stepNumber": 73,
-      "totalSteps": 73
+      "stepNumber": 74,
+      "totalSteps": 75
+    },
+    {
+      "phase": "closing",
+      "stepNumber": 75,
+      "totalSteps": 75
     }
   ],
   "rosario_dolorosos": [
     {
       "phase": "opening",
       "stepNumber": 1,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 2,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 3,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 4,
-      "totalSteps": 73,
-      "openingHailMary": 1
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 5,
-      "totalSteps": 73,
-      "openingHailMary": 2
+      "totalSteps": 75,
+      "openingHailMary": 1
     },
     {
       "phase": "opening",
       "stepNumber": 6,
-      "totalSteps": 73,
-      "openingHailMary": 3
+      "totalSteps": 75,
+      "openingHailMary": 2
     },
     {
       "phase": "opening",
       "stepNumber": 7,
-      "totalSteps": 73
+      "totalSteps": 75,
+      "openingHailMary": 3
     },
     {
-      "phase": "decades",
+      "phase": "opening",
       "stepNumber": 8,
-      "totalSteps": 73,
-      "decadeNumber": 1
+      "totalSteps": 75
     },
     {
       "phase": "decades",
       "stepNumber": 9,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 1
     },
     {
       "phase": "decades",
       "stepNumber": 10,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 1
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 11,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 11,
-      "totalSteps": 73,
+      "stepNumber": 12,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 12,
-      "totalSteps": 73,
+      "stepNumber": 13,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 13,
-      "totalSteps": 73,
+      "stepNumber": 14,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 14,
-      "totalSteps": 73,
+      "stepNumber": 15,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 15,
-      "totalSteps": 73,
+      "stepNumber": 16,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 16,
-      "totalSteps": 73,
+      "stepNumber": 17,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 17,
-      "totalSteps": 73,
+      "stepNumber": 18,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 18,
-      "totalSteps": 73,
+      "stepNumber": 19,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 19,
-      "totalSteps": 73,
+      "stepNumber": 20,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 20,
-      "totalSteps": 73,
+      "stepNumber": 21,
+      "totalSteps": 75,
       "decadeNumber": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 21,
-      "totalSteps": 73,
-      "decadeNumber": 2
-    },
-    {
-      "phase": "decades",
       "stepNumber": 22,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 2
     },
     {
       "phase": "decades",
       "stepNumber": 23,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 2
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 24,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 24,
-      "totalSteps": 73,
+      "stepNumber": 25,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 25,
-      "totalSteps": 73,
+      "stepNumber": 26,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 26,
-      "totalSteps": 73,
+      "stepNumber": 27,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 27,
-      "totalSteps": 73,
+      "stepNumber": 28,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 28,
-      "totalSteps": 73,
+      "stepNumber": 29,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 29,
-      "totalSteps": 73,
+      "stepNumber": 30,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 30,
-      "totalSteps": 73,
+      "stepNumber": 31,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 31,
-      "totalSteps": 73,
+      "stepNumber": 32,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 32,
-      "totalSteps": 73,
+      "stepNumber": 33,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 33,
-      "totalSteps": 73,
+      "stepNumber": 34,
+      "totalSteps": 75,
       "decadeNumber": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 34,
-      "totalSteps": 73,
-      "decadeNumber": 3
-    },
-    {
-      "phase": "decades",
       "stepNumber": 35,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 3
     },
     {
       "phase": "decades",
       "stepNumber": 36,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 3
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 37,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 37,
-      "totalSteps": 73,
+      "stepNumber": 38,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 38,
-      "totalSteps": 73,
+      "stepNumber": 39,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 39,
-      "totalSteps": 73,
+      "stepNumber": 40,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 40,
-      "totalSteps": 73,
+      "stepNumber": 41,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 41,
-      "totalSteps": 73,
+      "stepNumber": 42,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 42,
-      "totalSteps": 73,
+      "stepNumber": 43,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 43,
-      "totalSteps": 73,
+      "stepNumber": 44,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 44,
-      "totalSteps": 73,
+      "stepNumber": 45,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 45,
-      "totalSteps": 73,
+      "stepNumber": 46,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 46,
-      "totalSteps": 73,
+      "stepNumber": 47,
+      "totalSteps": 75,
       "decadeNumber": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 47,
-      "totalSteps": 73,
-      "decadeNumber": 4
-    },
-    {
-      "phase": "decades",
       "stepNumber": 48,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 4
     },
     {
       "phase": "decades",
       "stepNumber": 49,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 4
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 50,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 50,
-      "totalSteps": 73,
+      "stepNumber": 51,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 51,
-      "totalSteps": 73,
+      "stepNumber": 52,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 52,
-      "totalSteps": 73,
+      "stepNumber": 53,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 53,
-      "totalSteps": 73,
+      "stepNumber": 54,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 54,
-      "totalSteps": 73,
+      "stepNumber": 55,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 55,
-      "totalSteps": 73,
+      "stepNumber": 56,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 56,
-      "totalSteps": 73,
+      "stepNumber": 57,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 57,
-      "totalSteps": 73,
+      "stepNumber": 58,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 58,
-      "totalSteps": 73,
+      "stepNumber": 59,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 59,
-      "totalSteps": 73,
+      "stepNumber": 60,
+      "totalSteps": 75,
       "decadeNumber": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 60,
-      "totalSteps": 73,
-      "decadeNumber": 5
-    },
-    {
-      "phase": "decades",
       "stepNumber": 61,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 5
     },
     {
       "phase": "decades",
       "stepNumber": 62,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 5
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 63,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 63,
-      "totalSteps": 73,
+      "stepNumber": 64,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 64,
-      "totalSteps": 73,
+      "stepNumber": 65,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 65,
-      "totalSteps": 73,
+      "stepNumber": 66,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 66,
-      "totalSteps": 73,
+      "stepNumber": 67,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 67,
-      "totalSteps": 73,
+      "stepNumber": 68,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 68,
-      "totalSteps": 73,
+      "stepNumber": 69,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 69,
-      "totalSteps": 73,
+      "stepNumber": 70,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 70,
-      "totalSteps": 73,
+      "stepNumber": 71,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 71,
-      "totalSteps": 73,
+      "stepNumber": 72,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 72,
-      "totalSteps": 73,
+      "stepNumber": 73,
+      "totalSteps": 75,
       "decadeNumber": 5
     },
     {
       "phase": "closing",
-      "stepNumber": 73,
-      "totalSteps": 73
+      "stepNumber": 74,
+      "totalSteps": 75
+    },
+    {
+      "phase": "closing",
+      "stepNumber": 75,
+      "totalSteps": 75
     }
   ],
   "rosario_gloriosos": [
     {
       "phase": "opening",
       "stepNumber": 1,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 2,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 3,
-      "totalSteps": 73
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 4,
-      "totalSteps": 73,
-      "openingHailMary": 1
+      "totalSteps": 75
     },
     {
       "phase": "opening",
       "stepNumber": 5,
-      "totalSteps": 73,
-      "openingHailMary": 2
+      "totalSteps": 75,
+      "openingHailMary": 1
     },
     {
       "phase": "opening",
       "stepNumber": 6,
-      "totalSteps": 73,
-      "openingHailMary": 3
+      "totalSteps": 75,
+      "openingHailMary": 2
     },
     {
       "phase": "opening",
       "stepNumber": 7,
-      "totalSteps": 73
+      "totalSteps": 75,
+      "openingHailMary": 3
     },
     {
-      "phase": "decades",
+      "phase": "opening",
       "stepNumber": 8,
-      "totalSteps": 73,
-      "decadeNumber": 1
+      "totalSteps": 75
     },
     {
       "phase": "decades",
       "stepNumber": 9,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 1
     },
     {
       "phase": "decades",
       "stepNumber": 10,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 1
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 11,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 11,
-      "totalSteps": 73,
+      "stepNumber": 12,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 12,
-      "totalSteps": 73,
+      "stepNumber": 13,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 13,
-      "totalSteps": 73,
+      "stepNumber": 14,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 14,
-      "totalSteps": 73,
+      "stepNumber": 15,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 15,
-      "totalSteps": 73,
+      "stepNumber": 16,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 16,
-      "totalSteps": 73,
+      "stepNumber": 17,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 17,
-      "totalSteps": 73,
+      "stepNumber": 18,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 18,
-      "totalSteps": 73,
+      "stepNumber": 19,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 19,
-      "totalSteps": 73,
+      "stepNumber": 20,
+      "totalSteps": 75,
       "decadeNumber": 1,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 20,
-      "totalSteps": 73,
+      "stepNumber": 21,
+      "totalSteps": 75,
       "decadeNumber": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 21,
-      "totalSteps": 73,
-      "decadeNumber": 2
-    },
-    {
-      "phase": "decades",
       "stepNumber": 22,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 2
     },
     {
       "phase": "decades",
       "stepNumber": 23,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 2
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 24,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 24,
-      "totalSteps": 73,
+      "stepNumber": 25,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 25,
-      "totalSteps": 73,
+      "stepNumber": 26,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 26,
-      "totalSteps": 73,
+      "stepNumber": 27,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 27,
-      "totalSteps": 73,
+      "stepNumber": 28,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 28,
-      "totalSteps": 73,
+      "stepNumber": 29,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 29,
-      "totalSteps": 73,
+      "stepNumber": 30,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 30,
-      "totalSteps": 73,
+      "stepNumber": 31,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 31,
-      "totalSteps": 73,
+      "stepNumber": 32,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 32,
-      "totalSteps": 73,
+      "stepNumber": 33,
+      "totalSteps": 75,
       "decadeNumber": 2,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 33,
-      "totalSteps": 73,
+      "stepNumber": 34,
+      "totalSteps": 75,
       "decadeNumber": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 34,
-      "totalSteps": 73,
-      "decadeNumber": 3
-    },
-    {
-      "phase": "decades",
       "stepNumber": 35,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 3
     },
     {
       "phase": "decades",
       "stepNumber": 36,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 3
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 37,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 37,
-      "totalSteps": 73,
+      "stepNumber": 38,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 38,
-      "totalSteps": 73,
+      "stepNumber": 39,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 39,
-      "totalSteps": 73,
+      "stepNumber": 40,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 40,
-      "totalSteps": 73,
+      "stepNumber": 41,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 41,
-      "totalSteps": 73,
+      "stepNumber": 42,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 42,
-      "totalSteps": 73,
+      "stepNumber": 43,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 43,
-      "totalSteps": 73,
+      "stepNumber": 44,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 44,
-      "totalSteps": 73,
+      "stepNumber": 45,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 45,
-      "totalSteps": 73,
+      "stepNumber": 46,
+      "totalSteps": 75,
       "decadeNumber": 3,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 46,
-      "totalSteps": 73,
+      "stepNumber": 47,
+      "totalSteps": 75,
       "decadeNumber": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 47,
-      "totalSteps": 73,
-      "decadeNumber": 4
-    },
-    {
-      "phase": "decades",
       "stepNumber": 48,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 4
     },
     {
       "phase": "decades",
       "stepNumber": 49,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 4
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 50,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 50,
-      "totalSteps": 73,
+      "stepNumber": 51,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 51,
-      "totalSteps": 73,
+      "stepNumber": 52,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 52,
-      "totalSteps": 73,
+      "stepNumber": 53,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 53,
-      "totalSteps": 73,
+      "stepNumber": 54,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 54,
-      "totalSteps": 73,
+      "stepNumber": 55,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 55,
-      "totalSteps": 73,
+      "stepNumber": 56,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 56,
-      "totalSteps": 73,
+      "stepNumber": 57,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 57,
-      "totalSteps": 73,
+      "stepNumber": 58,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 58,
-      "totalSteps": 73,
+      "stepNumber": 59,
+      "totalSteps": 75,
       "decadeNumber": 4,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 59,
-      "totalSteps": 73,
+      "stepNumber": 60,
+      "totalSteps": 75,
       "decadeNumber": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 60,
-      "totalSteps": 73,
-      "decadeNumber": 5
-    },
-    {
-      "phase": "decades",
       "stepNumber": 61,
-      "totalSteps": 73,
+      "totalSteps": 75,
       "decadeNumber": 5
     },
     {
       "phase": "decades",
       "stepNumber": 62,
-      "totalSteps": 73,
+      "totalSteps": 75,
+      "decadeNumber": 5
+    },
+    {
+      "phase": "decades",
+      "stepNumber": 63,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 1
     },
     {
       "phase": "decades",
-      "stepNumber": 63,
-      "totalSteps": 73,
+      "stepNumber": 64,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 2
     },
     {
       "phase": "decades",
-      "stepNumber": 64,
-      "totalSteps": 73,
+      "stepNumber": 65,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 3
     },
     {
       "phase": "decades",
-      "stepNumber": 65,
-      "totalSteps": 73,
+      "stepNumber": 66,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 4
     },
     {
       "phase": "decades",
-      "stepNumber": 66,
-      "totalSteps": 73,
+      "stepNumber": 67,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 5
     },
     {
       "phase": "decades",
-      "stepNumber": 67,
-      "totalSteps": 73,
+      "stepNumber": 68,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 6
     },
     {
       "phase": "decades",
-      "stepNumber": 68,
-      "totalSteps": 73,
+      "stepNumber": 69,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 7
     },
     {
       "phase": "decades",
-      "stepNumber": 69,
-      "totalSteps": 73,
+      "stepNumber": 70,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 8
     },
     {
       "phase": "decades",
-      "stepNumber": 70,
-      "totalSteps": 73,
+      "stepNumber": 71,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 9
     },
     {
       "phase": "decades",
-      "stepNumber": 71,
-      "totalSteps": 73,
+      "stepNumber": 72,
+      "totalSteps": 75,
       "decadeNumber": 5,
       "beadInDecade": 10
     },
     {
       "phase": "decades",
-      "stepNumber": 72,
-      "totalSteps": 73,
+      "stepNumber": 73,
+      "totalSteps": 75,
       "decadeNumber": 5
     },
     {
       "phase": "closing",
-      "stepNumber": 73,
-      "totalSteps": 73
+      "stepNumber": 74,
+      "totalSteps": 75
+    },
+    {
+      "phase": "closing",
+      "stepNumber": 75,
+      "totalSteps": 75
     }
   ],
   "sao_jose": [

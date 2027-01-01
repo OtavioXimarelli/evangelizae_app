@@ -8,64 +8,76 @@ void main() {
     expect(track.segments, isEmpty);
   });
 
-  test('Rosario maps all 73 steps to physical beads and 7 segments', () {
+  test('Rosario maps all 75 steps to physical beads and 7 segments', () {
     final steps = buildDevotionSequence(
       DevotionType.rosario,
       mysteryType: MysteryType.gozosos,
     );
-    expect(steps.length, 73);
+    expect(steps.length, 75);
 
     final track = buildRosaryBeadTrack(steps);
-    expect(track.nodes.length, 73);
+    expect(track.nodes.length, 75);
     expect(track.segments.length, 7); // opening + 5 decades + closing
 
     // Opening
     expect(track.nodes[0].shape, RosaryBeadShape.crucifix);
     expect(track.nodes[0].labelPt, 'No Crucifixo');
+    expect(track.nodes[0].indexInRun, isNull);
+    expect(track.nodes[0].runLength, isNull);
     expect(track.nodes[1].shape, RosaryBeadShape.crucifix);
-    expect(track.nodes[1].labelPt, 'Credo · No Crucifixo');
-    expect(track.nodes[2].shape, RosaryBeadShape.largePater);
-    expect(track.nodes[2].labelPt, 'Conta maior · Pai Nosso');
+    expect(track.nodes[1].labelPt, 'Oferecimento · No Crucifixo');
+    expect(track.nodes[1].indexInRun, isNull);
+    expect(track.nodes[1].runLength, isNull);
+    expect(track.nodes[2].shape, RosaryBeadShape.crucifix);
+    expect(track.nodes[2].labelPt, 'Credo · No Crucifixo');
+    expect(track.nodes[3].shape, RosaryBeadShape.largePater);
+    expect(track.nodes[3].labelPt, 'Conta maior · Pai Nosso');
 
     for (var k = 0; k < 3; k++) {
-      expect(track.nodes[3 + k].shape, RosaryBeadShape.smallAve);
-      expect(track.nodes[3 + k].labelPt, 'Ave Maria ${k + 1} de 3');
-      expect(track.nodes[3 + k].indexInRun, k + 1);
-      expect(track.nodes[3 + k].runLength, 3);
+      expect(track.nodes[4 + k].shape, RosaryBeadShape.smallAve);
+      expect(track.nodes[4 + k].labelPt, 'Ave Maria ${k + 1} de 3');
+      expect(track.nodes[4 + k].indexInRun, k + 1);
+      expect(track.nodes[4 + k].runLength, 3);
     }
 
-    expect(track.nodes[6].shape, RosaryBeadShape.chainSpacer);
-    expect(track.nodes[6].labelPt, 'Glória ao Pai');
+    expect(track.nodes[7].shape, RosaryBeadShape.chainSpacer);
+    expect(track.nodes[7].labelPt, 'Glória ao Pai');
 
     // First decade
-    expect(track.nodes[7].shape, RosaryBeadShape.mysteryMedallion);
-    expect(track.nodes[7].emblemText, 'I');
-    expect(track.nodes[7].labelPt, '1º mistério');
+    expect(track.nodes[8].shape, RosaryBeadShape.mysteryMedallion);
+    expect(track.nodes[8].emblemText, 'I');
+    expect(track.nodes[8].labelPt, '1º mistério');
 
-    expect(track.nodes[8].shape, RosaryBeadShape.largePater);
-    expect(track.nodes[8].labelPt, 'Conta maior · Pai Nosso');
+    expect(track.nodes[9].shape, RosaryBeadShape.largePater);
+    expect(track.nodes[9].labelPt, 'Conta maior · Pai Nosso');
 
     for (var k = 0; k < 10; k++) {
-      expect(track.nodes[9 + k].shape, RosaryBeadShape.smallAve);
-      expect(track.nodes[9 + k].labelPt, 'Ave Maria ${k + 1} de 10');
-      expect(track.nodes[9 + k].groupNumber, 1);
+      expect(track.nodes[10 + k].shape, RosaryBeadShape.smallAve);
+      expect(track.nodes[10 + k].labelPt, 'Ave Maria ${k + 1} de 10');
+      expect(track.nodes[10 + k].groupNumber, 1);
     }
 
-    expect(track.nodes[19].shape, RosaryBeadShape.chainSpacer);
-    expect(track.nodes[19].labelPt, 'Glória ao Pai');
+    expect(track.nodes[20].shape, RosaryBeadShape.chainSpacer);
+    expect(track.nodes[20].labelPt, 'Glória ao Pai');
 
     // Closing
-    expect(track.nodes[72].shape, RosaryBeadShape.centerMedal);
-    expect(track.nodes[72].labelPt, 'Na Medalha');
+    expect(track.nodes[73].shape, RosaryBeadShape.centerMedal);
+    expect(track.nodes[73].labelPt, 'Agradecimento · Na Medalha');
+    expect(track.nodes[73].indexInRun, isNull);
+    expect(track.nodes[73].runLength, isNull);
+    expect(track.nodes[74].shape, RosaryBeadShape.centerMedal);
+    expect(track.nodes[74].labelPt, 'Na Medalha');
+    expect(track.nodes[74].indexInRun, isNull);
+    expect(track.nodes[74].runLength, isNull);
 
     // Segments check
     expect(track.segments.first.startIndex, 0);
-    expect(track.segments.first.endIndex, 6);
+    expect(track.segments.first.endIndex, 7);
     expect(track.segments.first.groupNumber, isNull);
     expect(track.segments[1].groupNumber, 1);
     expect(track.segments[5].groupNumber, 5);
-    expect(track.segments.last.startIndex, 72);
-    expect(track.segments.last.endIndex, 72);
+    expect(track.segments.last.startIndex, 73);
+    expect(track.segments.last.endIndex, 74);
     expect(track.segments.last.groupNumber, isNull);
   });
 

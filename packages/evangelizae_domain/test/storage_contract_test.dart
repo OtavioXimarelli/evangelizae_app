@@ -148,7 +148,7 @@ void main() {
       var state = initRosary(initialPrayerState(now),
           devotion: DevotionType.saoJose, mysteryType: null, now: now);
       for (var i = 0; i < 25; i++) {
-        state = advanceStep(state, 73, now: now);
+        state = advanceStep(state, 75, now: now);
       }
       state = addIntention(state, 'pela família');
       state = completeRosary(state, now: now);

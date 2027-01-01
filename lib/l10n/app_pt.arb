@@ -66,7 +66,7 @@
   "homeSectionTitle": "O aplicativo desaparece para que a oração aconteça.",
   "homeSectionBody": "Evangelizae não quer prender sua atenção. Cada escolha conduz a uma ação clara, respeita o silêncio e recorda que a vida cristã floresce nos sacramentos, na família e na comunidade.",
   "homeRosaryTitle": "Rosário guiado completo",
-  "homeRosaryBody": "Setenta e três passos, mistérios do dia, meditações bíblicas, retomada automática e acesso offline.",
+  "homeRosaryBody": "Setenta e cinco passos, mistérios do dia, meditações bíblicas, retomada automática e acesso offline.",
   "homeLiturgyTitle": "Liturgia diária legível",
   "homeLiturgyBody": "As leituras chegam por uma fonte identificada, sem conteúdo fictício quando o serviço está indisponível.",
   "homePersonalTitle": "Um ritmo que é só seu",
@@ -82,7 +82,7 @@
   "homeStep1Title": "Prepare o espaço",
   "homeStep1Body": "Um minuto basta: seu nome, seu horário e o tamanho de leitura. Sem conta e sem cadastro.",
   "homeStep2Title": "Reze com calma",
-  "homeStep2Body": "Setenta e três contas no ritmo do seu silêncio — dê pausa, retome e volte quando a vida apertar.",
+  "homeStep2Body": "Setenta e cinco passos no ritmo do seu silêncio — dê pausa, retome e volte quando a vida apertar.",
   "homeStep3Title": "Volte à vida",
   "homeStep3Body": "A oração amadurece fora da tela: na mesa, no trabalho, na paróquia. Aqui dentro, o aplicativo fica quieto.",
   "homeCommitmentsEyebrow": "Compromissos inegociáveis",
@@ -333,12 +333,12 @@
   "rosaryGuideWhyTitle": "A importância para a vida interior",
   "rosaryGuideWhyBody": "A Igreja recorda que a meditação empenha o pensamento, a imaginação, a emoção e o desejo para aprofundar a fé e converter o coração (Catecismo da Igreja Católica, §2708). O ritmo cadenciado das Ave-Marias aquieta o ruído interior, guarda a memória de Cristo no cotidiano e devolve a pessoa à vida concreta da família, da caridade e dos sacramentos.",
   "rosaryGuideHowTitle": "Como rezar neste aplicativo",
-  "rosaryGuideStep1Title": "Abertura (Passos 1 a 7)",
-  "rosaryGuideStep1Body": "Sinal da Cruz e Oferecimento de Montfort; Credo dos Apóstolos; um Pai-Nosso; três Ave-Marias pelas virtudes da fé, esperança e caridade; e Glória ao Pai com a Oração de Fátima.",
-  "rosaryGuideStep2Title": "Cinco dezenas (Passos 8 a 72)",
+  "rosaryGuideStep1Title": "Abertura (Passos 1 a 8)",
+  "rosaryGuideStep1Body": "Sinal da Cruz e Oferecimento do Terço; Credo dos Apóstolos; um Pai-Nosso; três Ave-Marias pelas virtudes da fé, esperança e caridade; e Glória ao Pai com a Oração de Fátima.",
+  "rosaryGuideStep2Title": "Cinco dezenas (Passos 9 a 73)",
   "rosaryGuideStep2Body": "Em cada um dos cinco mistérios do dia: contempla-se o episódio bíblico e seu fruto espiritual, reza-se um Pai-Nosso, dez Ave-Marias, o Glória e a Oração de Fátima.",
-  "rosaryGuideStep3Title": "Conclusão (Passo 73)",
-  "rosaryGuideStep3Body": "Agradecimento final com a oração da Salve-Rainha e um momento de silêncio pessoal.",
+  "rosaryGuideStep3Title": "Conclusão (Passos 74 e 75)",
+  "rosaryGuideStep3Body": "Oração de Agradecimento (Infinitas Graças), Salve-Rainha e um momento de silêncio pessoal.",
   "rosaryGuideWelcomeTitle": "Para quem está começando ou visitando",
   "rosaryGuideWelcomeBody": "Se você é novo na fé católica ou ainda está conhecendo a Igreja, não é preciso saber nenhuma oração de cor. Todos os textos são exibidos integralmente na tela, passo a passo, sem pressa.",
   "rosaryGuideCloseAction": "Entendi, voltar à oração",
@@ -435,7 +435,7 @@
   "liturgyColorRed": "Vermelho",
   "liturgyColorPurple": "Roxo",
   "liturgyColorRose": "Rosa",
-  "liturgyOfflineCompactNotice": "Modo sem conexão · pacote anual integrado ({date})",
+  "liturgyOfflineCompactNotice": "Modo sem conexão · cópia integrada ({date})",
   "@liturgyOfflineCompactNotice": {
     "placeholders": {
       "date": {
@@ -677,7 +677,7 @@
   "mobileOpenSourceTitle": "Código aberto a serviço da Igreja.",
   "mobileOpenSourceBody": "O Evangelizae é um projeto católico gratuito e de código aberto. Nenhuma oração, intenção ou histórico sai deste aparelho, e nenhum rastreador comercial existe no binário.",
   "mobileOpenSourceArchitectureTitle": "Arquitetura nativa local",
-  "mobileOpenSourceArchitectureBody": "Motor canônico do Santo Rosário (73 passos), cálculo do dia litúrgico em America/Sao_Paulo, liturgia offline com fontes identificadas e armazenamento privado local em Isar.",
+  "mobileOpenSourceArchitectureBody": "Motor canônico do Santo Rosário (75 passos), cálculo do dia litúrgico em America/Sao_Paulo, liturgia offline com fontes identificadas e armazenamento privado local em Isar.",
   "mobileOpenSourceVersionLabel": "Versão instalada",
   "mobileOpenSourceRepoLabel": "Identificador público do código",
   "mobileOpenSourceShareAction": "Compartilhar informações do projeto",
@@ -695,7 +695,7 @@
   "mobileLiturgyPrayBridgeEyebrow": "Continuar em oração",
   "mobileLiturgyPrayBridgeTitle": "Levar a Palavra de hoje ao Rosário",
   "mobileLiturgyPrayBridgeBody": "Após a leitura orante do Evangelho, recolha o coração nas dezenas dos mistérios de hoje.",
-  "mobileLiturgyOfflinePackNotice": "Modo sem conexão — exibindo o pacote anual integrado para {date}, com referências do calendário litúrgico no Brasil e texto católico em domínio público (Pe. António Pereira de Figueiredo, Vulgata).",
+  "mobileLiturgyOfflinePackNotice": "Modo sem conexão — exibindo a cópia integrada para {date}, com referências do calendário litúrgico no Brasil e texto católico em domínio público (Pe. António Pereira de Figueiredo, Vulgata).",
   "@mobileLiturgyOfflinePackNotice": {
     "placeholders": {
       "date": {
@@ -705,7 +705,7 @@
   },
   "mobileLiturgySyncOnlineAction": "Atualizar pela internet",
   "mobileSettingsOfflineTitle": "Disponibilidade sem conexão",
-  "mobileSettingsOfflineBody": "Santo Rosário, Terço de São José e Coroa das Lágrimas funcionam 100% offline. A liturgia conta com pacote anual integrado ({range}) e {cachedCount, plural, =0 {nenhum dia extra em cache recente} one {{cachedCount} dia sincronizado em cache} other {{cachedCount} dias sincronizados em cache}}.",
+  "mobileSettingsOfflineBody": "Santo Rosário, Terço de São José e Coroa das Lágrimas funcionam 100% offline. A liturgia sincroniza automaticamente os próximos 7 dias em cache ({cachedCount, plural, =0 {nenhum dia em cache recente} one {{cachedCount} dia sincronizado em cache} other {{cachedCount} dias sincronizados em cache}}), com reserva integrada de {range}.",
   "@mobileSettingsOfflineBody": {
     "placeholders": {
       "range": {

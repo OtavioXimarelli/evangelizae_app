@@ -105,7 +105,7 @@ flutter test                                  # app
 ## Project structure
 
 - `packages/evangelizae_domain/` — pure-Dart domain (no Flutter imports):
-  the canonical 73-step Rosary engine and devotions, enriched prayer sequences
+  the canonical 75-step Rosary engine and devotions, enriched prayer sequences
   (`rosary_enrichment.dart`), generic bead topology (`rosary_bead_track.dart`),
   liturgical day/season calculation (`America/Sao_Paulo`), the hybrid liturgy
   client, prayer state, the intentions book, and schema-validated JSON
@@ -129,7 +129,8 @@ flutter test                                  # app
 - `MOBILE_PORT_GUIDE.md` — the governing product/design guide inherited from
   the web repository; `STORE_READINESS.md` — release/signing runbook;
   `.github/workflows/mobile-ci.yml` — CI/CD.
-- `Docs/` — planning documents (personal Sanctuary & widgets, UX polish).
+- `Docs/` — planning documents (`roadmap_and_backlog.md`,
+  `content_licenses.md`, personal Sanctuary & widgets, UX polish).
 
 Decisions on record: **Flutter + Riverpod**, **Isar** behind a `KeyValueStore`
 interface that keeps web-compatible keys/envelopes, hybrid LIVE/CACHED/EMBEDDED
@@ -138,14 +139,18 @@ liturgy, 100% browser-free native channels. The owner-only
 
 ## Status
 
-At **v1.3.0**, the core prayer experience is complete: domain parity,
-onboarding, Sanctuary, the redesigned two-tab Rosary and Prayer Folio UI with
-bidirectional tactile beads, complete Latin and enriched prayers, app-wide
-WCAG AA light/dark contrast, offline-capable liturgy, five native Android/iOS
-home/lock-screen widgets with live Settings preview and Android pinning,
-backup/restore, CI, and release signing setup.
+At **`v1.0.3+11`**, Evangelizae is in **Google Play closed testing**
+(`dev.ximarelli.evangelizae`): domain parity (75-step Rosary with *Oferecimento
+do Terço* and *Agradecimento / Infinitas Graças*), unified `AM-2` Marian chapel
+icon, interactive 5-step Rive onboarding (with optional name & *Salve Maria*
+greeting, plus accessible `WelcomePage` fallback), Sanctuary, two-tab Rosary
+and Prayer Folio UI with bidirectional tactile beads, complete Latin and
+enriched prayers, app-wide WCAG AA light/dark contrast, offline-capable liturgy
+(7-day rolling cache + 4-date integrated public-domain fallback), five native
+Android/iOS home/lock-screen widgets with live Settings preview and Android
+pinning, backup/restore, CI, and release signing setup.
 
-**Google Play Store version is coming soon.** While Play Store publishing,
-Apple provisioning, pastoral/editorial review, and final physical-device checks
-(see `STORE_READINESS.md` §5) are completed, signed Android APKs are available
-through [GitHub Releases](https://github.com/OtavioXimarelli/evangelizae_app/releases).
+While Production review, Apple provisioning, pastoral/editorial review, and
+final physical-device checks (see `STORE_READINESS.md` §5) are completed,
+signed Android builds are distributed via Google Play closed testing and
+[GitHub Releases](https://github.com/OtavioXimarelli/evangelizae_app/releases).
